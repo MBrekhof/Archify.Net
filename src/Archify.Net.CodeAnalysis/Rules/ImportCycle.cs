@@ -175,7 +175,7 @@ public static class ImportCycle
                     ? $"{scc.Count} files form a module-scope import cycle with a possible partial-initialization read: {C("importer")}:{C("line")} imports {C("name")} from {C("entry")}, whose recorded binding is at line {C("boundAt")}, after its line-{C("viaLine")} import. Inspect the candidate load order starting with {C("entry")}; static line ordering alone does not prove failure."
                     : isEager
                         ? $"{scc.Count} files form a module-scope import cycle: {cycleText}. Load-time behavior is not verified; accesses to partially initialized modules may depend on import order."
-                        : $"{scc.Count} files form a dependency cycle containing deferred or conditional imports: {cycleText}. Initialization-time behavior is not proven: functions can be called during import, and dynamic imports or guards need execution context. Any module-scope subcycles are reported separately.",
+                        : $"{scc.Count} files form a dependency cycle containing deferred or conditional imports: {cycleText}. Initialization-time behavior is not proven: functions can be called during import, lazy imports load on first use, and dynamic imports or guards need execution context. Any module-scope subcycles are reported separately.",
                 ["subject"] = new JsonObject { ["files"] = Ca.Strings(scc) },
                 ["evidence"] = evidence,
                 ["supportedFixes"] = candidate is not null

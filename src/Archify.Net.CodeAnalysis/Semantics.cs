@@ -51,21 +51,21 @@ static partial class Semantics
     const string Declared = "declared";
     static readonly Dictionary<string, (string prefix, int latest)> CallModels = new()
     {
-        ["py"] = ("python-lexical", 2), ["java"] = ("java-static-lexical", 6), ["go"] = ("go-source-direct", 4),
+        ["py"] = ("python-lexical", 2), ["java"] = ("java-static-lexical", 6), ["kotlin"] = ("kotlin-static-lexical", 2), ["go"] = ("go-source-direct", 4),
         ["rust"] = ("rust-source-direct", 15), ["c"] = ("cpp-source-direct", 1), ["cpp"] = ("cpp-source-direct", 1),
         ["csharp"] = ("csharp-source", 1),     // the port's own (PORT-038)
         [Declared] = ("declared-calls", 1),    // every language the facts file declares (PORT-048)
     };
 
-    sealed record Model(int Py, int Java, int Go, int Rust, int C, int Cpp, int CSharp, int DeclaredCalls)
+    sealed record Model(int Py, int Java, int Kotlin, int Go, int Rust, int C, int Cpp, int CSharp, int DeclaredCalls)
     {
-        public int Of(string language) => language switch { "py" => Py, "java" => Java, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, "csharp" => CSharp, Declared => DeclaredCalls, _ => 0 };
-        public bool Any => Py != 0 || Java != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0 || CSharp != 0 || DeclaredCalls != 0;
+        public int Of(string language) => language switch { "py" => Py, "java" => Java, "kotlin" => Kotlin, "go" => Go, "rust" => Rust, "c" => C, "cpp" => Cpp, "csharp" => CSharp, Declared => DeclaredCalls, _ => 0 };
+        public bool Any => Py != 0 || Java != 0 || Kotlin != 0 || Go != 0 || Rust != 0 || C != 0 || Cpp != 0 || CSharp != 0 || DeclaredCalls != 0;
     }
 
     static Model CallModelVersions(JsonObject data)
     {
-        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0, ["csharp"] = 0, [Declared] = 0 };
+        var versions = new Dictionary<string, int> { ["py"] = 0, ["java"] = 0, ["kotlin"] = 0, ["go"] = 0, ["rust"] = 0, ["c"] = 0, ["cpp"] = 0, ["csharp"] = 0, [Declared] = 0 };
         var language = data["repository"].Str("language") is var id && Languages.IsDeclared(id) ? Declared : id;
         var callModel = data.Str("callModel");
         if (language is not null && CallModels.TryGetValue(language, out var model))
@@ -76,7 +76,7 @@ static partial class Semantics
             if (language == "py" && callModel == "python-source-v2") versions["py"] = 4;
             if (language == "py" && callModel == "python-source-v3") versions["py"] = 5;
         }
-        return new(versions["py"], versions["java"], versions["go"], versions["rust"], versions["c"], versions["cpp"], versions["csharp"], versions[Declared]);
+        return new(versions["py"], versions["java"], versions["kotlin"], versions["go"], versions["rust"], versions["c"], versions["cpp"], versions["csharp"], versions[Declared]);
     }
 
     static readonly Dictionary<string, (string language, int version, string message)> ResolutionModels = new()
@@ -84,6 +84,7 @@ static partial class Semantics
         ["python-source-declaration"] = ("py", 3, "requires the Python source declaration model"),
         ["java-qualified-static-method"] = ("java", 2, "requires the Java v2 source model"),
         ["java-compiler-source-method"] = ("java", 6, "requires the Java v6 compiler binding model"),
+        ["kotlin-scope-function"] = ("kotlin", 1, "requires the Kotlin static lexical model"),
         ["rust-inherent-source-candidate"] = ("rust", 2, "requires the Rust v2 inherent source-candidate model"),
         ["rust-specialized-inherent-source-candidate"] = ("rust", 3, "requires the Rust v3 concrete-specialization source-candidate model"),
         ["rust-lifetime-inherent-source-candidate"] = ("rust", 4, "requires the Rust v4 lifetime-only inherent source-candidate model"),
@@ -284,6 +285,7 @@ static partial class Semantics
     static readonly Dictionary<string, string> DefinitionLanguage = new()
     {
         ["FunctionDef"] = "py", ["AsyncFunctionDef"] = "py", ["FuncDecl"] = "go", ["InterfaceMethod"] = "go", ["RustItemFn"] = "rust",
+        ["KtNamedFunction"] = "kotlin", ["KtSecondaryConstructor"] = "kotlin", ["KtClassInitializer"] = "kotlin", ["KtProperty"] = "kotlin",
     };
 
     static void FunctionRangeErrors(JsonObject data, Dictionary<string, string?> sourceTexts, Model model, Report report)

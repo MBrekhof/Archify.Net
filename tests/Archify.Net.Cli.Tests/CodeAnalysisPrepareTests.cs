@@ -24,6 +24,7 @@ public class CodeAnalysisPrepareTests
 
     [Theory]
     [InlineData("csharp", "C#", "type initialization order")]
+    [InlineData("kotlin", "Kotlin", "class initialization order")]
     [InlineData("COBOL", "COBOL", "runtime failure was not assessed")]
     public void A_structural_cycle_reads_like_javas_under_the_languages_own_name(string language, string name, string impact)
     {

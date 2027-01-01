@@ -5,7 +5,7 @@
     "set": {
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9+#._-]{0,39}$",
-      "description": "ts, py, java, go, rust, c, cpp and csharp are known languages, written exactly so. Any other id is a language this file declares; it is also the name shown to the reader."
+      "description": "ts, py, java, kotlin, go, rust, c, cpp and csharp are known languages, written exactly so. Any other id is a language this file declares; it is also the name shown to the reader."
     },
     "why": "PORT-048: the port reads the facts of any language; csharp is its own adapter's (PORT-043)"
   },

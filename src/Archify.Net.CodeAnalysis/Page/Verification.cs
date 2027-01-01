@@ -12,8 +12,15 @@ static partial class Verification
     const int MaxCaptures = 6, MaxBytes = 4 * 1024 * 1024;
 
     // Supplemental source is already bound by the evidence and report digests.
-    public static string TaskAnalysisDigest(JsonObject doc) =>
-        Ca.DocumentDigest(new JsonObject(doc.Where(p => p.Key != "externalEvidence").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone()))));
+    // A category mapping only regroups imported findings: the identity is the one the source has without a mapping.
+    public static string TaskAnalysisDigest(JsonObject doc)
+    {
+        var capture = new JsonObject(doc.Where(p => p.Key != "externalEvidence").Select(p => KeyValuePair.Create(p.Key, p.Value?.DeepClone())));
+        foreach (var source in (capture["analysis"]?["external"]).AsArrayOrEmpty()) (source as JsonObject)?.Remove("categories");
+        foreach (var diagnostic in capture["diagnostics"].AsArrayOrEmpty())
+            if (diagnostic?["external"] is JsonObject external && external.Remove("category")) diagnostic["dimension"] = "conventions";
+        return Ca.DocumentDigest(capture);
+    }
 
     static bool IsSha(JsonNode? node) => Ca.IsString(node) && node!.GetValue<string>() is { Length: 64 } s && s.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'f');
     static bool Same(JsonNode? a, JsonNode? b) => JsonNode.DeepEquals(a, b);

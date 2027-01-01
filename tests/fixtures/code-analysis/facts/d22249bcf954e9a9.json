@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "callModel": "kotlin-static-lexical-v2",
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "kotlin",
+    "adapter": "kotlin-source@1",
+    "adapterRevision": 3,
+    "snapshotId": "c9864b59ce6ef333ead0a06992ba539ab21c22640479b2663c1bed0cbd7df8a2"
+  },
+  "files": [
+    {
+      "path": "src/main/kotlin/com/example/billing/Invoice.kt",
+      "sourceText": "package com.example.billing\n\nimport com.example.orders.Order\n\nclass Invoice(val order: Order) {\n    val label: String\n        get() = \"invoice ${order.cents}\"\n}\n",
+      "loc": 8,
+      "role": "source"
+    },
+    {
+      "path": "src/main/kotlin/com/example/orders/Order.kt",
+      "sourceText": "package com.example.orders\n\nimport com.example.billing.Invoice\n\nclass Order(val cents: Int) {\n    constructor() : this(0)\n\n    fun invoice(): Invoice = Invoice(this)\n}\n\nfun total(orders: List<Order>): Int {\n    var sum = 0\n    for (order in orders) {\n        if (order.cents > 0) sum = add(sum, order.cents)\n    }\n    return sum\n}\n\nprivate fun add(a: Int, b: Int): Int = a + b\n",
+      "loc": 19,
+      "role": "source"
+    },
+    {
+      "path": "src/main/kotlin/com/example/shared/Money.kt",
+      "sourceText": "package com.example.shared\n\nobject Money {\n    init { println(\"money\") }\n}\n",
+      "loc": 5,
+      "role": "source"
+    }
+  ],
+  "packageMarkers": [
+    "build.gradle.kts"
+  ],
+  "imports": [
+    {
+      "from": "src/main/kotlin/com/example/billing/Invoice.kt",
+      "specifier": "com.example.orders.Order",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "to": "src/main/kotlin/com/example/orders/Order.kt"
+    },
+    {
+      "from": "src/main/kotlin/com/example/billing/Invoice.kt",
+      "specifier": "Order",
+      "kind": "static",
+      "line": 5,
+      "resolved": true,
+      "to": "src/main/kotlin/com/example/orders/Order.kt"
+    },
+    {
+      "from": "src/main/kotlin/com/example/orders/Order.kt",
+      "specifier": "com.example.billing.Invoice",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "to": "src/main/kotlin/com/example/billing/Invoice.kt"
+    },
+    {
+      "from": "src/main/kotlin/com/example/orders/Order.kt",
+      "specifier": "Invoice",
+      "kind": "static",
+      "line": 8,
+      "resolved": true,
+      "to": "src/main/kotlin/com/example/billing/Invoice.kt"
+    }
+  ],
+  "symbols": [],
+  "languageScope": {
+    "language": "kotlin",
+    "build": {
+      "model": "kotlin-source-sets-v1"
+    },
+    "metadata": [],
+    "projects": [],
+    "unknowns": [
+      {
+        "file": "build.gradle.kts",
+        "reason": "unmodeled-gradle-build"
+      }
+    ],
+    "limitations": [
+      "Gradle builds are executable DSL and are not evaluated. Dependency edges come from source-level type resolution only; no build classpath, plugin-generated source or dependency constraint is modeled.",
+      "Only conventional Gradle source-set visibility is modeled: main cannot see test declarations, test can see main. Files outside src/main|test/kotlin|java roots have no source-set identity.",
+      "Mixed Kotlin/Java projects are analyzed one language at a time; cross-language references resolve only inside the selected language."
+    ]
+  },
+  "functions": [
+    {
+      "file": "src/main/kotlin/com/example/billing/Invoice.kt",
+      "name": "get",
+      "qualname": "Invoice.label.get()",
+      "line": 7,
+      "endLine": 7,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 7,
+      "sourceRange": {
+        "line": 7,
+        "column": 9,
+        "endLine": 7,
+        "endColumn": 41,
+        "sha256": "ec3712e315360cd5b0c99c39c7eb83a6d3b37089dd8212765dc6531856522c67"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 7,
+          "column": 9,
+          "endLine": 7,
+          "endColumn": 41,
+          "sha256": "ec3712e315360cd5b0c99c39c7eb83a6d3b37089dd8212765dc6531856522c67"
+        }
+      }
+    },
+    {
+      "file": "src/main/kotlin/com/example/orders/Order.kt",
+      "name": "invoice",
+      "qualname": "Order.invoice()",
+      "line": 8,
+      "endLine": 8,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 8,
+      "sourceRange": {
+        "line": 8,
+        "column": 5,
+        "endLine": 8,
+        "endColumn": 43,
+        "sha256": "0d0bc071e7db618f891c14854b027d95c7df860eb2d303b13e472bbad8c1179a"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 8,
+          "column": 5,
+          "endLine": 8,
+          "endColumn": 43,
+          "sha256": "0d0bc071e7db618f891c14854b027d95c7df860eb2d303b13e472bbad8c1179a"
+        }
+      }
+    },
+    {
+      "file": "src/main/kotlin/com/example/orders/Order.kt",
+      "name": "total",
+      "qualname": "total(List)",
+      "line": 11,
+      "endLine": 17,
+      "complexity": 3,
+      "nesting": 2,
+      "deepestLine": 14,
+      "sourceRange": {
+        "line": 11,
+        "column": 1,
+        "endLine": 17,
+        "endColumn": 2,
+        "sha256": "04e243e06ca2746457cb47b0f614731400d2192edec7280867363b9cde0cb188"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 11,
+          "column": 1,
+          "endLine": 17,
+          "endColumn": 2,
+          "sha256": "04e243e06ca2746457cb47b0f614731400d2192edec7280867363b9cde0cb188"
+        }
+      }
+    },
+    {
+      "file": "src/main/kotlin/com/example/orders/Order.kt",
+      "name": "add",
+      "qualname": "add(Int,Int)",
+      "line": 19,
+      "endLine": 19,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 19,
+      "sourceRange": {
+        "line": 19,
+        "column": 9,
+        "endLine": 19,
+        "endColumn": 45,
+        "sha256": "56632e60ae08c70a1b735608c037e5c0574d404271bbc1bc61bbc88a1dbec142"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 19,
+          "column": 9,
+          "endLine": 19,
+          "endColumn": 45,
+          "sha256": "56632e60ae08c70a1b735608c037e5c0574d404271bbc1bc61bbc88a1dbec142"
+        }
+      }
+    },
+    {
+      "file": "src/main/kotlin/com/example/shared/Money.kt",
+      "name": "<init>",
+      "qualname": "Money.<init>",
+      "line": 4,
+      "endLine": 4,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4,
+      "sourceRange": {
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 30,
+        "sha256": "b834ecb432a3049ea4953e59c76833478d6e10c068265833e3053fbdee369396"
+      },
+      "definition": {
+        "kind": "KtClassInitializer",
+        "sourceRange": {
+          "line": 4,
+          "column": 5,
+          "endLine": 4,
+          "endColumn": 30,
+          "sha256": "b834ecb432a3049ea4953e59c76833478d6e10c068265833e3053fbdee369396"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "file": "src/main/kotlin/com/example/orders/Order.kt",
+      "line": 14,
+      "column": 36,
+      "endLine": 14,
+      "endColumn": 57,
+      "resolution": "kotlin-scope-function",
+      "target": {
+        "name": "add",
+        "line": 19,
+        "column": 9
+      }
+    },
+    {
+      "file": "src/main/kotlin/com/example/shared/Money.kt",
+      "line": 4,
+      "column": 12,
+      "endLine": 4,
+      "endColumn": 28,
+      "resolution": "unresolved",
+      "reason": "no-local-function-binding"
+    }
+  ],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

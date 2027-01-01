@@ -13,7 +13,7 @@
         "arch.json",
         "--json"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/input-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Not an Archify architecture IR: arch.json\",\n      \"subject\": {\n        \"option\": \"--ir\",\n        \"file\": \"arch.json\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"pass an architecture JSON file with diagram_type \\\"architecture\\\" and components\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",

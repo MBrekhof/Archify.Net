@@ -74,11 +74,13 @@ Updated 2027-01-01 (after PORT-065): **PORT-066 (C17: explainer author model and
 
 Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, patch, browser gate)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-067): **PORT-068 (C19: Code Analysis engine, importers, questions)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-068 (C19: Code Analysis engine) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-069 (C20: Code Analysis page, `start` server, zh-TW) is next**, on `repin-350`. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -88,6 +90,16 @@ Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, p
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
   UPSTREAM-023, UPSTREAM-024, UPSTREAM-025 and UPSTREAM-026 (reproduced; need the go of Martin).
+
+## State: PORT-068 (2027-01-01)
+
+- **The branch is red by design: 6 of 9,709 tests** (without the Browser category). What is left: the pages, the live server and the usage texts of
+  Code Analysis (PORT-069), the skill folder and the version number (PORT-070). The engine, the importers, `task` and `verify-change` are green.
+- **Kotlin is a known language** (`--language kotlin`, with `--facts`): it follows upstream's model, and `task --question` is closed for it as for Java. A
+  facts file that wants questions declares `Kotlin` with a capital.
+- Imported reports: `relatedLocations` and `categories` in `external.sources`, rule outcomes of SARIF, replies in a GitHub review. A path with a
+  control character is refused, also when `pathBase` or `pathMappings` brings it in (the last is the port's own check).
+- `upstream/modules/code-analysis` has the v3.5.0 client files of the page already; the C# that fills them is PORT-069.
 
 ## State: PORT-067 (2027-01-01)
 
@@ -268,7 +280,7 @@ Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, p
 - 1,792 of 9,158 tests were red after this card. Every one belongs to a later card; the list per card
   is `.superpowers/sdd/2026-12-31-port049/red-list.md` (git-ignored, this machine only), the counts are on the cards. A card is done when
   its rows are green and no row outside the list is red.
-- `upstream/`, the fixtures and the goldens are at v3.5.0, except Code Analysis (v3.3.5 until PORT-068).
+- `upstream/`, the fixtures and the goldens are at v3.5.0.
 - Three capture scripts mint the fixtures: `tools/capture-fixtures.mjs` (12 minutes), `tools/capture-cli-fixtures.mjs` (14 minutes) and
   `tools/v335-seeds/capture-c14.mjs`. After a new dataflow seed, run the first one twice.
 - New seeds: `tools/v350-seeds/` (README there: what they reach, and what no document reaches).

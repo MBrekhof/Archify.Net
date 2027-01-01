@@ -22,7 +22,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff input must be the JSON array produced by ruff check --output-format json.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -44,7 +44,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each Ruff diagnostic needs non-empty message text.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -66,7 +66,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff filename must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -88,7 +88,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff code must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -110,7 +110,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff name must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -132,7 +132,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff locations must be position objects or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -154,7 +154,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Ruff fix must be an object or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -176,7 +176,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Unsupported source severity.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"value\": \"critical\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",

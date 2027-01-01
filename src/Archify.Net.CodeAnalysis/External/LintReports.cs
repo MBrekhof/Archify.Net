@@ -32,6 +32,7 @@ internal sealed class ReportRun
     public List<(string Code, string Message)> Notices { get; } = [];
     public int Suppressed { get; set; }
     public bool Incomplete { get; set; }
+    public JsonObject? RuleOutcomes { get; set; }
 
     public void Notice(string code, string message) => Notices.Add((code, message));
 }
@@ -171,22 +172,24 @@ internal static class LintReports
     public static List<ReportRun> GithubReview(JsonNode? report, JsonObject source, JsonObject? facts)
     {
         if ((report is JsonArray ? report : Get(report, "comments")) is not JsonArray comments) throw Invalid("GitHub review input must be an exported review-comments array or { comments, headCommit?, author? }.");
-        for (var i = 0; i < comments.Count; i++) if (comments[i] is not JsonObject) throw Invalid("Each GitHub review comment must be an object.", $"/{i}");
         var wrapper = report as JsonObject;
+        var prefix = wrapper is null ? "" : "/comments";
         var authorNode = source["author"].Truthy() ? source["author"] : wrapper?["author"].Truthy() == true ? wrapper["author"] : null;
         if (authorNode is not null && !Ca.IsString(authorNode)) throw Invalid("GitHub review author must be a login string.");
         var author = authorNode?.GetValue<string>();
         var head = wrapper?["headCommit"].Truthy() == true ? wrapper["headCommit"] : null;
         var analyzedHead = TruthyString(R.Path(facts, "repository", "baseRevision")) ?? TruthyString(R.Path(facts, "repository", "revision"));
+        for (var i = 0; i < comments.Count; i++) if (comments[i] is not JsonObject) throw Invalid("Each GitHub review comment must be an object.", $"{prefix}/{i}");
         var run = new ReportRun { Tool = TruthyString(source["tool"]) ?? author ?? "GitHub review", Incomplete = true };
         run.Notice("external/review-scope", "An exported review-comment list is not proof that every file was reviewed; comments remain source claims.");
         for (var index = 0; index < comments.Count; index++)
         {
             var comment = comments[index]!.AsObject();
-            if (author is not null && Login(comment) != author) continue;
-            var pointer = wrapper is null ? $"/{index}" : $"/comments/{index}";
+            // Discussion replies are context, not additional findings.
+            if (comment["in_reply_to_id"] is not null || author is not null && Login(comment) != author) continue;
+            var pointer = $"{prefix}/{index}";
             if (!(Ca.IsString(comment["id"]) || R.IsNumber(comment["id"])) || comment.Str("body") is not { } body || Js.Trim(body).Length == 0) throw Invalid("Each review comment needs id and non-empty body.", pointer);
-            if (comment["in_reply_to_id"] is not null) continue; // Discussion replies are context, not additional findings.
+
             if (!OptionalString(comment, "path")) throw Invalid("Review comment path must be a string or null.", pointer);
             var path = TruthyString(comment["path"]);
             var current = comment.Str("side") == "RIGHT" && !comment["outdated"].Truthy() && Ca.IsString(head) && head!.GetValue<string>() == analyzedHead
@@ -197,7 +200,8 @@ internal static class LintReports
                 location = new JsonObject { ["path"] = path, ["noSource"] = !current };
                 if (current)
                 {
-                    location["line"] = R.Clone(comment["start_line"].Truthy() ? comment["start_line"] : comment["line"]);
+                    var start = comment["start_line"];
+                    location["line"] = R.Clone(Ca.IsInteger(start) && start!.D() > 0 && start!.D() <= comment["line"]!.D() ? start : comment["line"]);
                     location["endLine"] = R.Clone(comment["line"]);
                 }
                 run.Files.Add(path);

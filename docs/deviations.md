@@ -545,23 +545,24 @@ plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-anal
 Card C3 (PORT-042) added `prepare` and the analysis page: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md` and
 `docs/reviews/2026-12-19-PORT-042/`. PORT-038 added `task` and `verify-change`:
 `docs/superpowers/plans/2026-12-19-port038-task-question.md` and `docs/reviews/2026-12-19-PORT-038/`.
-Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
+Byte identity holds on the 147 replayed cases (`CodeAnalysisReplayTests`).
 
 ### Stated deviations
 
-- *Facts input:* none of upstream's seven extractors is ported. `--facts <raw-facts.json>` gives the facts upstream would
+- *Facts input:* none of upstream's eight extractors is ported. `--facts <raw-facts.json>` gives the facts upstream would
   extract from the tree. Without it the port reads C# (below); a tree without `.cs` files, or another `--language`, fails with
   `extract/adapter-unavailable`. The root checks still run where upstream extracts.
   `repository.snapshotId` is recomputed from the file, so a facts file from upstream's `--out` gives upstream's ids.
   `--language`, if given, must match the facts' language (`cli/usage`). A JSON parse failure of the facts file reports
   `cli/input-not-json`, and a schema failure reports `input/facts-invalid`.
-- *More languages (PORT-048):* upstream accepts seven language ids. The port adds `csharp`, its own extractor's, and takes any other id as
+- *More languages (PORT-048):* upstream accepts eight language ids. The port adds `csharp`, its own extractor's, and takes any other id as
   a *declared language*: one that only the facts file knows (`tools/code-analysis-schema-patch.json`).
   - The id is also the name in the messages and on the page: `"language": "COBOL"` gives "COBOL files form a structural dependency cycle".
-    It is a letter, then letters, digits and `+ # . _ -`, at most 40 characters. The eight known ids are written as listed: `Java` or
-    `python` is a declared language, not `java` or `py`.
+    It is a letter, then letters, digits and `+ # . _ -`, at most 40 characters. The nine known ids are written as listed: `Java` or
+    `python` is a declared language, not `java` or `py`. Kotlin became a known one in v3.5.0 (`kotlin`, PORT-068): its facts follow upstream's
+    call model. A producer with its own call data, or one that wants `task --question`, writes `Kotlin`.
   - C# and declared languages take Java's branches in the module graph and in the import-cycle and cycle rules. `internal-leak` is off for
-    them, as upstream has it for Java, C and C++: they have no entry-file convention (for C# it was on until PORT-043).
+    them, as upstream has it for Java, Kotlin, C and C++: they have no entry-file convention (for C# it was on until PORT-043).
   - Calls of a declared language: `callModel: declared-calls-v1`; with a target `declared-target`, or `declared-background-target` when the
     caller does not wait; without one `unresolved` with the reason `declared-dynamic-target`, `declared-target-not-captured` or one of
     upstream's general reasons. Every function then needs its exact `sourceRange` with digest, and each target is the start of a captured
@@ -620,7 +621,8 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
     captures offered under "Verify a previous task", nothing else.
   - C# and declared languages read like Java in the AI tasks, the diagram's cycle indicator and the page texts, under their own name.
   - Upstream's page calls the dependencies on every structural cycle "Java source dependency", also in a Rust or C++ repository. The port
-    names the repository's language (UPSTREAM-020).
+    names the repository's language (UPSTREAM-020). In v3.5.0 the same goes for Kotlin, on the page and in the cycle indicator of the diagram;
+    and the AI task for a Kotlin file cycle speaks of load order at import time, where the port has the structural text it has for Java.
   - Atlas marks an anonymous TypeScript function expression as unnamed. Upstream parses the file again to find the variable
     it is assigned to.
   - `--ir` that is JSON but not an object is refused by `deliver`, not by a JavaScript type error.
@@ -634,6 +636,8 @@ Byte identity holds on the 138 replayed cases (`CodeAnalysisReplayTests`).
     non-ASCII or percent-encoded host stays as written.
   - A Python file with a coding cookie other than UTF-8, Latin-1 or cp1252 is decoded by .NET's code-page provider, not by
     `TextDecoder`'s label table.
+  - A path that gets a control character from `pathBase` or `pathMappings` is refused, like one that has it in the report. Upstream checks
+    the report's path only.
   - `SchemaValidator` knows the formats `uri`, `uri-reference` and `date-time` only. A schema with another one is refused when
     it is registered.
 - *Unclassified errors:* `internal/unclassified` carries the .NET exception message.

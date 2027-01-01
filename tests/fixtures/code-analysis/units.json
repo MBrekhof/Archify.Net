@@ -425,6 +425,26 @@
       "file": "a.java",
       "base64": "77u/eA==",
       "text": "﻿x"
+    },
+    {
+      "file": "a.kt",
+      "base64": "77u/eA==",
+      "text": "x"
+    },
+    {
+      "file": "a.kt",
+      "base64": "77u/77u/eA==",
+      "text": "﻿x"
+    },
+    {
+      "file": "a.kt",
+      "base64": "77u/Yf8=",
+      "text": "﻿a�"
+    },
+    {
+      "file": "a.kts",
+      "base64": "77u/eA==",
+      "text": "﻿x"
     }
   ],
   "formats": [

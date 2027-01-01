@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "callModel": "kotlin-static-lexical-v2",
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "kotlin",
+    "adapter": "kotlin-source@1",
+    "adapterRevision": 3,
+    "snapshotId": "d4678b7b933df52ca0916d962cf25fadebdfefe0c31ebe5c97af8541f9241612"
+  },
+  "files": [
+    {
+      "path": "app/src/main/kotlin/app/Main.kt",
+      "sourceText": "package app\n\nimport core.Engine\n\nfun main() {\n    Engine().start()\n}\n",
+      "loc": 7,
+      "role": "source"
+    },
+    {
+      "path": "core/src/main/kotlin/core/Engine.kt",
+      "sourceText": "package core\n\nclass Engine {\n    fun start() {}\n}\n",
+      "loc": 5,
+      "role": "source"
+    }
+  ],
+  "packageMarkers": [
+    "app/build.gradle.kts",
+    "core/build.gradle.kts",
+    "settings.gradle.kts"
+  ],
+  "imports": [
+    {
+      "from": "app/src/main/kotlin/app/Main.kt",
+      "specifier": "core.Engine",
+      "kind": "static",
+      "line": 3,
+      "resolved": true,
+      "to": "core/src/main/kotlin/core/Engine.kt"
+    },
+    {
+      "from": "app/src/main/kotlin/app/Main.kt",
+      "specifier": "Engine",
+      "kind": "static",
+      "line": 6,
+      "resolved": true,
+      "to": "core/src/main/kotlin/core/Engine.kt"
+    }
+  ],
+  "symbols": [],
+  "languageScope": {
+    "language": "kotlin",
+    "build": {
+      "model": "kotlin-source-sets-v1"
+    },
+    "metadata": [],
+    "projects": [],
+    "unknowns": [
+      {
+        "file": "app/build.gradle.kts",
+        "reason": "unmodeled-gradle-build"
+      },
+      {
+        "file": "core/build.gradle.kts",
+        "reason": "unmodeled-gradle-build"
+      },
+      {
+        "file": "settings.gradle.kts",
+        "reason": "unmodeled-gradle-build"
+      }
+    ],
+    "limitations": [
+      "Gradle builds are executable DSL and are not evaluated. Dependency edges come from source-level type resolution only; no build classpath, plugin-generated source or dependency constraint is modeled.",
+      "Only conventional Gradle source-set visibility is modeled: main cannot see test declarations, test can see main. Files outside src/main|test/kotlin|java roots have no source-set identity.",
+      "Mixed Kotlin/Java projects are analyzed one language at a time; cross-language references resolve only inside the selected language."
+    ]
+  },
+  "functions": [
+    {
+      "file": "app/src/main/kotlin/app/Main.kt",
+      "name": "main",
+      "qualname": "main()",
+      "line": 5,
+      "endLine": 7,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 5,
+      "sourceRange": {
+        "line": 5,
+        "column": 1,
+        "endLine": 7,
+        "endColumn": 2,
+        "sha256": "1940f52fbb46e01c9ca888a18dc4764a5059336b04dd0e93a81947f6c122a979"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 5,
+          "column": 1,
+          "endLine": 7,
+          "endColumn": 2,
+          "sha256": "1940f52fbb46e01c9ca888a18dc4764a5059336b04dd0e93a81947f6c122a979"
+        }
+      }
+    },
+    {
+      "file": "core/src/main/kotlin/core/Engine.kt",
+      "name": "start",
+      "qualname": "Engine.start()",
+      "line": 4,
+      "endLine": 4,
+      "complexity": 1,
+      "nesting": 0,
+      "deepestLine": 4,
+      "sourceRange": {
+        "line": 4,
+        "column": 5,
+        "endLine": 4,
+        "endColumn": 19,
+        "sha256": "01a57a71f4b5e90a20fe99205a4b8fc5f2e6c64def10e475f997133d060df31c"
+      },
+      "definition": {
+        "kind": "KtNamedFunction",
+        "sourceRange": {
+          "line": 4,
+          "column": 5,
+          "endLine": 4,
+          "endColumn": 19,
+          "sha256": "01a57a71f4b5e90a20fe99205a4b8fc5f2e6c64def10e475f997133d060df31c"
+        }
+      }
+    }
+  ],
+  "calls": [
+    {
+      "file": "app/src/main/kotlin/app/Main.kt",
+      "line": 6,
+      "column": 14,
+      "endLine": 6,
+      "endColumn": 21,
+      "resolution": "unresolved",
+      "reason": "unsupported-callee"
+    }
+  ],
+  "unresolved": {
+    "external": 0,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

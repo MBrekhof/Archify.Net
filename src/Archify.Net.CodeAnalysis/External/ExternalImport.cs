@@ -49,10 +49,18 @@ internal static partial class ExternalImport
             if (source.ContainsKey("pathMappings") && (source["pathMappings"] is not JsonArray mappings
                 || mappings.Any(m => m is not JsonObject || string.IsNullOrEmpty(m.Str("from")) || m.Str("to") is null)))
                 throw ConfigError("External pathMappings must be an array of { from, to } path strings.", id);
+            if (source.ContainsKey("relatedLocations") && source.Str("relatedLocations") is not ("owner" or "reference")) throw ConfigError("External relatedLocations must be \"owner\" or \"reference\".", id);
+            if (source.ContainsKey("categories") && (source["categories"] is not JsonObject categories || categories.Any(c => c.Key != BoundaryCategory || !RuleIds(c.Value))))
+                throw ConfigError($"External categories must map {BoundaryCategory} to a non-empty list of unique source rule ids.", id);
             sources.Add(source);
         }
         return sources;
     }
+
+    // The one Archify category an imported rule may be counted under; its findings get the dimension architecture.
+    const string BoundaryCategory = "architecture/boundary";
+
+    static bool RuleIds(JsonNode? value) => value is JsonArray { Count: > 0 } rules && rules.All(r => !string.IsNullOrEmpty(r.Str())) && rules.Select(r => r.Str()).Distinct().Count() == rules.Count;
 
     static CodeAnalysisException ConfigError(string message, string? sourceId = null) =>
         Ca.Fail("external/config-invalid", message, new JsonObject { ["sourceId"] = sourceId }, null, "check config.external.sources and the versioned source manifest");
@@ -110,13 +118,15 @@ internal static partial class ExternalImport
     // A producer's path → the repository-relative POSIX path, or why there is none.
     internal static (string? file, string? reason) RepoPath(string? raw, string pathBase, JsonArray? pathMappings, string root)
     {
-        if (string.IsNullOrEmpty(raw) || raw.Contains('\0')) return (null, "The source location has no supported file path.");
+        // A control character (a line break, an escape sequence) would reach the terminal, the task text and the page with the path.
+        if (string.IsNullOrEmpty(raw) || raw.Any(char.IsControl)) return (null, "The source location has no supported file path.");
         var file = raw;
         if (FileScheme().IsMatch(file))
         {
             if (FileUrl.Parse(file) is not { } uri) return (null, "The source file URI could not be decoded.");
             if (uri.HasSearch || uri.HasHash) return (null, "File URIs with query or fragment components need an explicit local path.");
             if (Js.DecodeUriComponent(uri.PathName) is not { } decoded) return (null, "The source file URI could not be decoded.");
+            if (decoded.Any(char.IsControl)) return (null, "The source file URI contains a control character.");
             file = SlashDrive().Replace(uri.Host.Length > 0 ? $"//{uri.Host}{decoded}" : decoded, "$1");
         }
         else if (AnyScheme().IsMatch(file) && !DrivePath().IsMatch(file)) return (null, "Non-file source URIs are retained in the original report; no network content is read.");
@@ -133,6 +143,8 @@ internal static partial class ExternalImport
         var relative = Path.GetRelativePath(root, Resolve(Resolve(root, pathBase), file));
         if (relative is "." or ".." || relative.StartsWith(".." + Path.DirectorySeparatorChar, StringComparison.Ordinal) || Path.IsPathRooted(relative))
             return (null, $"Source path {raw} resolves outside the analyzed repository; configure its producer root explicitly.");
+        // pathBase and pathMappings are the user's own, but they end up in the same places.
+        if (relative.Any(char.IsControl)) return (null, "The configured pathBase or pathMappings put a control character in the path.");
         return (relative.Replace(Path.DirectorySeparatorChar, '/'), null);
     }
 
@@ -229,7 +241,7 @@ internal static partial class ExternalImport
             if (captured.TryGetValue(file, out var text))
             {
                 var current = SourceText.ReadInside(root, file);
-                return new("ok", text, current.Text == text ? current.ByteSha256 : null);
+                return current.Text == text ? current : new("ok", text);
             }
             var target = Path.GetFullPath(file, root);
             var size = File.Exists(target) ? new FileInfo(target).Length : 0;
@@ -287,6 +299,9 @@ internal static partial class ExternalImport
             bool incomplete = run.Incomplete || occurrence > 1;
 
             bool Ai => format == "github-review";
+            // Category mappings change how findings are grouped and counted, not their identity, severity or review digests.
+            readonly List<string> boundaryRules = source.Str("format") == "github-review" ? [] : [.. Ca.StringItems(source["categories"]?[BoundaryCategory])];
+            readonly bool referenceOnly = source.Str("relatedLocations") == "reference";
 
             void Notice(string code, string message) { if (notices.Count < 128 && !notices.Contains((code, message))) notices.Add((code, message)); }
 
@@ -320,10 +335,11 @@ internal static partial class ExternalImport
                     if (value.Status != "ok" || !evidence.TryGetValue(file, out var expected)) { verified = false; continue; }
                     foreach (var (bytes, hash) in expected)
                     {
-                        var actual = bytes ? value.ByteSha256 : value.TextSha256;
-                        if (actual is null) { verified = false; continue; }
-                        if (hash != actual) return "changed";
+                        if (bytes && value.ByteSha256 is null) { verified = false; continue; }
+                        if (bytes ? hash != value.ByteSha256 : !value.MatchesText(hash)) return "changed";
                     }
+                    // The text with and without its signature both match; a report that names both has no single source.
+                    if (expected.Where(e => !e.bytes).Select(e => e.hash).Distinct().Count() > 1) verified = false;
                 }
                 return verified ? "verified" : "unverified";
             }
@@ -384,12 +400,15 @@ internal static partial class ExternalImport
                 }
                 if (manifest.Str("command") is { Length: > 0 } command) context["command"] = command;
                 context["reportFile"] = source.Str("file");
+                if (boundaryRules.Count > 0) context["categories"] = new JsonObject { [BoundaryCategory] = Ca.Strings(R.Sorted(boundaryRules)) };
+                if (run.RuleOutcomes is { } outcomes) context["ruleOutcomes"] = outcomes;
                 owner.contexts.Add(context);
             }
 
             void ImportRecords(string code, string severityPolicy, string settingsDigest, int revision, string? toolVersion, string binding)
             {
                 var seen = new HashSet<string>(StringComparer.Ordinal);
+                var seenDuplicates = new HashSet<string>(StringComparer.Ordinal);
                 var identities = new Dictionary<string, int>(StringComparer.Ordinal);
                 // Sort physical occurrences so a report's output ordering does not reassign ids.
                 foreach (var record in run.Records.OrderBy(RecordPosition, StringComparer.Ordinal))
@@ -398,8 +417,14 @@ internal static partial class ExternalImport
                     var nativeLocations = Clones(record.Locations);
                     var suggestions = Ca.Strings(record.Suggestions);
                     var review = ReviewOrigin(record.Origin);
-                    if (!seen.Add(Js.Stringify(new JsonArray(record.RuleId, record.Message, R.Clone(record.OriginalSeverity), locations.Count > 0 ? Clones(locations) : nativeLocations.DeepClone(),
-                        record.Fingerprint, suggestions.DeepClone(), record.HelpUri, R.Clone(review))))) continue;
+                    var duplicateKey = Js.Stringify(new JsonArray(record.RuleId, record.Message, R.Clone(record.OriginalSeverity), locations.Count > 0 ? Clones(locations) : nativeLocations.DeepClone(),
+                        record.Fingerprint, suggestions.DeepClone(), record.HelpUri, R.Clone(review)));
+                    // Under reference ownership a related-only result and one whose primary failed to resolve own different components, so
+                    // they are not duplicates even when their resolved locations agree.
+                    static bool HasPrimary(List<JsonObject> list) => list.Any(l => l.Str("role") != "related");
+                    if (!seen.Add(referenceOnly && !HasPrimary(locations) ? Js.Stringify(new JsonArray(duplicateKey, HasPrimary(record.Locations))) : duplicateKey)) continue;
+                    // A result kept only because of that split is numbered apart: every other finding keeps its id in both modes.
+                    var ownershipSplit = !seenDuplicates.Add(duplicateKey);
                     var recordFiles = locations.Select(l => l.Str("file")!).ToList();
                     var recordBinding = binding == "changed" ? "changed" : usable ? BindingFor(recordFiles) : "unverified";
                     var fingerprint = !string.IsNullOrEmpty(record.Fingerprint) ? record.Fingerprint : FallbackFingerprint(locations, record);
@@ -411,6 +436,7 @@ internal static partial class ExternalImport
                     identityParts.Add(Ca.Strings(recordFiles));
                     identityParts.Add(record.FingerprintPartial ? new JsonArray(fingerprint, FallbackFingerprint(locations, record)) : JsonValue.Create(fingerprint));
                     var identity = Js.Stringify(identityParts);
+                    if (ownershipSplit) identity = Js.Stringify(new JsonArray("ownership-split", identity));
                     var ordinal = identities[identity] = identities.GetValueOrDefault(identity) + 1;
                     var id = $"{(Ai ? "EXT" : "CONV")}-{Ca.Sha256($"{identity}:{ordinal}")[..12]}";
                     var severity = severityPolicy == "warning" ? (record.Severity == "info" && !Ai ? "info" : "warning") : record.Severity;
@@ -425,6 +451,9 @@ internal static partial class ExternalImport
                     external["fingerprint"] = fingerprint;
                     external["binding"] = recordBinding;
                     if (ComparisonLine(record, recordBinding, locations, primary) is { } comparisonLine) external["comparisonLineSha256"] = comparisonLine;
+                    if (referenceOnly) external["relatedLocations"] = "reference";
+                    var boundary = record.RuleId is not null && boundaryRules.Contains(record.RuleId);
+                    if (boundary) external["category"] = BoundaryCategory;
                     var claim = new JsonArray(run.Tool, toolVersion, R.Clone(manifest?["configDigest"]), revision, revision, settingsDigest, record.RuleId, record.Message,
                         R.Clone(record.OriginalSeverity), severity, record.HelpUri, suggestions.DeepClone(), R.Clone(review));
                     if (format == "sarif") claim.Add(Clones(locations));
@@ -440,7 +469,7 @@ internal static partial class ExternalImport
                     if (locations.Count > 1 || locations.Any(l => l.Str("role") == "related")) subject["locations"] = Clones(locations);
                     var diagnostic = new JsonObject
                     {
-                        ["id"] = id, ["code"] = code, ["dimension"] = Ai ? "external-review" : "conventions", ["severity"] = severity, ["confidence"] = null,
+                        ["id"] = id, ["code"] = code, ["dimension"] = Ai ? "external-review" : boundary ? "architecture" : "conventions", ["severity"] = severity, ["confidence"] = null,
                         ["message"] = record.Message, ["subject"] = subject, ["evidence"] = new JsonObject { ["sourceId"] = sourceId, ["reportPointer"] = record.Pointer },
                         ["supportedFixes"] = suggestions, ["external"] = external,
                     };

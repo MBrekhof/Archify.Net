@@ -136,6 +136,39 @@ const ANALYZER = sarif({
 
 const ANALYZER_ACCEPTABLE = json({ ...JSON.parse(ANALYZER), runs: JSON.parse(ANALYZER).runs.map((r) => ({ ...r, results: r.results.slice(0, 2) })) });
 
+// PORT-068: what a run says about its rules: by id, index and GUID, in the driver and an extension, a sub id, a rule nothing is said about.
+const stated = (kind, more) => result('.', at('src/main.ts', { startLine: 1 }), { ...(kind === 'suppressed' ? { suppressions: [{ kind: 'inSource' }] } : kind === 'failed' ? {} : { kind }), ...more });
+const OUTCOMES = sarif({
+  tool: { driver: { name: 'Outcomes', rules: [{ id: 'R1' }, { id: 'R2', guid: GUID(2), messageStrings: { fix: { text: 'Use {0} instead' } } }, { id: 'R3' }, { id: 'R4' }, { id: 'SUB' }, { id: 'Silent' }, { id: '' }] },
+    extensions: [{ name: 'pack', guid: GUID(5), rules: [{ id: 'P1' }, { id: 'P2', guid: GUID(6) }, { id: 'Silent' }] }] },
+  results: [
+    stated('failed', { ruleId: 'R1' }), stated('pass', { ruleId: 'R1' }), stated('pass', { ruleIndex: 1 }), stated('suppressed', { rule: { guid: GUID(2) } }), stated('notApplicable', { rule: { index: 2 } }),
+    stated('pass', { ruleId: 'SUB/one' }), stated('pass', { rule: { index: 0, toolComponent: { index: 0 } } }), stated('notApplicable', { rule: { guid: GUID(6), toolComponent: { guid: GUID(5) } } }),
+    // References that name nothing lose only their rule.
+    stated('pass', { ruleIndex: 40 }), stated('pass', { ruleIndex: -1 }), stated('pass', { rule: { toolComponent: { index: 7 }, index: 0 } }), stated('pass', { rule: { guid: GUID(9) } }), stated('pass', {}),
+    stated('failed', { ruleId: 'R2', fixes: [{ description: { id: 'fix', arguments: ['let'] }, artifactChanges: [{ artifactLocation: { uri: 'src/main.ts' }, replacements: [{ deletedRegion: { startLine: 1 } }] }] }] }),
+  ],
+}, { tool: { driver: { name: 'Many', rules: [{ id: 'X' }] } }, results: Array.from({ length: 205 }, (_, i) => stated('pass', { ruleId: `M${i}` })) },
+{ tool: { driver: { name: 'Quiet' } }, results: [stated('failed', {})] });
+
+// PORT-068: a dependency checker: the importing line is the primary location, the forbidden target a related one.
+const related = (...locations) => ({ relatedLocations: locations });
+const BOUNDARIES = sarif({
+  tool: { driver: { name: 'Layers', rules: [{ id: 'no-app' }, { id: 'style' }] } },
+  results: [
+    result('src may not use app.', at('src/main.ts', { startLine: 1 }), { ruleId: 'no-app', ...related(at('app/rules.ts', { startLine: 1 })) }),
+    result('Style.', at('src/other.ts', { startLine: 2 }), { ruleId: 'style' }),
+    // No primary location; a primary that does not resolve; both again.
+    result('Only a target.', null, { ruleId: 'no-app', ...related(at('app/rules.ts', { startLine: 2 })) }),
+    result('Only a target.', at('https://example.com/x.ts', { startLine: 1 }), { ruleId: 'no-app', ...related(at('app/rules.ts', { startLine: 2 })) }),
+    result('Only a target.', null, { ruleId: 'no-app', ...related(at('app/rules.ts', { startLine: 2 })) }),
+  ],
+});
+const LAYERS = (more = {}) => config([{ id: 'layers', format: 'sarif', file: '../layers.sarif', ...more }]);
+const LAYERS_IR = json({ diagram_type: 'architecture', title: 'Seed', components: [{ id: 'src', label: 'Src', sources: [{ path: 'src' }] }, { id: 'app', label: 'App', sources: [{ path: 'app' }] }], connections: [] });
+const BOM_TEXT = '\uFEFFname = 1\n';
+const bomReport = (...texts) => sarif({ tool: { driver: { name: 'Bom' } }, artifacts: texts.map((text) => ({ location: { uri: 'app/bom.py' }, contents: { text } })), results: [result('Name.', at('app/bom.py', { startLine: 1, startColumn: 1 }))] });
+
 const SIMPLE_RUN = { tool: { driver: { name: 'Plain' } }, results: [result('One.', at('src/main.ts', { startLine: 1 }))] };
 
 // --- GitHub review --------------------------------------------------------------------------------------------------
@@ -148,6 +181,8 @@ const COMMENTS = [
   comment(14, { line: null, commit_id: 'c'.repeat(40), html_url: null }), comment(15, { path: null, line: null, side: null }),
   comment(16, { user: { login: 'someone' }, body: 'A human remark' }), comment(17, { in_reply_to_id: 11, body: 'Agreed', user: { login: 'someone' } }),
   comment(18, { in_reply_to_id: 11, body: 'Fixed', user: null, html_url: undefined }),
+  // PORT-068: an empty reply, a reply ahead of its comment, a start after the line (an outdated range).
+  comment(19, { in_reply_to_id: 11, body: '' }), comment(20, { in_reply_to_id: 21, body: 'Early' }), comment(21, { line: 2, start_line: 5 }), comment(22, { line: 2, start_line: 0 }),
 ];
 
 // --- errors ---------------------------------------------------------------------------------------------------------
@@ -254,9 +289,30 @@ export const EXTERNAL_CASES = {
     { write: { file: 'config.json', text: config([{ id: 'bot', format: 'github-review', file: '../review.json', author: 'someone', tool: 'CodeRabbit' }]) } }, check('--out', 'out', '--json'),
   ] },
 
+  'sarif-outcomes': { tree: 'ext', files: { 'o.sarif': OUTCOMES, 'config.json': config([{ id: 'o', format: 'sarif', file: '../o.sarif' }]) }, steps: [check('--out', 'out', '--json')] },
+  'sarif-categories': { tree: 'ext', files: { 'repo/app/rules.ts': 'export const one = 1;\nexport const two = 2;\n', 'layers.sarif': BOUNDARIES, 'arch.json': LAYERS_IR, 'config.json': LAYERS() }, steps: [
+    check('--ir', 'arch.json', '--out', 'out', '--json'),
+    { write: { file: 'config.json', text: LAYERS({ categories: { 'architecture/boundary': ['no-app', 'absent'] } }) } }, check('--ir', 'arch.json', '--out', 'out', '--json'), check('--ir', 'arch.json'),
+    { write: { file: 'config.json', text: LAYERS({ categories: { 'architecture/boundary': ['no-app', 'absent'] }, relatedLocations: 'reference' }) } }, check('--ir', 'arch.json', '--out', 'out', '--json'),
+    { write: { file: 'config.json', text: LAYERS({ categories: {}, relatedLocations: 'owner' }) } }, check('--ir', 'arch.json', '--out', 'out', '--json'),
+  ] },
+  'text-bom': { tree: 'ext', files: { 'repo/app/bom.py': BOM_TEXT, 'bom.sarif': bomReport(BOM_TEXT), 'config.json': config([{ id: 'bom', format: 'sarif', file: '../bom.sarif' }]) }, steps: [
+    run('check', 'repo', '--language', 'py', '--config', 'config.json', '--out', 'out', '--json'), check('--json'),
+    { write: { file: 'bom.sarif', text: bomReport(BOM_TEXT.slice(1)) } }, run('check', 'repo', '--language', 'py', '--config', 'config.json', '--out', 'out', '--json'),
+    { write: { file: 'bom.sarif', text: bomReport(BOM_TEXT, BOM_TEXT.slice(1)) } }, run('check', 'repo', '--language', 'py', '--config', 'config.json', '--out', 'out', '--json'),
+    { write: { file: 'bom.sarif', text: bomReport(BOM_TEXT + '#') } }, run('check', 'repo', '--language', 'py', '--config', 'config.json', '--out', 'out', '--json'),
+  ] },
+  'control-characters': { tree: 'ext', files: {
+    'c.sarif': sarif({ tool: { driver: { name: 'C' } }, results: [result('File URI.', at('file:///C:/ci/src/a%0Ab.ts', { startLine: 1 })), result('Relative.', at('src/a%1B%5B31m.ts', { startLine: 1 })), result('C1.', at('src/a%C2%9Bb.ts', { startLine: 1 }))] }),
+    'eslint.json': json([eslintResult('src/a\tb.ts', [eslintMessage()]), eslintResult('src/main.ts', [eslintMessage()])]),
+    'config.json': config([{ id: 'c', format: 'sarif', file: '../c.sarif', pathMappings: [{ from: 'C:/ci', to: '.' }] }, { id: 'lint', format: 'eslint', file: '../eslint.json' }]),
+  }, steps: [check('--out', 'out', '--json'), check()] },
+
   'errors-config': badConfigs([
     false, [], { sources: {} }, { sources: [], severity: 'error' }, { sources: [], severity: null }, { sources: [{ format: 'eslint', file: 'x' }] }, { sources: [{ id: '-a', format: 'eslint', file: 'x' }] },
     { sources: [...one().sources, ...one().sources] }, one({ format: 'pylint' }), one({ file: '' }), one({ pathBase: null }), one({ tool: ' ' }), one({ author: '' }), one({ pathMappings: {} }), one({ pathMappings: [{ from: '', to: 'x' }] }),
+    one({ relatedLocations: 'both' }), one({ relatedLocations: null }), one({ categories: [] }), one({ categories: { 'coupling/cycle': ['a'] } }), one({ categories: { 'architecture/boundary': [] } }),
+    one({ categories: { 'architecture/boundary': ['a', 'a'] } }), one({ categories: { 'architecture/boundary': [''] } }), one({ categories: { 'architecture/boundary': 'a' } }),
   ]),
   'errors-manifest': manifests({ schema_version: 2 }, { toolVersion: '' }, { configDigest: 'ABC' }, { command: null }, { exitCode: -1 }, { exitCode: 1.5 }, { scope: { files: [] } }, { scope: { files: [''], complete: true } },
     { files: { 'src/main.ts': 'x' } }, { files: { '../x': sha('x') } }, { scope: { files: ['.'], complete: true } }),
@@ -271,7 +327,7 @@ export const EXTERNAL_CASES = {
   'errors-eslint': badReports('eslint', [{}, [1], [{ filePath: 'a', messages: [], suppressedMessages: null }], [{ filePath: 'a', messages: [{}] }], [{ filePath: 'a', messages: [{ message: 'm', ruleId: 1 }] }],
     [{ filePath: 'a', messages: [{ message: 'm', suggestions: null }] }], [{ filePath: 'a', messages: [{ message: 'm', severity: 3 }] }], [{ filePath: 'a', messages: [{ message: 'm', severity: 1, line: 0 }] }], [{ filePath: 'a', messages: [{ message: 'm', severity: 1, line: 1, endColumn: 'x' }] }]]),
   'errors-ruff': badReports('ruff', [{}, [{}], [{ message: 'm', filename: 1 }], [{ message: 'm', code: 1 }], [{ message: 'm', name: 1 }], [{ message: 'm', location: [] }], [{ message: 'm', fix: 'x' }], [{ message: 'm', severity: 'critical' }]]),
-  'errors-github': badReports('github-review', [{}, [1], { comments: [], author: 1 }, [{ id: 1, body: ' ' }], [{ id: 1, body: 'x', path: 1 }]]),
+  'errors-github': badReports('github-review', [{}, [1], { comments: [], author: 1 }, [{ id: 1, body: ' ' }], [{ id: 1, body: 'x', path: 1 }], { comments: [1] }, { comments: [], author: 1, headCommit: 1 }, { comments: [1], author: 1 }]),
   'errors-sarif': badReports('sarif', [
     { version: '2.1.0', runs: [] },
     sarifDoc({ tool: driver, results: [{ message: { text: 'm' }, rule: { id: 'A', toolComponent: { index: 4 } } }] }),
@@ -303,6 +359,7 @@ export const UNITS = {
     ['a.py', Buffer.from('\uFEFFx')], ['a.py', Buffer.from([...Buffer.from('# coding: latin-1\n'), 0xe9, 0x80])], ['a.pyi', Buffer.from([...Buffer.from('#!/usr/bin/python\n# vim: set fileencoding=Windows-1252 :\n'), 0x80, 0x81, 0xff])],
     ['a.py', Buffer.from([...Buffer.from('x = 1\n# coding: latin-1\n'), 0xe9])], ['a.py', Buffer.from([...Buffer.from('# coding: shift_jis\n'), 0x83, 0x65, 0x83, 0x58])], ['a.py', Buffer.from([...Buffer.from('# coding: gbk\n'), 0xc4, 0xe3])], ['a.py', Buffer.from([...Buffer.from('# coding: euc-kr\n'), 0xb0, 0xa1])], ['a.py', Buffer.from('# coding: nonsense\né')],
     ['a.py', Buffer.from('# coding: utf-8\né')], ['a.py', Buffer.from([...Buffer.from('# coding: iso-8859-15\n'), 0xa4])], ['a.java', Buffer.from('\uFEFFx')],
+    ['a.kt', Buffer.from('\uFEFFx')], ['a.kt', Buffer.from('\uFEFF\uFEFFx')], ['a.kt', Buffer.from([0xef, 0xbb, 0xbf, 0x61, 0xff])], ['a.kts', Buffer.from('\uFEFFx')],
   ],
   // [SARIF pointer name, value]: helpUri is `uri`, artifactLocation.uri is `uri-reference`, startTimeUtc is `date-time`.
   formats: [

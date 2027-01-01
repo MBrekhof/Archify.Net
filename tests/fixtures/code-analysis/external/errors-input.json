@@ -17,7 +17,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/input-unreadable\",\n      \"severity\": \"error\",\n      \"message\": \"External report cannot be read: <WORK>\\\\nope.json\",\n      \"subject\": {\n        \"sourceId\": \"a\",\n        \"file\": \"<WORK>\\\\nope.json\"\n      },\n      \"evidence\": {\n        \"reason\": \"ENOENT: no such file or directory, stat '<WORK>\\\\nope.json'\"\n      },\n      \"supportedFixes\": [\n        \"provide the configured report or manifest file\",\n        \"split reports larger than 32 MiB\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -32,7 +32,7 @@
         "--config",
         "config.json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "",
       "stderr": "[external/input-unreadable] External report cannot be read: <WORK>\\nope.json\n",
@@ -54,7 +54,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/input-not-json\",\n      \"severity\": \"error\",\n      \"message\": \"External report is not valid JSON: <WORK>\\\\bad.json\",\n      \"subject\": {\n        \"sourceId\": \"a\",\n        \"file\": \"<WORK>\\\\bad.json\"\n      },\n      \"evidence\": {\n        \"reason\": \"Expected property name or '}' in JSON at position 2 (line 1 column 3)\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the structured report\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -76,7 +76,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/input-unreadable\",\n      \"severity\": \"error\",\n      \"message\": \"External report cannot be read: <WORK>\\\\repo\\\\src\",\n      \"subject\": {\n        \"sourceId\": \"a\",\n        \"file\": \"<WORK>\\\\repo\\\\src\"\n      },\n      \"evidence\": {\n        \"reason\": \"not a file, or exceeds the 32 MiB input limit\"\n      },\n      \"supportedFixes\": [\n        \"provide the configured report or manifest file\",\n        \"split reports larger than 32 MiB\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -98,7 +98,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/input-unreadable\",\n      \"severity\": \"error\",\n      \"message\": \"External manifest cannot be read: <WORK>\\\\nope.json\",\n      \"subject\": {\n        \"sourceId\": \"a\",\n        \"file\": \"<WORK>\\\\nope.json\"\n      },\n      \"evidence\": {\n        \"reason\": \"ENOENT: no such file or directory, stat '<WORK>\\\\nope.json'\"\n      },\n      \"supportedFixes\": [\n        \"provide the configured report or manifest file\",\n        \"split reports larger than 32 MiB\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -120,7 +120,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/input-not-json\",\n      \"severity\": \"error\",\n      \"message\": \"External manifest is not valid JSON: <WORK>\\\\bad.json\",\n      \"subject\": {\n        \"sourceId\": \"a\",\n        \"file\": \"<WORK>\\\\bad.json\"\n      },\n      \"evidence\": {\n        \"reason\": \"Expected property name or '}' in JSON at position 2 (line 1 column 3)\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the structured report\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -142,7 +142,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/tool-mismatch\",\n      \"severity\": \"error\",\n      \"message\": \"Expected Biome, but the report identifies ESLint.\",\n      \"subject\": {\n        \"sourceId\": \"a\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"select the correct report or update the expected tool in config.external.sources\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",

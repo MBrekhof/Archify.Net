@@ -6,7 +6,7 @@ namespace Archify.Net.CodeAnalysis;
 
 // graphs/module.mjs: fold file-level import edges into modules, plus lib/analysis.mjs buildGraph / validateFacts.
 // Grouping precedence: explicit `modules.groups` > package boundary (a directory holding package.json / pyproject.toml /
-// __init__.py) > directory depth. Java has no package marker files: unless `modules.depth` is configured, its modules are
+// __init__.py) > directory depth. Java and Kotlin have no package marker files: unless `modules.depth` is configured, their modules are
 // Maven/Gradle modules, or packages in a single-module build. Files whose role is listed in `modules.excludeRoles`
 // (default test, generated) are dropped from the graph but counted, so the omission stays visible.
 // ponytail: regexes use \z for JS `$`, and `.` also matches \r/\u2028/\u2029 in .NET (a repo path never holds one).
@@ -77,8 +77,8 @@ public static partial class ModuleGraph
         var packageDirs = packageBoundaries && JsNumber(depth) > 0
             ? CollectBoundaryDirs(markers, PackageMarkerSet, files.Select(PathOf)) : [];
         packageDirs.Remove("");   // A root package never refines directory grouping.
-        var java = lang == "java" && packageBoundaries && !depthConfigured
-            ? JavaModules([.. files.Where(f => !Excluded(f) && !Grouped(PathOf(f))).Select(PathOf)], markers) : null;
+        var java = lang is "java" or "kotlin" && packageBoundaries && !depthConfigured
+            ? JavaModules([.. files.Where(f => !Excluded(f) && !Grouped(PathOf(f))).Select(PathOf)], markers, lang) : null;
 
         // The innermost JS/TS source root is a sub-application boundary: split at its first child (module.mjs:30).
         var tsKeys = new Dictionary<string, string?>();
@@ -198,7 +198,7 @@ public static partial class ModuleGraph
             ["depth"] = depth?.DeepClone(), ["packageBoundaries"] = Option("packageBoundaries", true)?.DeepClone(),
             ["groups"] = Ca.Strings(Sorted(groups.Select(g => g.Key))),
         };
-        if (java is not null) grouping["java"] = java.Value.Strategy;
+        if (java is not null) grouping[lang!] = java.Value.Strategy;
         if (tsKeys.Count > 0) grouping["typescript"] = "nested-source-roots-v2";
 
         var fileModules = new JsonObject();
@@ -295,10 +295,13 @@ public static partial class ModuleGraph
     [GeneratedRegex(@"^(?:.*/)?src/[^/]+/java(?=/)")]
     private static partial Regex SourceRoot();
 
+    [GeneratedRegex(@"^(?:.*/)?src/[^/]+/kotlin(?=/)")]
+    private static partial Regex KotlinSourceRoot();
+
     [GeneratedRegex(@"^/+|/+\z|/(?=/)")]
     private static partial Regex RedundantSlashes();
 
-    static (string Strategy, Dictionary<string, string?> Keys)? JavaModules(List<string> paths, List<string> markers)
+    static (string Strategy, Dictionary<string, string?> Keys)? JavaModules(List<string> paths, List<string> markers, string language)
     {
         // No analyzed file below the root is left after explicit groups: no Java default applies.
         if (!paths.Any(p => p.Contains('/'))) return null;
@@ -314,7 +317,7 @@ public static partial class ModuleGraph
         var roots = new Dictionary<string, List<string>>();
         foreach (var p in nested)
         {
-            var match = SourceRoot().Match(p);
+            var match = (language == "kotlin" ? KotlinSourceRoot() : SourceRoot()).Match(p);
             if (!match.Success) continue;
             if (!roots.TryGetValue(match.Value, out var list)) roots[match.Value] = list = [];
             list.Add(p);

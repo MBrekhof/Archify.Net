@@ -171,11 +171,18 @@ public static partial class Alignment
     static List<string> FindingFiles(JsonObject f)
     {
         var subject = f["subject"].Truthy() ? f["subject"]! : new JsonObject();
+        var external = f["external"];
+        static bool Primary(JsonNode? location) => location.Str("role") != "related";
+        // A source may mark its related locations as references (the target of a forbidden dependency). Then only primary locations own the
+        // finding, even when none resolved to a repository file: nativeLocations keeps the role of each one the report gave.
+        var primaryOnly = external.Str("relatedLocations") == "reference"
+            && external!["locations"].AsArrayOrEmpty().Concat((external["origin"]?["nativeLocations"]).AsArrayOrEmpty()).Any(Primary);
+        IEnumerable<JsonNode?> Owned(JsonNode? locations) => locations.AsArrayOrEmpty().Where(l => !primaryOnly || Primary(l)).Select(l => l?["file"]);
         IEnumerable<JsonNode?> all = [
             .. Ca.IsString(subject["file"]) ? [subject["file"]] : Array.Empty<JsonNode?>(),
             .. subject["files"].AsArrayOrEmpty(),
-            .. subject["locations"].AsArrayOrEmpty().Select(l => l?["file"]),
-            .. (f["external"]?["locations"].Truthy() == true ? f["external"]!["locations"] : null).AsArrayOrEmpty().Select(l => l?["file"]),
+            .. Owned(subject["locations"]),
+            .. Owned(external?["locations"]),
             .. BoundaryFiles(f),
         ];
         return all.Where(Ca.IsString).Select(n => n!.GetValue<string>()).Distinct().ToList();
@@ -230,10 +237,11 @@ public static partial class Alignment
         Js.SortDefault(partners);
         var worst = Worst([.. fileCycles, .. cycles]);
         var cycleStatus = worst is not null ? Colour(worst) : fileChecked || moduleChecked ? "green" : "neutral";
-        // PORT-042 decision 8: C# and declared languages (PORT-048) under their own name, where upstream knows Rust and Java.
+        // PORT-042 decision 8: C#, Kotlin (PORT-068) and declared languages (PORT-048) under their own name, where upstream knows Rust and Java.
         var (name, note) = language switch
         {
             "rust" => ("Rust", "runtime loading order not implied"), "csharp" => ("C#", "type initialization not assessed"),
+            "kotlin" => ("Kotlin", "class initialization not assessed"),
             _ when Languages.IsDeclared(language) => (language!, "runtime loading not assessed"), _ => ("Java", "class initialization not assessed"),
         };
         Item("cycle", "Circular dependency", cycleStatus,
@@ -275,9 +283,10 @@ public static partial class Alignment
         if (complex.Count > 0) Item("complexity", "Complex functions", complex.Any(f => f.Str("severity") == "warning") ? "amber" : "blue",
             $"{complex.Count} function{Plural(complex.Count)} over the threshold; highest {S(complex[0]["subject"]!["function"])} (complexity {S(complex[0]["evidence"]!["complexity"])}, nesting {S(complex[0]["evidence"]!["nesting"])})", complex);
         var imported = findings.Where(f => f["external"].Truthy() && FindingFiles(f).Any(filePaths.Contains)).ToList();
-        foreach (var (key, label, reviews) in new[] { ("conventions", "Project conventions", false), ("external-review", "External review", true) })
+        static string Group(JsonObject f) => f["external"].Str("category") == "architecture/boundary" ? "imported-boundary" : f.Str("dimension") == "external-review" ? "external-review" : "conventions";
+        foreach (var (key, label) in new[] { ("imported-boundary", "Architecture boundary"), ("conventions", "Project conventions"), ("external-review", "External review") })
         {
-            var group = imported.Where(f => f.Str("dimension") == "external-review" == reviews).ToList();
+            var group = imported.Where(f => Group(f) == key).ToList();
             if (group.Count == 0) continue;
             var tools = group.Select(f => S(f["external"]!["tool"])).Distinct().ToList();
             Js.SortDefault(tools);

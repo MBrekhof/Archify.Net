@@ -51,6 +51,18 @@ public class CodeAnalysisExternalTests
     public void Empty_sarif_rule_id_is_no_rule_id() => Assert.Null(Sarif.Parse(JsonNode.Parse(
         """{"version":"2.1.0","runs":[{"tool":{"driver":{"name":"x","rules":[{"id":""}]}},"results":[{"ruleIndex":0,"message":{"text":"m"}}]}]}"""))[0].Records[0].RuleId);
 
+    // PORT-068: a control character in a report path would reach the terminal, the task text and the page.
+    [Theory]
+    [InlineData("src/a\u001b[31m.ts"), InlineData("src/a\nb.ts"), InlineData("src/a\u009bb.ts"), InlineData("src/\u007f.ts")]
+    [InlineData("file:///C:/r/src/a%1Bb.ts"), InlineData("file:///C:/r/src/a%0Ab.ts"), InlineData("file:///C:/r/src/a%C2%9Bb.ts")]
+    public void Paths_with_control_characters_are_refused(string raw)
+    {
+        var (file, reason) = ExternalImport.RepoPath(raw, ".", new JsonArray(new JsonObject { ["from"] = "C:/r", ["to"] = "." }), Path.GetFullPath(Path.GetTempPath()));
+        Assert.Null(file);
+        Assert.DoesNotContain(reason!, char.IsControl);
+        Assert.Null(ExternalImport.RepoPath("a.ts", "sub\u009b", null, Path.GetFullPath(Path.GetTempPath())).file);
+    }
+
     [Fact]
     public void Absolute_paths_inside_the_root_are_repository_paths()
     {

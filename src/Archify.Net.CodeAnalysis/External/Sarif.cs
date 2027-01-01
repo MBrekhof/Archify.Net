@@ -55,6 +55,7 @@ internal static partial class Sarif
         readonly JsonObject driver;
         readonly List<JsonObject> components;
         readonly ReportRun run;
+        readonly Dictionary<string, HashSet<string>> outcomes = new(StringComparer.Ordinal);
 
         public RunReader(JsonObject raw, int runIndex)
         {
@@ -95,7 +96,47 @@ internal static partial class Sarif
             }
             var index = 0;
             foreach (var result in raw["results"].AsArrayOrEmpty()) ReadResult(result!.AsObject(), $"/runs/{runIndex}/results/{index++}");
+            run.RuleOutcomes = RuleOutcomes();
             return run;
+        }
+
+        void Report(string? ruleId, string outcome)
+        {
+            if (string.IsNullOrEmpty(ruleId)) return;
+            if (!outcomes.TryGetValue(ruleId, out var seen)) outcomes[ruleId] = seen = [];
+            seen.Add(outcome);
+        }
+
+        const int MaxReportedRules = 200;
+        static readonly string[] OutcomeOrder = ["failed", "suppressed", "notApplicable", "passed"];
+
+        // Per-rule outcomes the report states explicitly. A declared rule without any result is only counted as unreported: absence is
+        // never read as a pass.
+        JsonObject? RuleOutcomes()
+        {
+            var declared = components.SelectMany(c => c["rules"].AsArrayOrEmpty()).Select(r => NonEmpty(r.Str("id"))).OfType<string>().ToHashSet(StringComparer.Ordinal);
+            if (declared.Count == 0 && outcomes.Count == 0) return null;
+            var reported = outcomes.OrderBy(o => o.Key, StringComparer.Ordinal).Select(o => (RuleId: o.Key, Outcome: OutcomeOrder.First(o.Value.Contains))).ToList();
+            // A hierarchical result id such as RULE/sub reports on the declared RULE.
+            var covered = outcomes.Keys.SelectMany(id => id.Select((ch, i) => (ch, i)).Where(p => p.ch == '/').Select(p => id[..p.i]).Append(id)).ToHashSet(StringComparer.Ordinal);
+            var output = new JsonObject
+            {
+                ["reported"] = R.Arr(reported.Take(MaxReportedRules).Select(r => new JsonObject { ["ruleId"] = r.RuleId, ["outcome"] = r.Outcome })),
+                ["counts"] = new JsonObject(OutcomeOrder.Select(outcome => KeyValuePair.Create(outcome, (JsonNode?)reported.Count(r => r.Outcome == outcome)))),
+                ["unreported"] = declared.Count(id => !covered.Contains(id)),
+            };
+            if (reported.Count > MaxReportedRules) output["truncated"] = reported.Count - MaxReportedRules;
+            return output;
+        }
+
+        // The rule a non-finding result names. Unlike findings, these are not validated against the catalog: an unresolvable reference
+        // only loses its rule.
+        string? StatedRuleId(JsonObject result)
+        {
+            if ((NonEmpty(result.Str("ruleId")) ?? NonEmpty(result["rule"].Str("id"))) is { } stated) return stated;
+            var component = FindComponent(result["rule"]?["toolComponent"]);
+            return ((result["rule"]?["index"] ?? result["ruleIndex"]) is { } index ? NonEmpty(At(component?["rules"], index).Str("id")) : null)
+                ?? (result["rule"].Str("guid") is { } guid ? NonEmpty((component?["rules"]).AsArrayOrEmpty().FirstOrDefault(r => r.Str("guid") == guid).Str("id")) : null);
         }
 
         string? ArtifactUri(JsonNode? location, HashSet<double>? seen = null)
@@ -153,10 +194,12 @@ internal static partial class Sarif
 
         void ReadResult(JsonObject result, string pointer)
         {
-            if (result.Str("kind") is "pass" or "notApplicable") return;
-            if (result["suppressions"].AsArrayOrEmpty().Any(s => s.Str("status") is null or "accepted")) { run.Suppressed++; return; }
+            // These are not findings, but they state what the tool concluded about a rule; only that outcome is kept.
+            if (result.Str("kind") is "pass" or "notApplicable") { Report(StatedRuleId(result), result.Str("kind") == "pass" ? "passed" : "notApplicable"); return; }
+            if (result["suppressions"].AsArrayOrEmpty().Any(s => s.Str("status") is null or "accepted")) { run.Suppressed++; Report(StatedRuleId(result), "suppressed"); return; }
             var component = Component(result["rule"]?["toolComponent"], pointer);
             var (ruleId, rule) = Rule(result, component, pointer);
+            Report(ruleId, "failed");
             var message = MessageText(result["message"], rule?["messageStrings"], component["globalMessageStrings"]);
             var messageId = result["message"].Str("id");
             if (message is null) Partial("external/message-unresolved", $"Message template {NonEmpty(messageId) ?? "(unknown)"} was not available.");
@@ -190,17 +233,19 @@ internal static partial class Sarif
                 OriginalSeverity = level, Severity = LintReports.SourceSeverity(level)!, Locations = locations, HelpUri = NonEmpty(rule.Str("helpUri")),
                 Fingerprint = fingerprint, FingerprintPartial = partial,
                 Origin = Origin(result, component, ambiguous, message == "" ? result["message"] : null),
-                Suggestions = [.. result["fixes"].AsArrayOrEmpty().Select(fix => NonEmpty(MessageText(fix!["description"])) ?? "The source tool supplied an edit; verify applicability before applying it.")],
+                Suggestions = [.. result["fixes"].AsArrayOrEmpty().Select(fix => NonEmpty(MessageText(fix!["description"], rule?["messageStrings"], component["globalMessageStrings"])) ?? "The source tool supplied an edit; verify applicability before applying it.")],
                 Pointer = pointer,
             });
         }
 
-        JsonObject Component(JsonNode? reference, string pointer)
+        JsonObject? FindComponent(JsonNode? reference)
         {
             if (reference is null || reference["index"] is null && reference["guid"] is null) return driver;
-            var component = reference["index"] is { } index ? At(raw["tool"]!["extensions"], index)?.AsObject() : components.Find(c => c.Str("guid") == reference.Str("guid"));
-            return component ?? throw LintReports.Invalid("SARIF tool component reference does not identify an available driver or extension.", $"{pointer}/rule");
+            return reference["index"] is { } index ? At(raw["tool"]!["extensions"], index)?.AsObject() : components.Find(c => c.Str("guid") == reference.Str("guid"));
         }
+
+        JsonObject Component(JsonNode? reference, string pointer) => FindComponent(reference)
+            ?? throw LintReports.Invalid("SARIF tool component reference does not identify an available driver or extension.", $"{pointer}/rule");
 
         (string? id, JsonNode? rule) Rule(JsonObject result, JsonObject component, string pointer)
         {

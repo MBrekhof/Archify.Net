@@ -115,9 +115,16 @@ public static partial class Evaluate
         var settings = new JsonObject();
         foreach (var (key, value) in config ?? []) if (key is not ("schema_version" or "external")) settings[key] = R.Clone(value);
         if (lang != "ts") settings.Remove("typescript");
+        // Kotlin globs cannot affect another language's facts. Without this the Kotlin defaults would read as a config change for every
+        // run that is compared with one from before them.
+        if (lang != "kotlin")
+            foreach (var key in new[] { "include", "exclude" })
+                if (settings[key] is JsonArray globs)
+                    settings[key] = R.Arr(globs.Where(g => !(Ca.IsString(g) && g!.GetValue<string>().EndsWith("*.kt", StringComparison.Ordinal))).Select(R.Clone));
         var goBuild = lang == "go" ? R.Path(facts, "languageScope", "build") : null;
         var tsProjects = lang == "ts" ? R.Path(facts, "languageScope", "projects") : null;
         var tsSdks = lang == "ts" ? R.Path(facts, "languageScope", "sdks") : null;
+        var tsCompiledOutputs = lang == "ts" ? R.Path(facts, "languageScope", "compiledOutputs") : null;
         var cppBuild = lang is "c" or "cpp" ? R.Path(facts, "languageScope", "build") : null;
         var grouping = R.Path(graph, "grouping", "typescript");
         // Key order is kept, not sorted: boundary layers and module groups are first-match maps, so reordering any key
@@ -138,6 +145,7 @@ public static partial class Evaluate
         };
         if (tsProjects.Truthy()) context["tsProjects"] = tsProjects!.DeepClone();
         if (tsSdks.Truthy()) context["tsSdks"] = tsSdks!.DeepClone();
+        if (tsCompiledOutputs.Truthy()) context["tsCompiledOutputs"] = tsCompiledOutputs!.DeepClone();
         if (goBuild.Truthy())
         {
             var scope = new JsonObject();

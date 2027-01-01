@@ -46,7 +46,7 @@ public static partial class SourceInventory
         return include.SequenceEqual(defaults, StringComparer.Ordinal) ? CppInclude : include;
     }
 
-    // Report source counts for languages outside the selected adapter's coverage (adapter order: ts, py, java, go, rust, c, cpp).
+    // Report source counts for languages outside the selected adapter's coverage (adapter order: ts, py, java, kotlin, go, rust, c, cpp).
     public static JsonArray OtherLanguageFiles(string root, JsonObject config, string selectedId)
     {
         var files = ListFiles(root, config);
@@ -57,6 +57,7 @@ public static partial class SourceInventory
             ("ts", () => files.Count(f => TsSource().IsMatch(f))),
             ("py", () => files.Count(f => PySource().IsMatch(f))),
             ("java", () => files.Count(f => f.EndsWith(".java", StringComparison.Ordinal))),
+            ("kotlin", () => files.Count(f => f.EndsWith(".kt", StringComparison.Ordinal))),
             ("go", () => files.Count(f => f.EndsWith(".go", StringComparison.Ordinal))),
             ("rust", () => files.Count(f => f.EndsWith(".rs", StringComparison.Ordinal))),
             ("c", () => Cpp().Count(f => CSource().IsMatch(f))),

@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": null,
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": null,
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 18,
+    "snapshotId": "cc3ca28ee7e00cd845ad65835c9123ccdd2e764b6234a9a52c3977ef4c02c25a"
+  },
+  "files": [
+    {
+      "path": "a.py",
+      "loc": 1,
+      "role": "source",
+      "sourceText": "import os\n"
+    }
+  ],
+  "packageMarkers": [],
+  "imports": [
+    {
+      "from": "a.py",
+      "specifier": "os",
+      "kind": "static",
+      "line": 1,
+      "resolved": false,
+      "names": [
+        "*"
+      ]
+    }
+  ],
+  "symbols": [
+    {
+      "file": "a.py",
+      "name": "os",
+      "kind": "import",
+      "line": 1
+    }
+  ],
+  "functions": [],
+  "callModel": "python-source-v3",
+  "calls": [],
+  "unresolved": {
+    "external": 1,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

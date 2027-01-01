@@ -13,7 +13,7 @@
       ],
       "facts": null,
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Usage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Usage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language ts|py|java|kotlin|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     },
@@ -22,9 +22,9 @@
         "prepare",
         "repo"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"serve requires --out\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"serve requires --out\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language ts|py|java|kotlin|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     },
@@ -37,9 +37,9 @@
         "--bogus",
         "x"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Invalid option: --bogus\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Invalid option: --bogus\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language ts|py|java|kotlin|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     },
@@ -49,9 +49,9 @@
         "repo",
         "--out"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Invalid option: --out\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Invalid option: --out\\nUsage:\\n  archify code-analysis serve <repo-root> --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW]\\n                              [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language ts|py|java|kotlin|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]\\n                              [--baseline baseline.json] [--quality standard|showcase]\\n\\nWithout --ir, opens a standalone workbench with Atlas and analyzes on page load.\\nWith --ir, delivers the authored diagram and waits for a Code Analysis click.\\nRe-analyze runs again after source changes; --locale overrides the IR locale.\\nThe page can request an AI optimization task for selected findings (POST /task),\\nchecked against the current working tree.\\nOutput: with --ir, <dir>/architecture.html (Archify's artifact, untouched); always\\n<dir>/analysis/{raw-facts,module-graph,findings,review,overview}.json + repo.analysis.html;\\nthe run before is kept in <dir>/analysis.previous and compared with.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     },
@@ -64,7 +64,7 @@
         "--map",
         "map.json"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--map requires --ir: mapping belongs to an authored architecture diagram.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -79,9 +79,9 @@
         "--locale",
         "fr"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--locale must be en or zh-CN.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--locale must be en, zh-CN, or zh-TW.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     },
@@ -94,7 +94,7 @@
         "--base",
         "abc"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--base and --head must be provided together.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -111,7 +111,7 @@
         "--base",
         "def"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Pass each pinned commit option once.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -130,7 +130,7 @@
         "--pr",
         "1"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Choose either --pr or --base with --head.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -145,7 +145,7 @@
         "--repository",
         "a/b"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--repository requires --pr.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -160,9 +160,9 @@
         "--scope",
         "app"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
-      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--scope requires --pr or --base with --head.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
+      "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"--scope requires --pr or --base with --head. For a working tree, narrow the analysis with include patterns in a --config file instead.\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
       "written": {}
     }

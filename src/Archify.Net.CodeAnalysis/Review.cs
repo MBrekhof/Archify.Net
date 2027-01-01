@@ -296,6 +296,8 @@ public static class Review
             Add("typescript-project-scope-changed", "The TypeScript project ownership, configuration or Program scope changed.");
         if (bothTs && (Tr(G(before, "tsSdks")) || Tr(G(after, "tsSdks"))) && !SameList(SdkIdentities(before), SdkIdentities(after)))
             Add("typescript-sdk-scope-changed", "The selected TypeScript SDK packages or their provenance changed.");
+        if (bothTs && CompiledOutputsChanged(G(before, "tsCompiledOutputs"), G(after, "tsCompiledOutputs")))
+            Add("typescript-compiled-outputs-changed", "A shared compiled package output changed presence or source correspondence between runs.");
         if (EqS(language.Before, "go") && EqS(language.After, "go"))
         {
             var left = G(before, "goBuildScope");
@@ -350,6 +352,15 @@ public static class Review
     // JSON.stringify([sdk?.version, sdk?.source, sdk?.status, sdk?.packagePath])
     static string TypescriptSdkIdentity(object? sdk) =>
         Js.Stringify(new JsonArray(Arg(G(sdk, "version")), Arg(G(sdk, "source")), Arg(G(sdk, "status")), Arg(G(sdk, "packagePath"))));
+
+    // A new import can consult a new path without any change to the build: only paths that both runs consulted are compared.
+    static bool CompiledOutputsChanged(object? before, object? after)
+    {
+        var previous = new Dictionary<string, JsonNode>(StringComparer.Ordinal);
+        foreach (var output in Items(before)) previous[Key(G(output, "path"))] = output;
+        return Items(after).Any(output => previous.TryGetValue(Key(G(output, "path")), out var old)
+            && (!Eq(G(old, "present"), G(output, "present")) || !Eq(G(old, "source"), G(output, "source"))));
+    }
 
     // context.tsSdks?.map(typescriptSdkIdentity).sort(); null stands for undefined.
     // ponytail: a non-array tsSdks reads as undefined (upstream's .map would throw on it).

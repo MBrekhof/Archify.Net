@@ -10,7 +10,7 @@ public static partial class Check
 {
     public static readonly string Usage = """
         Usage:
-          archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file.json]
+          archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--config file.json]
                                       [--ir architecture.json [--map overlay-map.json]]
                                       [--baseline baseline.json] [--compare findings.json] [--out dir]
                                       [--fail-on error|warning|info|never] [--new-only]
@@ -373,7 +373,7 @@ public static partial class Check
 
     static readonly Dictionary<string, string> LanguageLabels = new()
     {
-        ["py"] = "Python", ["ts"] = "JS/TS", ["java"] = "Java", ["go"] = "Go", ["rust"] = "Rust", ["c"] = "C", ["cpp"] = "C++",
+        ["py"] = "Python", ["ts"] = "JS/TS", ["java"] = "Java", ["kotlin"] = "Kotlin", ["go"] = "Go", ["rust"] = "Rust", ["c"] = "C", ["cpp"] = "C++",
         ["csharp"] = "C#",   // PORT-040 decision 2; a declared language prints its id
     };
 

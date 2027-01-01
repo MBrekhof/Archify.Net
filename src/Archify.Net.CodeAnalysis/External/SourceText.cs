@@ -10,13 +10,15 @@ internal static partial class SourceText
 {
     static SourceText() => Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
 
-    // Status: ok | missing | unverifiable.
-    internal sealed record Read(string Status, string? Text = null, string? ByteSha256 = null, string? Reason = null)
+    // Status: ok | missing | unverifiable. BomText: the file's text with the UTF-8 signature that its decoder dropped, when that is all it changed.
+    internal sealed record Read(string Status, string? Text = null, string? ByteSha256 = null, string? Reason = null, string? BomText = null)
     {
         string[]? lines;
         string? sha;
         public string[] Lines => lines ??= SplitLines(Text!);
         public string TextSha256 => sha ??= Ca.Sha256(Text!);
+        // lib/evidence.mjs matchesSourceTextHash: a tool may have hashed the text with its signature.
+        public bool MatchesText(string hash) => TextSha256 == hash || BomText is not null && Ca.Sha256(BomText) == hash;
     }
 
     // text.split(/\r\n|\r|\n/)
@@ -36,7 +38,9 @@ internal static partial class SourceText
         {
             if (!File.Exists(real)) return new("missing", Reason: "path is no longer a file");
             var bytes = File.ReadAllBytes(real);
-            return new("ok", Decode(bytes, rel), Convert.ToHexStringLower(SHA256.HashData(bytes)));
+            var text = Decode(bytes, rel);
+            var raw = bytes is [0xef, 0xbb, 0xbf, ..] ? Encoding.UTF8.GetString(bytes) : null;
+            return new("ok", text, Convert.ToHexStringLower(SHA256.HashData(bytes)), BomText: raw is not null && raw.AsSpan(1).SequenceEqual(text) ? raw : null);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -80,8 +84,13 @@ internal static partial class SourceText
             if (bytes is [0xfe, 0xff, ..]) return Encoding.BigEndianUnicode.GetString(bytes, 2, (bytes.Length - 2) & ~1);
             return Encoding.UTF8.GetString(bytes);
         }
+        if (file.EndsWith(".kt", StringComparison.Ordinal)) return DecodeKotlin(bytes);
         return PythonFile().IsMatch(file) ? DecodePython(bytes) : Encoding.UTF8.GetString(bytes);
     }
+
+    // decodeKotlinSource: valid UTF-8 loses its signature; malformed input stays as it reads, signature included, as evidence.
+    static string DecodeKotlin(byte[] bytes) =>
+        Encoding.UTF8.GetString(bytes is [0xef, 0xbb, 0xbf, ..] && System.Text.Unicode.Utf8.IsValid(bytes) ? bytes[3..] : bytes);
 
     static readonly HashSet<string> Latin1 = ["latin_1", "latin1", "latin", "l1", "iso_8859_1", "iso8859_1", "8859", "cp819", "iso_latin_1", "iso_ir_100", "csisolatin1"];
     static readonly HashSet<string> Cp1252 = ["cp1252", "windows_1252", "1252"];

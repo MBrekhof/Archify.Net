@@ -10,8 +10,6 @@ namespace Archify.Net.Cli.Tests;
 // --out lock reclaim.
 public class CodeAnalysisPortTests
 {
-    const string PyFacts = "8238ee70e79c047b";
-
     static (int exit, string stdout, string stderr) Run(string cwd, params string[] args)
     {
         var stdout = new StringWriter();
@@ -21,7 +19,7 @@ public class CodeAnalysisPortTests
     }
 
     static string Temp() => Directory.CreateTempSubdirectory("archify-ca-port-").FullName;
-    static string FactsFile => Path.Combine(CodeAnalysisGoldens.Root, "facts", PyFacts + ".json");
+    static string FactsFile => Path.Combine(CodeAnalysisGoldens.Root, "facts", CodeAnalysisGoldens.Steps("run/fail-on-never").First().FactsId + ".json");
 
     static string FirstCode(string jsonStdout) => JsonNode.Parse(jsonStdout)!["diagnostics"]![0]!["code"]!.GetValue<string>();
 

@@ -22,7 +22,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"ESLint input must be a JSON results array or a json-with-metadata object.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -44,7 +44,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each ESLint result needs filePath and messages.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -66,7 +66,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"ESLint suppressedMessages must be an array.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0/suppressedMessages\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -88,7 +88,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Each ESLint message needs non-empty message text.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0/messages/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -110,7 +110,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"ESLint ruleId must be a string or null.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0/messages/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -132,7 +132,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"ESLint suggestions must be an array of suggestion objects.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/0/messages/0\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -154,7 +154,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Unsupported source severity.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\",\n        \"value\": 3\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -176,7 +176,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Invalid line; locations must use positive integer positions.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",
@@ -198,7 +198,7 @@
         "config.json",
         "--json"
       ],
-      "facts": "b7b895dfa6cbcf75",
+      "facts": "bb402f40dda7dc02",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"external/report-invalid\",\n      \"severity\": \"error\",\n      \"message\": \"Invalid endColumn; locations must use positive integer positions.\",\n      \"subject\": {},\n      \"evidence\": {\n        \"pointer\": \"/\"\n      },\n      \"supportedFixes\": [\n        \"regenerate the report in the configured structured format\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",

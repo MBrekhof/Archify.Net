@@ -39,6 +39,15 @@ public class CodeAnalysisRulesTests
         Assert.Equal("""{"setting":"duplicates.enabled"}""", Js.Stringify(invalid.Diagnostics[0]!["subject"]));
     }
 
+    // PORT-068: the Kotlin globs of the defaults change no digest but Kotlin's. The constant is the digest of v3.3.5, so older baselines compare.
+    [Theory, InlineData("java", true), InlineData("csharp", true), InlineData("COBOL", true), InlineData("kotlin", false)]
+    public void Kotlin_globs_stay_out_of_other_languages_digests(string language, bool unchanged)
+    {
+        var graph = new JsonObject { ["repository"] = new JsonObject { ["language"] = language } };
+        var digest = Evaluate.AnalysisContext(graph, Config.Defaults()).Str("configDigest");
+        Assert.Equal(unchanged, digest == "6352ac7c60ad60d648d6bc7c05bf1960a6db7ad20370d972b422f9e8c9d446a2");
+    }
+
     // PORT-017 decision 8, PORT-048: C# and declared languages take Java's structural cycle branch, under their own display name.
     [Theory, InlineData("csharp", "C#"), InlineData("COBOL", "COBOL")]
     public void Cycles_are_structural_under_the_languages_own_name(string language, string name)

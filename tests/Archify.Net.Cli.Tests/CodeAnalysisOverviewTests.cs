@@ -56,6 +56,26 @@ public class CodeAnalysisOverviewTests
         Assert.Equal(golden, Ca.StableJson(overview));
     }
 
+    // PORT-068: a mapped rule has an indicator of its own, and with relatedLocations: reference the target of a forbidden dependency does not own the finding.
+    // `check` computes the indicators but does not print them; the page does.
+    [Fact]
+    public void Imported_boundary_findings_get_their_own_indicator()
+    {
+        string Indicators(CaStep step)
+        {
+            var findings = Latest(step, "findings");
+            var ir = DiagramLoader.ParseNode(step.CaseFiles["arch.json"]!.GetValue<string>())!.AsObject();
+            var alignment = Alignment.AlignDiagram(ir, Latest(step, "module-graph"), null, step.Facts(), findings["diagnostics"]!.AsArray(), Run(findings, step.Config(), new JsonArray(), Latest(step, "review")));
+            return string.Join("; ", alignment["components"]!.AsArray().SelectMany(c => c!["indicators"]!["items"].AsArrayOrEmpty()
+                .Where(i => i.Str("key") is "imported-boundary" or "conventions").Select(i => $"{c.Str("id")} {i.Str("label")} {i!["findings"]!.AsArray().Count}")));
+        }
+        var steps = CodeAnalysisGoldens.Steps("external/sarif-categories").Where(s => s.Golden("findings") is not null).Select(Indicators).ToList();
+        Assert.Equal("src Project conventions 2; app Project conventions 2", steps[0]);
+        Assert.Equal("src Architecture boundary 1; src Project conventions 1; app Architecture boundary 2", steps[1]);
+        Assert.Equal("src Architecture boundary 1; src Project conventions 1; app Architecture boundary 1", steps[2]);
+        Assert.Equal(steps[0], steps[3]);
+    }
+
     // The diagram cases run without --out; review/accept-revoke#1 ran on the same facts with the default config and no
     // baseline, so its findings, module graph and review are the ones these steps computed.
     [Theory, MemberData(nameof(DiagramSteps))]

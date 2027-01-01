@@ -16,7 +16,7 @@
         "--ir",
         "arch.json"
       ],
-      "facts": "1d1a97c817a5d60e",
+      "facts": "f5a7e0875efb3fb1",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Archify did not deliver arch.json (render failed, quality \\\"standard\\\"). The diagram must pass before it can be served:\\n  - [architecture/unknown-endpoint] Connection \\\"uses\\\" references unknown target \\\"nowhere\\\".\\nRepair the IR, then check with:\\n  node ..\\\\skill\\\\bin\\\\archify.mjs validate architecture arch.json --quality standard --repo-root <WORK>/repo --json\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",
@@ -35,7 +35,7 @@
         "--quality",
         "showcase"
       ],
-      "facts": "1d1a97c817a5d60e",
+      "facts": "f5a7e0875efb3fb1",
       "exit": 2,
       "stdout": "{\"schemaVersion\":1,\"status\":\"error\",\"command\":\"prepare\",\"diagnostics\":[{\"code\":\"analysis/prepare-failed\",\"severity\":\"error\",\"message\":\"Archify did not deliver shape.json (prepare failed, quality \\\"showcase\\\"). The diagram must pass before it can be served:\\n  - [output/meta-path-syntax] meta.output must be a portable POSIX-relative path.\\nRepair the IR, then check with:\\n  node ..\\\\skill\\\\bin\\\\archify.mjs validate architecture shape.json --quality showcase --json\",\"subject\":{},\"evidence\":{},\"supportedFixes\":[\"correct the reported input or environment, then rerun prepare\"]}]}\n",
       "stderr": "",

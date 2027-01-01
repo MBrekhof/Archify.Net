@@ -151,6 +151,37 @@ public sealed class CodeAnalysisReviewTests : IDisposable
         Assert.Equal(Js.Stringify(receipt["staleBaseline"]), Js.Stringify(review["baseline"]?["stale"] ?? new JsonArray()));
     }
 
+    // PORT-068, lib/review.mjs compiledOutputsChanged: only the paths that both runs consulted count.
+    [Theory]
+    [InlineData("dist/a.js", true, "src/a.ts", false)]
+    [InlineData("dist/b.js", false, null, false)]
+    [InlineData("dist/a.js", false, "src/a.ts", true)]
+    [InlineData("dist/a.js", true, "src/b.ts", true)]
+    [InlineData("dist/a.js", true, null, true)]
+    public void A_shared_compiled_output_that_changed_makes_runs_incomparable(string path, bool present, string? source, bool changed)
+    {
+        static JsonObject Context(string path, bool present, string? source)
+        {
+            var output = new JsonObject { ["path"] = path, ["present"] = present };
+            if (source is not null) output["source"] = source;
+            return new() { ["language"] = "ts", ["tsCompiledOutputs"] = new JsonArray(output) };
+        }
+        var reasons = Review.Comparability(Context("dist/a.js", true, "src/a.ts"), Context(path, present, source))["reasons"]!.AsArray();
+        Assert.Equal(changed, reasons.Any(r => r.Str("code") == "typescript-compiled-outputs-changed"));
+    }
+
+    // PORT-068: a category mapping leaves the capture identity of a task alone; the ownership mode does not.
+    [Fact]
+    public void A_category_mapping_does_not_change_the_capture_digest()
+    {
+        var digests = CodeAnalysisGoldens.Steps("external/sarif-categories").Select(s => s.Golden("findings")).OfType<string>()
+            .Select(text => Verification.TaskAnalysisDigest(Parse(text).AsObject())).ToList();
+        Assert.Equal(4, digests.Count);
+        Assert.Equal(digests[0], digests[1]);
+        Assert.NotEqual(digests[1], digests[2]);
+        Assert.Equal(digests[0], digests[3]);
+    }
+
     // review/comparison-source-mismatch: the previous findings' root was set to "elsewhere", so --new-only refuses the comparison.
     [Fact]
     public void Repository_scope_change_is_detected()

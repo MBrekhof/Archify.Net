@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// NOT re-run at the v3.5.0 re-pin: its fixtures, and the Code Analysis files under upstream/, stay at v3.3.5 until PORT-068 (C19).
-// Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3, and PORT-038). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.3.5:
+
+// Dev-time only (PORT-040 to PORT-042, Code Analysis C1 to C3, and PORT-038). Two jobs, from the repo root with Node 24 and C:\projects\archify at tag v3.5.0:
 //   node tools/capture-code-analysis-fixtures.mjs          copies the module files the port embeds, then mints every case
 //   node tools/capture-code-analysis-fixtures.mjs --copy   copies only
 //   node tools/capture-code-analysis-fixtures.mjs --only=serve   copies, then mints one group again
@@ -49,9 +49,9 @@ const COPIED = ['config/defaults.json', 'package.json', ...['raw-facts', 'module
   'overlay/vendor/three.min.js', 'overlay/vendor/THREE-LICENSE.txt'];
 // PORT-042 decision 8, PORT-048: C# and declared languages read like Java (structural dependencies, no import-time claims). A declared
 // language has no entry in LANGS: overlay.js falls back to the id, which is its name. Upstream calls the structural cycles of every
-// language Java (UPSTREAM-020); named() puts the right name in.
+// language Java (UPSTREAM-020), Kotlin's too, and has no name for Kotlin; named() puts the right name in.
 const CLIENT_EDITS = [
-  ["cpp: 'C++' };", "cpp: 'C++', csharp: 'C#' };\n  function named(text) { return text.replace('Java', LANGS[data.repository.language] || data.repository.language || 'Java'); }"],
+  ["cpp: 'C++' };", "cpp: 'C++', kotlin: 'Kotlin', csharp: 'C#' };\n  function named(text) { return text.replace('Java', LANGS[data.repository.language] || data.repository.language || 'Java'); }"],
   ["var kind = data.repository.language === 'java' ? tr(\"Java source dependency\")", "var kind = data.repository.language && ['ts', 'py', 'go', 'rust', 'c', 'cpp'].indexOf(data.repository.language) < 0 ? named(tr(\"Java source dependency\"))"],
   ["structural ? tr(\"Java source dependency · solid\")", "structural ? named(tr(\"Java source dependency · solid\"))"],
   ["structural ? tr(\"A recorded Java import or type reference; class initialization behavior was not assessed.\")", "structural ? named(tr(\"A recorded Java import or type reference; class initialization behavior was not assessed.\"))"],
@@ -173,6 +173,21 @@ const SEED_TREES = {
     'src/main/java/com/example/billing/Invoice.java': 'package com.example.billing;\n\nimport com.example.orders.Order;\n\npublic class Invoice {\n    Order order() { return new Order(); }\n}\n',
     'src/main/java/com/example/shared/Money.java': 'package com.example.shared;\n\npublic class Money {\n    int cents;\n}\n',
   },
+  // PORT-068: Kotlin as a known language. One build split by package, with a file cycle; then two build modules.
+  'kotlin-cycle': {
+    'build.gradle.kts': 'plugins { kotlin("jvm") }\n',
+    'src/main/kotlin/com/example/orders/Order.kt': 'package com.example.orders\n\nimport com.example.billing.Invoice\n\nclass Order(val cents: Int) {\n    constructor() : this(0)\n\n    fun invoice(): Invoice = Invoice(this)\n}\n\nfun total(orders: List<Order>): Int {\n    var sum = 0\n    for (order in orders) {\n        if (order.cents > 0) sum = add(sum, order.cents)\n    }\n    return sum\n}\n\nprivate fun add(a: Int, b: Int): Int = a + b\n',
+    'src/main/kotlin/com/example/billing/Invoice.kt': 'package com.example.billing\n\nimport com.example.orders.Order\n\nclass Invoice(val order: Order) {\n    val label: String\n        get() = "invoice ${order.cents}"\n}\n',
+    'src/main/kotlin/com/example/shared/Money.kt': '\uFEFFpackage com.example.shared\n\nobject Money {\n    init { println("money") }\n}\n',
+    'src/main/java/com/example/Legacy.java': 'package com.example;\n\npublic class Legacy {}\n',
+  },
+  'kotlin-builds': {
+    'settings.gradle.kts': 'include(":app", ":core")\n',
+    'app/build.gradle.kts': 'plugins { application }\n',
+    'app/src/main/kotlin/app/Main.kt': 'package app\n\nimport core.Engine\n\nfun main() {\n    Engine().start()\n}\n',
+    'core/build.gradle.kts': 'plugins { kotlin("jvm") }\n',
+    'core/src/main/kotlin/core/Engine.kt': 'package core\n\nclass Engine {\n    fun start() {}\n}\n',
+  },
 };
 for (const [name, files] of Object.entries(SEED_TREES)) for (const [rel, text] of Object.entries(files)) writeFile(`${FIX}/trees/${name}/${rel}`, text);
 
@@ -208,13 +223,19 @@ const CASES = {
     'fail-on-error': { tree: 'py-tasks', steps: [run('check', 'repo', '--fail-on', 'error', '--json')] },
     'fail-on-info': { tree: 'py-basic', steps: [run('check', 'repo', '--fail-on', 'info')] },
     'ignore-rule': { tree: 'py-tasks', files: { 'config.json': json({ ignore: ['coupling/import-cycle'] }) }, steps: [run('check', 'repo', '--config', 'config.json', '--json')] },
+    // Kotlin globs of the user's own stay out of another language's digest too.
+    'kotlin-globs-py': { tree: 'py-basic', files: { 'config.json': json({ include: ['**/*.py'] }), 'more.json': json({ include: ['**/*.py', 'src/*.kt'] }) },
+      steps: [run('check', 'repo', '--config', 'config.json', '--out', 'out', '--json'), run('check', 'repo', '--config', 'more.json', '--out', 'out', '--new-only', '--json')] },
     'duplicates-disabled': { tree: 'py-basic', files: { 'config.json': json({ duplicates: { enabled: false } }) }, steps: [run('check', 'repo', '--config', 'config.json', '--out', 'out', '--json')] },
   },
   rules: {
     'py-rules-out': { tree: 'py-rules', files: { 'config.json': RULES_CONFIG }, steps: [run('check', 'repo', '--config', 'config.json', '--out', 'out', '--json')] },
     'py-rules-text': { tree: 'py-rules', files: { 'config.json': RULES_CONFIG }, steps: [run('check', 'repo', '--config', 'config.json')] },
     'java-cycle-out': { tree: 'java-cycle', steps: [run('check', 'repo', '--out', 'out', '--json'), run('check', 'repo')] },
-    'py-rules-entries':{ tree: 'py-rules', files: { 'config.json': json({ rules: { coupling: { internalLeak: { entries: ['store/__init__.py'] } } } }) }, steps: [run('check', 'repo', '--config', 'config.json', '--json')] },
+    'kotlin-cycle-out': { tree: 'kotlin-cycle', steps: [run('check', 'repo', '--language', 'kotlin', '--out', 'out', '--json'), run('check', 'repo', '--language', 'kotlin')] },
+    'kotlin-builds-out': { tree: 'kotlin-builds', steps: [run('check', 'repo', '--out', 'out', '--json')] },
+    'java-beside-kotlin': { tree: 'kotlin-cycle', steps: [run('check', 'repo', '--language', 'java', '--out', 'out', '--json'), run('check', 'repo', '--language', 'java')] },
+    'py-rules-entries': { tree: 'py-rules', files: { 'config.json': json({ rules: { coupling: { internalLeak: { entries: ['store/__init__.py'] } } } }) }, steps: [run('check', 'repo', '--config', 'config.json', '--json')] },
   },
   review: {
     'update-baseline': { tree: 'py-tasks', steps: [

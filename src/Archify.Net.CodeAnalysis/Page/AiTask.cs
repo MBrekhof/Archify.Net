@@ -45,13 +45,15 @@ static partial class AiTask
     // Excerpt sizes; the hashed range is never truncated.
     const int Context = 2, FunctionFull = 60, FunctionHead = 6, FunctionAround = 10, MaxLocations = 12;
 
-    // Languages whose file cycles are structural, read like upstream's Java branches. C# is the port's (PORT-042 decision 8), and so is the text for declared languages (PORT-048).
+    // Languages whose file cycles are structural, read like upstream's Java branches. C# is the port's (PORT-042 decision 8), as are Kotlin (PORT-068) and the text for declared languages (PORT-048).
     static readonly Dictionary<string, (string Impact, string[] Preserve)> StructuralCycle = new()
     {
         ["rust"] = ("These Rust files have mutual compile-time source references. Review coupling without inferring runtime import order or partial initialization.",
             ["Rust public paths, API behavior and valid cfg/feature profiles."]),
         ["java"] = ("These Java files depend on each other structurally. This can couple changes and tests; class initialization order and runtime failure were not assessed.",
             ["Public Java type names, packages and APIs used by callers.", "Class initialization behavior and observable side effects."]),
+        ["kotlin"] = ("These Kotlin files depend on each other structurally. This can couple changes and tests; class initialization order and runtime failure were not assessed.",
+            ["Public Kotlin declarations, packages and APIs used by callers.", "Class initialization behavior and observable side effects."]),
         ["csharp"] = ("These C# files depend on each other structurally. This can couple changes and tests; type initialization order and runtime failure were not assessed.",
             ["Public C# type names, namespaces and APIs used by callers.", "Type initialization behavior and observable side effects."]),
     };

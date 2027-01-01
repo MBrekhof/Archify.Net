@@ -23,19 +23,19 @@ const DECLARED_LIMITS = [
   'The producer of the facts file (provenance.adapter) named the targets; nothing here checked the binding. declared-target names the called function, declared-background-target one that the caller does not wait for. A call whose target is only known at run time stays unresolved (declared-dynamic-target), and so does one to a function outside the captured files (declared-target-not-captured).',
   ...CSHARP_LIMITS.slice(2),
 ];
-const DECLARED = (id) => `(${id} && !['ts', 'py', 'java', 'go', 'rust', 'c', 'cpp', 'csharp'].includes(${id}))`;   // Languages.IsDeclared
+const DECLARED = (id) => `(${id} && !['ts', 'py', 'java', 'go', 'rust', 'c', 'cpp', 'csharp', 'kotlin'].includes(${id}))`;   // Languages.IsDeclared
 export const QUESTION_EDITS = [
   ['lib/explain.mjs', "fileURLToPath(new URL('../docs/FUNCTION-ANALYSIS.md', import.meta.url))", "'references/function-analysis.md'"],
   ['lib/explain.mjs', "const jsEntry = /\\.(?:[mc]?[jt]s|[jt]sx)$/.test(entry || '') && !/\\.d\\.(?:ts|mts|cts)$/.test(entry);", "const jsEntry = /\\.cs$/.test(entry || '');"],
-  ['lib/explain.mjs', "&& ((language === 'py' &&", `&& (${DECLARED('language')} || (language === 'py' && false &&`],
-  ['lib/explain.mjs', "'pass a captured JS/TS, Python, Java, Go, Rust, C or C++ source file and its matching analysis directory'", "'pass a C# source file, or a captured file of a language that only the facts file declares'"],
+  ['lib/explain.mjs', '&& (cpp || (suffix &&', `&& (${DECLARED('language')} || cpp || (suffix &&`],
+  ['lib/explain.mjs', "'pass a captured JS/TS, Python, Java, Kotlin, Go, Rust, C or C++ source file and its matching analysis directory'", "'pass a C# source file, or a captured file of a language that only the facts file declares'"],
   ['lib/explain.mjs', '(!cppContext || i.contexts?.includes(cppContext))).map(', '(!cppContext || i.contexts?.includes(cppContext))).filter((i, n, all) => all.findIndex((o) => o.specifier === i.specifier && o.to === i.to) === n).map('],
   ['lib/explain.mjs', "'Python import edges identify files, not imported object identity. Java type/import dependencies do not identify runtime providers or dispatch.'",
     "'C# imports are type references, each type listed once at its first line; types reached only through var or new(), and those in Razor, XAML and NuGet packages, are not seen. The imports of any other language are the dependencies the producer of the facts file recorded.'"],
-  ['lib/question-calls.mjs', 'const capturedRangeModel = pythonModel', `const csharpModel = facts?.repository?.language === 'csharp' && /^roslyn@/.test(facts?.repository?.adapter || '') && facts?.callModel === 'csharp-source-v1';
-  const declaredModel = ${DECLARED('facts?.repository?.language')} && facts?.callModel === 'declared-calls-v1';
-  const capturedRangeModel = csharpModel || declaredModel || pythonModel`],
-  ['lib/question-calls.mjs', "const bindingCoverage = cppModel ?", "const bindingCoverage = csharpModel ? 'roslyn-static-method-bindings-without-restore' : declaredModel ? 'declared-by-the-facts-file' : cppModel ?"],
+  ['lib/question-calls.mjs', "  ['c', clang], ['cpp', clang],", "  ['csharp', { adapter: /^roslyn@/, models: new Map([['csharp-source-v1', 'roslyn-static-method-bindings-without-restore']]) }],\n  ['c', clang], ['cpp', clang],"],
+  ['lib/question-calls.mjs', 'return PRODUCERS.get(repository?.language)', `return ${DECLARED('repository?.language')} ? true : PRODUCERS.get(repository?.language)`],
+  ['lib/question-calls.mjs', 'const { callModel, languageScope } = facts;', `const { callModel, languageScope } = facts;
+  if (${DECLARED('facts.repository.language')}) return callModel === 'declared-calls-v1' ? 'declared-by-the-facts-file' : undefined;`],
   ['lib/question-calls.mjs', 'const unavailable = (reason)', `result.limitations = ${DECLARED('facts?.repository?.language')} ? ${JSON.stringify(DECLARED_LIMITS)} : ${JSON.stringify(CSHARP_LIMITS)};\n  const unavailable = (reason)`],
   ['lib/question-calls.mjs', "record.fact.resolution === 'java-compiler-source-method'", "record.fact.resolution === 'csharp-bodyless-method'"],
   ['lib/question-incoming.mjs', 'Interface/trait declarations do not determine a concrete runtime implementation.', 'Callers that go through an interface or a base class are not listed for the implementing method: ask about the file of that interface or base class as well.'],

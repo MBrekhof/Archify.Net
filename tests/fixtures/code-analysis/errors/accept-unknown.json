@@ -15,7 +15,7 @@
         "r",
         "--json"
       ],
-      "facts": "c71090bacd4a3706",
+      "facts": "8261491a508d2cde",
       "exit": 2,
       "stdout": "{\n  \"schemaVersion\": 1,\n  \"status\": \"error\",\n  \"command\": \"check\",\n  \"diagnostics\": [\n    {\n      \"code\": \"baseline/finding-unknown\",\n      \"severity\": \"error\",\n      \"message\": \"The requested finding is not in the current analysis.\",\n      \"subject\": {\n        \"id\": \"COMP-0123456789ab\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"use an id from the current findings.json\"\n      ]\n    }\n  ]\n}\n",
       "stderr": "",

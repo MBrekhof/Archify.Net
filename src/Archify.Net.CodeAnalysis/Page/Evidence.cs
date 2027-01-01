@@ -167,7 +167,7 @@ static partial class Evidence
             foreach (var (file, expected) in hashes as JsonObject ?? [])
             {
                 var current = read(file);
-                if (current.Status == "missing" || current.Status == "ok" && (isText ? current.TextSha256 : current.ByteSha256) != Js.String(expected))
+                if (current.Status == "missing" || current.Status == "ok" && !(isText ? current.MatchesText(Js.String(expected)) : current.ByteSha256 == Js.String(expected)))
                 {
                     binding = "changed";
                     scopeReason = $"scanned file {file} {(current.Status == "missing" ? "is missing" : "changed since the external report was generated")}";

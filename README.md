@@ -274,7 +274,7 @@ port has its engine, the `check` command, the analysis page, saved or live, and 
 ```
 archify start <repo-root> [--facts raw-facts.json] [--ir <architecture.json> [--map file]] [--out <dir>]
   [--locale en|zh-CN] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
-archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file]
+archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--config file]
   [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir]
   [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]
 archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json> [--map file]]
@@ -319,8 +319,10 @@ archify code-analysis verify-change <analysis-dir> --task <task.json> [--checks 
   ```
 
   `file` is relative to `<repo-root>`. Without `"severity": "source"` a report's errors count as warnings. `pathMappings`
-  (`[{ "from": "/ci/work/repo", "to": "." }]`) maps another machine's paths.
-- **Not yet.** Duplicate-code detection (PORT-045), upstream's seven language extractors,
+  (`[{ "from": "/ci/work/repo", "to": "." }]`) maps another machine's paths. For a dependency checker's SARIF report,
+  `"relatedLocations": "reference"` counts a finding only where its primary location is, and
+  `"categories": { "architecture/boundary": ["<rule id>"] }` shows its findings under Architecture.
+- **Not yet.** Duplicate-code detection (PORT-045), upstream's eight language extractors,
   a question over two checkouts (`task --base-root`, PORT-047) and drift review (PORT-039). Each refuses with a diagnostic or a line naming its card.
 
 The deviations are in [`docs/deviations.md`](docs/deviations.md#code-analysis-port-040).
