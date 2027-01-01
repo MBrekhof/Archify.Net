@@ -58,6 +58,7 @@ export const PREPARE_CASES = {
   'rules-entries': { tree: 'py-rules', files: { 'config.json': json({ rules: { coupling: { internalLeak: { entries: ['store/__init__.py'] } } } }) }, steps: [prepare('--config', 'config.json')] },
   'page-tree': { tree: 'page', files: { 'config.json': BOUNDARIES, 'repo/web/crlf.py': 'def a():\r\n    return 1\r\n\r\n\r\ndef b():\r\n    return 2\r\n' }, steps: [prepare('--config', 'config.json')] },
   'zh': { tree: 'page', files: { 'config.json': BOUNDARIES }, steps: [prepare('--config', 'config.json', '--locale', 'zh-CN')] },
+  'zh-tw': { tree: 'page', files: { 'config.json': BOUNDARIES }, steps: [prepare('--config', 'config.json', '--locale', 'zh-TW')] },
   'external-lint': external('lint-verified'),
   'external-sarif': external('sarif-rich'),
   'external-github': external('github-review'),
@@ -90,6 +91,7 @@ export const PREPARE_CASES = {
   'ir': { tree: 'py-tasks', git: true, files: { 'arch.json': TASKS_IR }, steps: [prepare('--ir', 'arch.json')] },
   'ir-plain': { tree: 'py-tasks', files: { 'arch.json': PLAIN_IR }, steps: [prepare('--ir', 'arch.json')] },
   'ir-map': { tree: 'py-tasks', files: { 'arch.json': PLAIN_IR, 'map.json': json({ ui: ['ui', 'domain'], domain: ['domain'] }) }, steps: [prepare('--ir', 'arch.json', '--map', 'map.json', '--locale', 'en')] },
+  'ir-zh-hant': { tree: 'py-tasks', files: { 'arch.json': PLAIN_IR.replace('"meta": {', '"meta": {\n    "locale": "zh-Hant",') }, steps: [prepare('--ir', 'arch.json')] },
   'ir-zh': { tree: 'page', git: true, files: { 'arch.json': PAGE_IR, 'config.json': BOUNDARIES }, steps: [prepare('--ir', 'arch.json', '--config', 'config.json')] },
   'ir-rules': { tree: 'py-rules', git: true, files: { 'config.json': RULES, 'arch.json': diagram({}, [['svc', 'Service', ['svc']], ['store', 'Store', ['store']], ['big', 'Big', ['big']]], [['svc', 'store'], ['store', 'big']]) }, steps: [prepare('--ir', 'arch.json', '--config', 'config.json')] },
   'ir-accepted': { tree: 'py-tasks', git: true, files: { 'arch.json': TASKS_IR }, steps: [

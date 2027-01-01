@@ -273,12 +273,12 @@ port has its engine, the `check` command, the analysis page, saved or live, and 
 
 ```
 archify start <repo-root> [--facts raw-facts.json] [--ir <architecture.json> [--map file]] [--out <dir>]
-  [--locale en|zh-CN] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
+  [--locale en|zh-CN|zh-TW] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
 archify code-analysis check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--config file]
   [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir]
   [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]
 archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json> [--map file]]
-  [--locale en|zh-CN] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
+  [--locale en|zh-CN|zh-TW] [--language …] [--config file] [--baseline file] [--quality standard|showcase]
 archify code-analysis task <analysis-dir> --finding <id> … [--root <repo-root>] [--command cmd] [--format md|json] [--out file] [--require-valid]
 archify code-analysis task --verify <task.json> --root <repo-root> [--format md|json] [--out file] [--require-valid]
 archify code-analysis task [<analysis-dir>] --question <text> --entry <file> --root <repo-root> [--function <name>] [--format md|json] [--out file]
@@ -301,8 +301,9 @@ archify code-analysis verify-change <analysis-dir> --task <task.json> [--checks 
 - **The live page.** `archify start .` prints a URL on 127.0.0.1 and runs until Ctrl+C. The page analyzes when it opens, or on a click
   when there is a diagram (`--ir`). It can analyze again after an edit, check a task against the files as they are now, and accept or
   revoke a finding in the baseline. Without `--out` it writes to a new temporary folder. Only this computer can reach it, and other
-  web pages cannot use it. A passing `finalize architecture --repo-root <C# repository>` prints the command. `code-analysis serve`
-  is the same with a required `--out`.
+  web pages cannot use it. The page of a large repository (more than 8 MiB of source) loads each source when it is opened; the
+  saved file of such a run has none, so use `prepare` for a page to pass on. A passing `finalize architecture --repo-root <C# repository>`
+  prints the command. `code-analysis serve` is the same with a required `--out`.
 - **Tasks.** `task --finding` writes the text the page offers per finding, for one or more findings, and with `--root` says whether the
   cited code is still there. `task --verify` checks that again for a saved JSON task. After the change and a new `prepare` run into the
   same `--out`, `verify-change` says whether the findings are gone and takes the results of the project's own checks.
@@ -446,8 +447,8 @@ Every expected value in the suite was produced by upstream, never written by han
   The `Js` layer in `src/Archify.Net.Core/Js` reproduces them, and `JsTests`, `JsTextTests` and `JsTimeTests` pin it.
 - **Schema battery**: the JSON Schemas in `upstream/schemas` are embedded and enforced by a port of the ajv subset
   upstream uses; `ValidationTests` checks the error set against ajv's.
-- **Code Analysis replays** (`tests/fixtures/code-analysis`): 145 cases of upstream's `code-analysis check`, `prepare`, `task` and
-  `verify-change` (406 command runs and 100 requests to the live page: rules, review and baseline states, diagrams, imported tool reports, pages, tasks, questions, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
+- **Code Analysis replays** (`tests/fixtures/code-analysis`): 149 cases of upstream's `code-analysis check`, `prepare`, `task` and
+  `verify-change` (439 command runs and 108 requests to the live page: rules, review and baseline states, diagrams, imported tool reports, pages, tasks, questions, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
   through the port with the case's captured facts and compares exit code, stdout, stderr and every written file.
   `CodeAnalysisServeTests` does the same with the requests to upstream's `start` server (group `serve`). Stage
   tests compare the module graph, findings, review and overview documents on their own.

@@ -22,6 +22,7 @@ const IR = json({
 export const SERVE_CASES = {
   'guards': { tree: 'py-basic', args: [], steps: [
     get('/'), get('/?analysis=open'), get('/analyze'), get('/favicon.ico'), post('/'), post('/analyze?x=1'), { send: 'PUT /task' },
+    get(`/source/${'0'.repeat(64)}`), post('/source/abc'), post(`/source/${'A'.repeat(64)}`), post(`/source/${'0'.repeat(64)}`), post(`/source/${'0'.repeat(64)}`, undefined, { 'X-Analysis-Token': null }),
     get('/', { Host: 'evil.example' }), post('/analyze', undefined, { Host: 'localhost:1' }),
     ...['/analyze', '/task', '/review'].flatMap((path) => [
       post(path, undefined, { Origin: null }), post(path, undefined, { Origin: 'https://example.com' }), post(path, undefined, { Origin: 'null' }),
@@ -62,4 +63,5 @@ export const SERVE_CASES = {
     refresh(), accept(),
   ] },
   'zh': { tree: 'py-tasks', args: ['--locale', 'zh-CN'], steps: [get('/'), analyze(), pick, accept()] },
+  'zh-tw': { tree: 'py-tasks', args: ['--locale', 'zh-TW'], steps: [get('/'), analyze(), pick, accept()] },
 };

@@ -18,7 +18,7 @@ static class Snapshot
     }
 
     // renderAnalysisSnapshot without the pull-request branch (PORT-019).
-    public static (string Html, JsonObject Overview) Render(string dir, string? delivered, string root, JsonObject review)
+    public static (string Html, JsonObject Overview) Render(string dir, string? delivered, string root, JsonObject review, bool deferSources)
     {
         JsonObject Read(string name) => Config.ReadJsonInput(Path.Join(dir, name), "review view")!.AsObject();
         JsonObject facts = Read("raw-facts.json"), graph = Read("module-graph.json"), findings = Read("findings.json");
@@ -29,7 +29,8 @@ static class Snapshot
         var previous = Verification.SameRepository(dir, previousDir) ? Review.LoadPrevious(Path.Join(previousDir, "findings.json")) as JsonObject : null;
         var run = context["run"]!.DeepClone().AsObject();
         Prepare.Complete(run, findings, Review.SavedReviewFor(review, findings)!, Verification.Contexts(previous, findings, () => facts, Verification.ReadHistory(dir)));
-        return Overlay.Build(context["ir"] as JsonObject, delivered is null ? null : Config.ReadUtf8(delivered), graph, facts, findings, context["map"] as JsonObject, root, run);
+        return Overlay.Build(context["ir"] as JsonObject, delivered is null ? null : Config.ReadUtf8(delivered), graph, facts, findings, context["map"] as JsonObject, root, run,
+            deferSources ? Output.CapturedSourceWriter(dir) : null);
     }
 
     // Each file is complete even when a later one fails.

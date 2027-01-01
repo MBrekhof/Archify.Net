@@ -31,6 +31,7 @@ public sealed partial class Serve : IDisposable
     [GeneratedRegex(@"^[A-Z]{2,4}-(?:[0-9a-f]{12}|[0-9]{4,})\z")] private static partial Regex FindingId();
     [GeneratedRegex(@"^[A-Z]{2,4}-[0-9a-f]{12}\z")] private static partial Regex StableId();
     [GeneratedRegex(@"^[0-9a-f]{64}\z")] private static partial Regex Digest();
+    [GeneratedRegex(@"^/source/([0-9a-f]{64})\z")] private static partial Regex SourceRoute();
 
     public static Serve Start(string[] argv, Check.Host host, Prepare.RunArchify archify) => new(Prepare.WithSession(argv, host, archify, (session, _) => session), host);
 
@@ -44,7 +45,9 @@ public sealed partial class Serve : IDisposable
         var translator = prelude[(prelude.IndexOf("= ", StringComparison.Ordinal) + 2)..prelude.IndexOf(";\nwindow.", StringComparison.Ordinal)];
         var script = $"({Schemas.Resource("overlay/serve-client.js")})({Js.Quote(Token)}, {Js.Stringify(messages)}, {translator}, {(session.Ir is null ? "true" : "false")}, {Js.Quote("\n" + Schemas.Resource("overlay/client/entry.css"))})";
         var shell = session.Delivered is { } delivered ? Config.ReadUtf8(delivered) : Shell.Standalone(session.Locale, Path.GetFileName(session.Root));
-        page = Js.ReplaceFirst(shell, "</body>", _ => $"<script>{script}</script></body>");
+        // A script or a text of the page can name the tag as well: the last one closes the page.
+        var end = shell.LastIndexOf("</body>", StringComparison.Ordinal);
+        page = shell.Insert(end < 0 ? shell.Length : end, $"<script>{script}</script>");
         (listener, address) = Listen();
         Url = $"http://{address}";
         _ = Task.Run(Accept);
@@ -109,8 +112,10 @@ public sealed partial class Serve : IDisposable
     {
         if (request.UserHostName != address) return (403, "{}", Json);
         if (request.HttpMethod == "GET" && request.RawUrl!.Split('?')[0] == "/") return (200, page, Html);
-        if (request.HttpMethod != "POST" || request.RawUrl is not ("/analyze" or "/task" or "/review")) return (404, "{}", Json);
+        var source = SourceRoute().Match(request.RawUrl!);
+        if (request.HttpMethod != "POST" || !source.Success && request.RawUrl is not ("/analyze" or "/task" or "/review")) return (404, "{}", Json);
         if (request.Headers["Origin"] != Url || request.Headers["X-Analysis-Token"] != Token) return (403, "{}", Json);
+        if (source.Success) return ReadSource(source.Groups[1].Value);
         if (request.RawUrl == "/analyze") return await Analyze(request.Headers["X-Analysis-Refresh"] == "1");
         string text;
         try
@@ -120,6 +125,17 @@ public sealed partial class Serve : IDisposable
         }
         catch (Exception error) when (error is HttpListenerException or IOException) { return Error(400, "request could not be read"); }
         return request.RawUrl == "/task" ? BuildTask(text) : SaveReview(text);
+    }
+
+    // A source that the page of this run, or of the run before, does not hold itself. The page tries again while an analysis runs (409).
+    (int, string, string) ReadSource(string id)
+    {
+        try
+        {
+            return Output.WithAnalysisOutput(session.Out, _ => Output.ReadCapturedSource(analysisDir, id) ?? Output.ReadCapturedSource(Path.Join(session.Out, "analysis.previous"), id), host.Warn)
+                is { } json ? (200, json, Json) : (404, "{}", Json);
+        }
+        catch (Exception error) { return (error is CodeAnalysisException known && IsBusy(known) ? 409 : 500, "{}", Json); }
     }
 
     static async Task<string?> ReadBody(Stream stream)
@@ -169,7 +185,7 @@ public sealed partial class Serve : IDisposable
     {
         try
         {
-            var (html, _) = Output.WithAnalysisOutput(session.Out, lockPath => Prepare.RunAnalysis(session, lockPath, open: false), host.Warn);
+            var (html, _) = Output.WithAnalysisOutput(session.Out, lockPath => Prepare.RunAnalysis(session, lockPath, open: false, deferSources: true), host.Warn);
             lock (gate) result = html;
             return html;
         }
@@ -278,7 +294,7 @@ public sealed partial class Serve : IDisposable
         }
         else next = Review.RevokeFinding(id, existing);
         var review = Review.ReviewAnalysis(findings, facts, next, ReadPrevious());
-        var (html, overview) = Snapshot.Render(analysisDir, session.Delivered, session.Root, review);
+        var (html, overview) = Snapshot.Render(analysisDir, session.Delivered, session.Root, review, deferSources: true);
         saving = true;
         Review.SaveBaseline(session.Baseline, next);
         lock (gate) result = html;

@@ -10,12 +10,12 @@ namespace Archify.Net.CodeAnalysis;
 // page (Serve.cs) uses the same session and runs. Pull requests (PORT-019) and pinned commits (PORT-039) are refused.
 public static partial class Prepare
 {
-    public const string Usage = "Usage: archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file] [--map file] [--baseline file] [--quality standard|showcase]\nPrepare an offline analysis view (optionally with an authored diagram) with captured tasks, and exit. Output: <dir>/analysis/repo.analysis.html. No local server is left running.";
+    public const string Usage = "Usage: archify code-analysis prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW] [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--config file] [--map file] [--baseline file] [--quality standard|showcase]\nPrepare an offline analysis view (optionally with an authored diagram) with captured tasks, and exit. Output: <dir>/analysis/repo.analysis.html. No local server is left running.";
 
     public static readonly string ServeUsage = """
         Usage:
-          archify code-analysis serve <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN]
-                                      [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]
+          archify code-analysis serve <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW]
+                                      [--pr <GitHub-URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--map overlay-map.json] [--config file.json]
                                       [--baseline baseline.json] [--quality standard|showcase]
 
         Without --ir, opens a standalone workbench with Atlas and analyzes on page load.
@@ -56,11 +56,11 @@ public static partial class Prepare
         bool Has(string key) => options.ContainsKey(key);
         if (!Has("--out")) throw new UsageException($"serve requires --out\n{usage}");
         if (Has("--map") && !Has("--ir")) throw new UsageException("--map requires --ir: mapping belongs to an authored architecture diagram.");
-        if (Has("--locale") && options["--locale"] is not ("en" or "zh-CN")) throw new UsageException("--locale must be en or zh-CN.");
+        if (Has("--locale") && options["--locale"] is not ("en" or "zh-CN" or "zh-TW")) throw new UsageException("--locale must be en, zh-CN, or zh-TW.");
         if (Has("--base") != Has("--head")) throw new UsageException("--base and --head must be provided together.");
         if (Has("--base") && Has("--pr")) throw new UsageException("Choose either --pr or --base with --head.");
         if (!Has("--pr") && Has("--repository")) throw new UsageException("--repository requires --pr.");
-        if (!Has("--pr") && !Has("--base") && Has("--scope")) throw new UsageException("--scope requires --pr or --base with --head.");
+        if (!Has("--pr") && !Has("--base") && Has("--scope")) throw new UsageException("--scope requires --pr or --base with --head. For a working tree, narrow the analysis with include patterns in a --config file instead.");
         if (Has("--pr")) throw Ca.Fail("cli/not-ported", "--pr is not available in Archify.Net (PORT-019).", null, null, "check out the pull request and run prepare on the working tree");
         if (Has("--base")) throw Ca.Fail("cli/not-ported", "--base and --head are not available in Archify.Net (PORT-039).", null, null, "check out the commit and run prepare on the working tree");
         return (argv[0], options);
@@ -116,17 +116,18 @@ public static partial class Prepare
     }
 
     // runSessionAnalysis: one run in a fresh directory, published only when it succeeded. The caller owns the output directory. A page with
-    // a diagram opens on the diagram, unless `open`.
-    public static (string Html, JsonObject Summary) RunAnalysis(Session s, string lockPath, bool open)
+    // a diagram opens on the diagram, unless `open`. With `deferSources` a large page leaves its sources to the live server.
+    public static (string Html, JsonObject Summary) RunAnalysis(Session s, string lockPath, bool open, bool deferSources = false)
     {
         string analysisDir = Path.Join(s.Out, "analysis"), previousDir = Path.Join(s.Out, "analysis.previous"), next = Path.Join(lockPath, "next");
         bool current = Output.OutputEntry(analysisDir, directory: true), previous = Output.OutputEntry(previousDir, directory: true);
         Directory.CreateDirectory(next);
         string html;
         JsonObject overview;
-        try { (html, overview) = Analyze(s, next, File.Exists(s.Baseline) ? s.Baseline : null, current ? analysisDir : previousDir, open || s.Ir is null); }
+        var stage = "prepare";
+        try { (html, overview) = Analyze(s, next, File.Exists(s.Baseline) ? s.Baseline : null, current ? analysisDir : previousDir, open || s.Ir is null, deferSources, at => stage = at); }
         // Upstream's worker process reports any other failure under this code.
-        catch (Exception error) when (error is not CodeAnalysisException) { throw Ca.Fail("internal/unclassified", error.Message); }
+        catch (Exception error) when (error is not CodeAnalysisException) { throw Ca.Fail("internal/unclassified", error.Message, null, new JsonObject { ["stage"] = stage }); }
         var moves = new List<(string from, string to)>();
         if (current)
         {
@@ -184,14 +185,18 @@ public static partial class Prepare
     }
 
     // analyzeRepository: each stage written to `dir`.
-    static (string Html, JsonObject Overview) Analyze(Session s, string dir, string? baseline, string previousDir, bool open)
+    static (string Html, JsonObject Overview) Analyze(Session s, string dir, string? baseline, string previousDir, bool open, bool deferSources, Action<string> onStage)
     {
         var (root, ir) = (s.Root, s.Doc);
         void Write(string name, JsonNode document) => File.WriteAllText(Path.Join(dir, name), Ca.StableJson(document));
+        onStage("extract");
         var (facts, config, otherLanguages) = Check.ExtractFacts(root, s.Language, s.Config, s.Facts, s.Cwd, "prepare");
+        onStage("facts");
         Write("raw-facts.json", facts);
+        onStage("graph");
         var graph = ModuleGraph.BuildGraph(facts, config);
         Write("module-graph.json", graph);
+        onStage("evaluate");
         var findings = Evaluate.EvaluateGraph(graph, config, facts, ModuleGraph.ValidateFacts, root);
         Write("findings.json", findings);
         var prior = Review.LoadPrevious(Path.Join(previousDir, "findings.json")) as JsonObject;
@@ -211,7 +216,9 @@ public static partial class Prepare
             ["inputs"] = new JsonObject { ["graphSha256"] = Ca.DocumentDigest(graph), ["findingsSha256"] = review["findingsSha256"]!.DeepClone() }, ["run"] = run.DeepClone(),
         });
         Complete(run, findings, review, Verification.Contexts(Verification.SameRepository(dir, previousDir) ? prior : null, findings, () => facts, history));
-        var (html, overview) = Overlay.Build(ir, s.Delivered is null ? null : Config.ReadUtf8(s.Delivered), graph, facts, findings, map as JsonObject, root, run);
+        onStage("overlay");
+        var (html, overview) = Overlay.Build(ir, s.Delivered is null ? null : Config.ReadUtf8(s.Delivered), graph, facts, findings, map as JsonObject, root, run, deferSources ? Output.CapturedSourceWriter(dir) : null);
+        onStage("write");
         Snapshot.Write(dir, html, overview, review);
         return (html, overview);
     }

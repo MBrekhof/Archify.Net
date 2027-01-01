@@ -213,6 +213,33 @@ public static partial class Output
             new JsonObject { ["file"] = target }, null, "choose another --out directory or move the conflicting entry");
     }
 
+    const string SourceStore = "source-snippets";
+
+    // The sources a live page does not hold (Overlay.Snippets), each in a file named by the SHA-256 of its JSON.
+    public static Func<JsonObject, string> CapturedSourceWriter(string dir)
+    {
+        var store = Path.Join(dir, SourceStore);
+        return snippet =>
+        {
+            var json = Js.Stringify(snippet);
+            var id = Ca.Sha256(json);
+            if (!OutputEntry(store, directory: true) && MkdirExclusive(store) is { } code) throw new IOException($"{code}: mkdir '{store}'");
+            var file = Path.Join(store, $"{id}.json");
+            if (!OutputEntry(file)) WriteNew(file, json, ownerOnly: true);
+            return id;
+        };
+    }
+
+    // `id` is 64 hex digits. Null when there is no such source, or its file no longer has that content.
+    public static string? ReadCapturedSource(string dir, string id)
+    {
+        var store = Path.Join(dir, SourceStore);
+        var file = Path.Join(store, $"{id}.json");
+        if (!OutputEntry(dir, directory: true) || !OutputEntry(store, directory: true) || !OutputEntry(file)) return null;
+        var json = File.ReadAllBytes(file);
+        return Convert.ToHexStringLower(SHA256.HashData(json)) == id ? Encoding.UTF8.GetString(json) : null;
+    }
+
     // All destinations have been made vacant by the time their move is applied. Reverse order restores both the staged
     // candidate and any public entries.
     public static void PublishAnalysisMoves(List<(string from, string to)> moves, string lockPath)
@@ -282,9 +309,11 @@ public static partial class Output
     // --- fs primitives ---
 
     // writeFileSync(file, text, { flag: 'wx' })
-    static void WriteNew(string file, string text)
+    static void WriteNew(string file, string text, bool ownerOnly = false)
     {
-        using var stream = new FileStream(file, FileMode.CreateNew, FileAccess.Write);
+        var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
+        if (ownerOnly && !OperatingSystem.IsWindows()) options.UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite;
+        using var stream = new FileStream(file, options);
         var bytes = new UTF8Encoding(false).GetBytes(text);
         stream.Write(bytes);
     }

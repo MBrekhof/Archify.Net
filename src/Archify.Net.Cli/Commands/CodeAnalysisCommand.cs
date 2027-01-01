@@ -101,10 +101,15 @@ public static class CodeAnalysisCommand
     public static int RunStart(string[] args, CliIo io)
     {
         if (args.Length == 0 || args[0] is "--help" or "-h") { io.Out($"Usage: archify start {Cli.UsageOf("start")}"); return 0; }
-        if (!args.Contains("--out")) args = [.. args, "--out", Directory.CreateTempSubdirectory($"archify-{Ca.Sha256(Check.Resolve(io.Cwd, args[0]))[..16]}-").FullName];
+        string? temporary = null;
+        if (!args.Contains("--out"))
+        {
+            temporary = Directory.CreateTempSubdirectory($"archify-{Ca.Sha256(Check.Resolve(io.Cwd, args[0]))[..16]}-").FullName;
+            args = [.. args, "--out", temporary];
+        }
         return RunServer(args, io, view => $"Archify: {view.Url}\n" + (view.Delivered is { } diagram
             ? $"Diagram: {diagram}\nOpen the URL, then click \"Code Analysis\" to analyze."
-            : $"Analysis: {Path.Join(view.Out, "analysis", "repo.analysis.html")}\nOpen the URL to analyze the repository.") + " Press Ctrl+C to stop.");
+            : $"Analysis: {Path.Join(view.Out, "analysis", "repo.analysis.html")}\nOpen the URL to analyze the repository.") + " Press Ctrl+C to stop.", temporary);
     }
 
     // bin/serve.mjs main block.
@@ -115,13 +120,16 @@ public static class CodeAnalysisCommand
             + $"\nCode Analysis: {view.Url}\n{(view.Delivered is not null ? "Open the URL and click \"Code Analysis\"." : "Open the URL to analyze the repository.")} Press Ctrl+C to stop.");
     }
 
-    static int RunServer(string[] args, CliIo io, Func<Serve, string> announce)
+    // `temporary` is the output folder that `start` made for this run: it goes when the server does not start.
+    static int RunServer(string[] args, CliIo io, Func<Serve, string> announce, string? temporary = null)
     {
         Serve view;
         try { view = Serve.Start(args, HostOf(io), argv => RunArchify(argv, io)); }
         catch (Exception error)
         {
             io.Err(error.Message);
+            try { if (temporary is not null) Directory.Delete(temporary, recursive: true); }
+            catch (Exception cleanup) when (cleanup is IOException or UnauthorizedAccessException) { io.Err($"Could not remove temporary output: {cleanup.Message}"); }
             return error is Prepare.UsageException ? 2 : 1;
         }
         using (view)

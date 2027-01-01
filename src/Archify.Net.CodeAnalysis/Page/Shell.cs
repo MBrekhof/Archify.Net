@@ -3,15 +3,21 @@ using System.Text.RegularExpressions;
 
 namespace Archify.Net.CodeAnalysis;
 
-// overlay/i18n.mjs: UI text only; finding ids, source, rule messages and task evidence stay canonical. The zh-CN table is
-// extracted from upstream by tools/capture-code-analysis-fixtures.mjs.
+// overlay/i18n.mjs: UI text only; finding ids, source, rule messages and task evidence stay canonical. The two Chinese
+// tables are extracted from upstream by tools/capture-code-analysis-fixtures.mjs.
 sealed partial class Translator(string? locale)
 {
-    static readonly Lazy<JsonObject> ZhCn = new(() => DiagramLoader.ParseNode(Schemas.Resource("overlay/messages.zh-CN.json"))!.AsObject());
+    static Lazy<JsonObject> Table(string locale) => new(() => DiagramLoader.ParseNode(Schemas.Resource($"overlay/messages.{locale}.json"))!.AsObject());
+    static readonly Lazy<JsonObject> ZhCn = Table("zh-CN"), ZhTw = Table("zh-TW");
 
-    public static string Locale(string? value) => value == "zh-CN" ? "zh-CN" : "en";
+    public static string Locale(string? value) => value?.ToLowerInvariant() switch
+    {
+        "zh-cn" => "zh-CN",
+        "zh-tw" or "zh-hant" or "zh-hk" or "zh-mo" or "zh-hant-tw" or "zh-hant-hk" or "zh-hant-mo" => "zh-TW",
+        _ => "en",
+    };
 
-    public JsonObject Messages { get; } = Locale(locale) == "zh-CN" ? ZhCn.Value : [];
+    public JsonObject Messages { get; } = Locale(locale) switch { "zh-CN" => ZhCn.Value, "zh-TW" => ZhTw.Value, _ => [] };
 
     [GeneratedRegex(@"\{([A-Za-z][A-Za-z0-9]*)\}")] private static partial Regex Placeholder();
 

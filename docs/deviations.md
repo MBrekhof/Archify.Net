@@ -545,7 +545,7 @@ plan with every decision is `docs/superpowers/plans/2026-12-17-port040-code-anal
 Card C3 (PORT-042) added `prepare` and the analysis page: `docs/superpowers/plans/2026-12-19-port042-prepare-page.md` and
 `docs/reviews/2026-12-19-PORT-042/`. PORT-038 added `task` and `verify-change`:
 `docs/superpowers/plans/2026-12-19-port038-task-question.md` and `docs/reviews/2026-12-19-PORT-038/`.
-Byte identity holds on the 147 replayed cases (`CodeAnalysisReplayTests`).
+Byte identity holds on the 149 replayed cases (`CodeAnalysisReplayTests`).
 
 ### Stated deviations
 
@@ -610,6 +610,8 @@ Byte identity holds on the 147 replayed cases (`CodeAnalysisReplayTests`).
   - `--facts` names a facts file, which is read again for each analysis. Without it a C# repository is read.
   - The server is .NET's `HttpListener`. The port is chosen before it is bound; if another program takes it in between, the next of
     five tries gets another.
+  - A run that fails for another reason than a diagnostic names its stage (`evidence.stage`), as upstream; the codes for a stopped worker process
+    and for JavaScript's string limit do not exist here. A request whose URL cannot be parsed gets 404, upstream's server answers 400.
   - The oracle is upstream's own server: the group `serve` holds its answers to a list of requests.
 - *The analysis page (`prepare`, PORT-042):*
   - `--pr` and `--base`/`--head` pass upstream's argument checks and are then refused with `cli/not-ported` (PORT-019, PORT-039).

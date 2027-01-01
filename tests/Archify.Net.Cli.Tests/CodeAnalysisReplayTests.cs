@@ -114,12 +114,14 @@ public partial class CodeAnalysisReplayTests
     [GeneratedRegex(@"\.analysis-input-[0-9a-f]{24}\.json")] private static partial Regex InputName();
     [GeneratedRegex("[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")] private static partial Regex Uuid();
 
+    static readonly string[] Chinese = ["zh-CN", "zh-TW"];
+
     static readonly Lazy<(string Name, string Text)[]> Assets = new(() =>
     {
         static string Read(string rel) => File.ReadAllText(Path.Combine(CliTestHost.RepoRoot, "upstream", "modules", "code-analysis", "overlay", rel));
         return [("three.min.js", Read("vendor/three.min.js")),
             .. new[] { "overlay.css", "entry.css", "atlas.css", "atlas3d.css", "verification.js", "overlay.js", "atlas.js", "atlas3d.js" }.Select(name => (name, Read($"client/{name}"))),
-            ("prelude.js", Read("prelude.js")), ("zh-CN", Js.Stringify(DiagramLoader.ParseNode(Read("messages.zh-CN.json"))).Replace("<", "\\u003c"))];
+            ("prelude.js", Read("prelude.js")), .. Chinese.Select(locale => (locale, Js.Stringify(DiagramLoader.ParseNode(Read($"messages.{locale}.json"))).Replace("<", "\\u003c")))];
     });
 
     static string Packed(string rel, string text)

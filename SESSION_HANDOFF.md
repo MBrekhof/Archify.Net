@@ -76,11 +76,13 @@ Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, p
 
 Updated 2027-01-01 (after PORT-067): **PORT-068 (C19: Code Analysis engine, importers, questions)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-068): **PORT-069 (C20: Code Analysis page, live server, zh-TW)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-069 (C20: Code Analysis page, `start` server, zh-TW) is next**, on `repin-350`. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-070 (C21: close the re-pin: skill folder, version number, merge to `master`) is next**, on `repin-350`. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -90,6 +92,15 @@ Updated 2027-01-01 (after PORT-067): **PORT-068 (C19: Code Analysis engine, impo
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
   UPSTREAM-023, UPSTREAM-024, UPSTREAM-025 and UPSTREAM-026 (reproduced; need the go of Martin).
+
+## State: PORT-069 (2027-01-01)
+
+- **The branch is red by design: 3 of 9,725 tests** (without the Browser category). What is left is the skill folder and the version number (PORT-070).
+- **Large repositories on the live page:** above 8 MiB of source in the page, every source goes to `analysis/source-snippets/<sha256>.json` and
+  `POST /source/<id>` returns it, from this run or the one before. `prepare` always keeps the sources in its page.
+- There is no recorded fixture for a large page: `Sources_of_a_large_repository_are_read_on_demand` covers it, and the limit was compared with Node once.
+- `zh-TW` has its own text table, `upstream/modules/code-analysis/overlay/messages.zh-TW.json`, written by the capture tool (`--copy`).
+- `start` removes its own temporary folder when the server does not start; the start script goes before the last `</body>`.
 
 ## State: PORT-068 (2027-01-01)
 

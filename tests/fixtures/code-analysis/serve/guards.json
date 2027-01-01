@@ -78,6 +78,58 @@
       "written": {}
     },
     {
+      "send": "GET /source/0000000000000000000000000000000000000000000000000000000000000000",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /source/abc",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /source/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /source/0000000000000000000000000000000000000000000000000000000000000000",
+      "headers": {},
+      "body": null,
+      "facts": null,
+      "status": 404,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
+      "send": "POST /source/0000000000000000000000000000000000000000000000000000000000000000",
+      "headers": {
+        "X-Analysis-Token": null
+      },
+      "body": null,
+      "facts": null,
+      "status": 403,
+      "type": "application/json",
+      "response": "{}",
+      "written": {}
+    },
+    {
       "send": "GET /",
       "headers": {
         "Host": "evil.example"

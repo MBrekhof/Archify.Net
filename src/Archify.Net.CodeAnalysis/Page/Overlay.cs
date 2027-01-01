@@ -14,8 +14,8 @@ static class Overlay
     // Embedded source text can contain `<!--` or `<script`, which would change how the closing tag is read.
     static string ScriptSafeJson(JsonNode value) => Js.Stringify(value).Replace("<", "\\u003c").Replace("\u2028", "\\u2028").Replace("\u2029", "\\u2029");
 
-    // `html` is the delivered page of `ir`, or null for a standalone page.
-    public static (string Html, JsonObject Overview) Build(JsonObject? ir, string? html, JsonObject graph, JsonObject facts, JsonObject findings, JsonObject? map, string sourceRoot, JsonObject run)
+    // `html` is the delivered page of `ir`, or null for a standalone page. `writeSnippet` stores a source outside the page and gives its id.
+    public static (string Html, JsonObject Overview) Build(JsonObject? ir, string? html, JsonObject graph, JsonObject facts, JsonObject findings, JsonObject? map, string sourceRoot, JsonObject run, Func<JsonObject, string>? writeSnippet = null)
     {
         var locale = run.Str("locale");
         if (ir is null) html = Shell.Standalone(Translator.Locale(locale), Path.GetFileName(sourceRoot));
@@ -33,7 +33,7 @@ static class Overlay
         var mentioned = listed.SelectMany(f => Ca.StringItems(f!["moduleIds"])).ToHashSet();
         var shown = alignment["components"]!.AsArray().Concat(unmapped.Where(m => mentioned.Contains(Js.String(m!["id"]))))
             .SelectMany(c => c!["fileList"]!.AsArray()).Select(f => Js.String(f!["path"]));
-        var snippets = Snippets(diagnostics, sourceRoot, shown, facts, findings["externalEvidence"]);
+        var snippets = Snippets(diagnostics, sourceRoot, shown, facts, findings["externalEvidence"], writeSnippet);
 
         var payload = new JsonObject
         {
@@ -71,8 +71,11 @@ static class Overlay
         return (at < 0 ? html + injection : html[..at] + injection + html[at..], overview);
     }
 
-    // The captured text of every listed file and every file a finding points at, with its changes against the base commit.
-    static JsonObject Snippets(JsonArray findings, string sourceRoot, IEnumerable<string> listed, JsonObject facts, JsonNode? externalEvidence)
+    const int InlineSourceLimit = 8 * 1024 * 1024;
+
+    // The captured text of every listed file and every file a finding points at, with its changes against the base commit. Once they need
+    // more than the limit in the page, all of them go to `writeSnippet`.
+    static JsonObject Snippets(JsonArray findings, string sourceRoot, IEnumerable<string> listed, JsonObject facts, JsonNode? externalEvidence, Func<JsonObject, string>? writeSnippet)
     {
         var captured = new Dictionary<string, string>();
         foreach (var f in externalEvidence.AsArrayOrEmpty().Concat(facts["files"]!.AsArray()))
@@ -91,6 +94,8 @@ static class Overlay
         wanted = [.. wanted.Distinct()];
         var changes = SourceChanges.Of(sourceRoot, facts["repository"], wanted.Where(captured.ContainsKey).ToDictionary(file => file, file => captured[file]));
         var snippets = new JsonObject();
+        var budget = InlineSourceLimit - 2;   // the braces
+        JsonObject Deferred(JsonObject snippet) => new() { ["total"] = snippet["total"]!.DeepClone(), ["sourceId"] = writeSnippet!(snippet) };
         foreach (var file in wanted.Order(StringComparer.Ordinal))
         {
             if (!captured.TryGetValue(file, out var text))
@@ -103,7 +108,12 @@ static class Overlay
             var lines = LineRanges.Split(text);
             var snippet = new JsonObject { ["total"] = lines.Length, ["lines"] = Ca.Strings(lines) };
             if (changes.TryGetValue(file, out var change)) snippet["changes"] = change;
-            snippets[file] = snippet;
+            if (writeSnippet is not null && budget >= 0)
+            {
+                budget -= (snippets.Count > 0 ? 1 : 0) + ScriptSafeJson(file).Length + 1 + ScriptSafeJson(snippet).Length;
+                if (budget < 0) foreach (var (name, inline) in snippets.ToList()) snippets[name] = Deferred(inline!.AsObject());
+            }
+            snippets[file] = budget < 0 ? Deferred(snippet) : snippet;
         }
         return snippets;
     }

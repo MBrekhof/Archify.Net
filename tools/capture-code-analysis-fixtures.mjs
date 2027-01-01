@@ -7,8 +7,8 @@
 //
 // 1. upstream/modules/code-analysis/: the files the port reads at run time, verbatim, except the JSON-pointer edits of
 //    tools/code-analysis-schema-patch.json (the port's extended raw-facts schema, PORT-017 decision 8 and PORT-048); a patched file is
-//    re-serialised as JSON.stringify(…, null, 2). overlay/ (PORT-042) also gets two files extracted from upstream's modules,
-//    messages.zh-CN.json and prelude.js, and the text edits of CLIENT_EDITS for C# and declared languages.
+//    re-serialised as JSON.stringify(…, null, 2). overlay/ (PORT-042) also gets files extracted from upstream's modules,
+//    messages.zh-CN.json, messages.zh-TW.json and prelude.js, and the text edits of CLIENT_EDITS for C# and declared languages.
 // 2. tests/fixtures/code-analysis/: the analysed trees (trees/<name>/), the facts upstream's own extractor writes for them
 //    (facts/<sha16>.json, stableJson) and one fixture per case (<group>/<name>.json):
 //      { tree, files, steps: [ {args, facts, exit, stdout, stderr, written} | {edit: {file, from, to}} | {set: {file, path, value}}
@@ -82,7 +82,7 @@ for (const rel of COPIED) {
   const { createTaskId } = await load('lib/task-id.mjs');
   const { evaluateVerification } = await load('lib/verification.mjs');
   const put = (name, text) => fs.writeFileSync(repo(`upstream/modules/code-analysis/overlay/${name}`), text);
-  put('messages.zh-CN.json', JSON.stringify(messagesFor('zh-CN'), null, 2) + '\n');
+  for (const locale of ['zh-CN', 'zh-TW']) put(`messages.${locale}.json`, JSON.stringify(messagesFor(locale), null, 2) + '\n');
   // overlay/inject.mjs's JS constant up to its first client asset.
   put('prelude.js', `window.__archifyMakeAnalysisTranslator = ${createTranslator.toString()};\n`
     + `window.__archifyCreateVerificationTaskId = ${createTaskId.toString()};\n`
@@ -356,7 +356,7 @@ function snapshot(dir, base = dir, out = new Map()) {
 const ASSETS = ['three.min.js', 'overlay.css', 'entry.css', 'atlas.css', 'atlas3d.css', 'verification.js', 'overlay.js', 'atlas.js', 'atlas3d.js']
   .map((name) => [name, fs.readFileSync(path.join(SKILL, 'modules/code-analysis/overlay', name === 'three.min.js' ? 'vendor' : 'client', name), 'utf8')]);
 const PRELUDE = fs.readFileSync(repo('upstream/modules/code-analysis/overlay/prelude.js'), 'utf8');
-const ZH = JSON.stringify(JSON.parse(fs.readFileSync(repo('upstream/modules/code-analysis/overlay/messages.zh-CN.json'), 'utf8'))).replace(/</g, '\\u003c');
+const TABLES = ['zh-CN', 'zh-TW'].map((locale) => [locale, JSON.stringify(JSON.parse(fs.readFileSync(repo(`upstream/modules/code-analysis/overlay/messages.${locale}.json`), 'utf8'))).replace(/</g, '\\u003c')]);
 const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 function packed(rel, text) {
   if (rel.endsWith('architecture.html')) return `<SHA256:${sha256(text)}>`;
@@ -367,7 +367,7 @@ function packed(rel, text) {
   const tail = text.lastIndexOf('</body>');
   if (at < 0 || tail < at) throw new Error(`${rel}: no injection`);
   let body = text.slice(at, tail);
-  for (const [name, asset] of [...ASSETS, ['prelude.js', PRELUDE], ['zh-CN', ZH]]) body = body.replaceAll(asset, () => `<ASSET:${name}>`);
+  for (const [name, asset] of [...ASSETS, ['prelude.js', PRELUDE], ...TABLES]) body = body.replaceAll(asset, () => `<ASSET:${name}>`);
   const page = text.slice(0, at) + text.slice(tail);
   return (page.includes('data-analysis-mode="standalone"') ? page.replace('</body>', () => `${body}</body>`) : `<PAGE:${sha256(page)}>${body}`);
 }
@@ -474,8 +474,8 @@ if (!ONLY || ONLY === 'serve') {
     if (type.startsWith('text/html') && requested === 'GET') {
       const at = text.indexOf(`<script>(${CLIENT})(`);
       if (at < 0) throw new Error('the page has no start script');
-      const script = text.slice(at).replace(CLIENT, () => '<ASSET:serve-client.js>').replace(JSON.stringify(ASSETS.find(([name]) => name === 'entry.css')[1]).slice(1, -1), () => '<ASSET:entry.css>')
-        .replace(ZH.replaceAll('\\u003c', '<'), () => '<ASSET:zh-CN>');
+      let script = text.slice(at).replace(CLIENT, () => '<ASSET:serve-client.js>').replace(JSON.stringify(ASSETS.find(([name]) => name === 'entry.css')[1]).slice(1, -1), () => '<ASSET:entry.css>');
+      for (const [locale, table] of TABLES) script = script.replace(table.replaceAll('\\u003c', '<'), () => `<ASSET:${locale}>`);
       return `<PAGE:${sha256(text.slice(0, at))}>${script}`;
     }
     if (type.startsWith('text/html')) return packed('repo.analysis.html', text);
