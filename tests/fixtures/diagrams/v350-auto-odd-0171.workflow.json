@@ -1,0 +1,69 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Risk and compliance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "messagebus",
+      "label": "Deploy",
+      "sublabel": "人工处理"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Close ticket",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Deploy",
+      "sublabel": "人工处理",
+      "change": "removed"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n2",
+      "role": "error"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "approved",
+      "variant": "security",
+      "role": "main",
+      "id": "e1"
+    },
+    {
+      "from": "n2",
+      "to": "n2",
+      "label": "no",
+      "variant": "emphasis",
+      "id": "e2"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "variant": "emphasis"
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

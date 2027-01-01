@@ -1,0 +1,129 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Platform"
+    },
+    {
+      "id": "l1",
+      "label": "Operations",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "messagebus",
+      "label": "Test",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Close ticket"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "security",
+      "label": "Collect evidence"
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "type": "backend",
+      "label": "Plan",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n4",
+      "lane": "l0",
+      "type": "external",
+      "label": "Review draft",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "type": "messagebus",
+      "label": "Score",
+      "sublabel": "checks totals and owners"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n3",
+      "label": "retry",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n5",
+      "to": "n0",
+      "label": "batch complete",
+      "role": "return"
+    },
+    {
+      "from": "n3",
+      "to": "n2",
+      "label": "approved",
+      "id": "e3"
+    },
+    {
+      "from": "n1",
+      "to": "n5",
+      "label": "batch complete",
+      "role": "main",
+      "id": "e4"
+    },
+    {
+      "from": "n0",
+      "to": "n5",
+      "label": "rejected",
+      "variant": "emphasis",
+      "role": "main"
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  },
+  "phases": [
+    {
+      "id": "p0",
+      "label": "Decide",
+      "nodeIds": [
+        "n0",
+        "n1",
+        "n2",
+        "n5"
+      ]
+    },
+    {
+      "id": "p1",
+      "label": "Intake",
+      "nodeIds": [
+        "n3"
+      ]
+    },
+    {
+      "id": "p2",
+      "label": "准备",
+      "nodeIds": [
+        "n4"
+      ]
+    }
+  ]
+}

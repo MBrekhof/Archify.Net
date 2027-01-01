@@ -1,0 +1,150 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "delivery",
+      "label": "delivery"
+    },
+    {
+      "id": "exit",
+      "label": "exit"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "N8",
+      "lane": "delivery",
+      "sublabel": "Check the current delivery status"
+    },
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "Stop",
+      "lane": "exit"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "send"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "send"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "send"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "send"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "send"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "send"
+    },
+    {
+      "from": "n6",
+      "to": "n7",
+      "label": "send"
+    },
+    {
+      "from": "n7",
+      "to": "n8",
+      "label": "send"
+    },
+    {
+      "from": "n2",
+      "to": "n9"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+  ]
+}

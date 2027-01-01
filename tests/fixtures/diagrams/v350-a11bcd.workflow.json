@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Cycle Follow-up",
+    "output": "cycle.html"
+  },
+  "lanes": [
+    {
+      "id": "api",
+      "label": "API"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "confirm",
+      "lane": "api",
+      "type": "backend",
+      "label": "Send confirmation"
+    },
+    {
+      "id": "receive",
+      "lane": "api",
+      "type": "backend",
+      "label": "Receive request"
+    },
+    {
+      "id": "review",
+      "lane": "api",
+      "type": "backend",
+      "label": "Review request"
+    }
+  ],
+  "edges": [
+    {
+      "from": "receive",
+      "to": "review"
+    },
+    {
+      "from": "review",
+      "to": "receive"
+    },
+    {
+      "from": "review",
+      "to": "confirm"
+    }
+  ]
+}

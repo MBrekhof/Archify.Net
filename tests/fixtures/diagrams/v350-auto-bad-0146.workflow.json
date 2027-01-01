@@ -1,0 +1,94 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Platform"
+    },
+    {
+      "id": "l1",
+      "label": "Customer"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "messagebus",
+      "label": "Rollback"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "backend",
+      "label": "Assign owner",
+      "sublabel": "人工处理"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "type": "external",
+      "label": "Sync CRM"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "type": "database",
+      "label": "审批",
+      "sublabel": "human in the loop",
+      "tag": "v2"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "type": "messagebus",
+      "label": "Submit"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n1",
+      "role": "error",
+      "id": "e1"
+    },
+    {
+      "from": "n1",
+      "to": "n4",
+      "id": "e2"
+    },
+    {
+      "from": "n3",
+      "to": "n1",
+      "variant": "dashed"
+    },
+    {
+      "from": "n4",
+      "to": "n3",
+      "label": "no",
+      "role": "branch"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "escalate to owner"
+    }
+  ],
+  "mainPath": [
+    "n3",
+    "ghost"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

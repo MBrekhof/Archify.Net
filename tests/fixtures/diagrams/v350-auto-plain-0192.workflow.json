@@ -1,0 +1,106 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Finance"
+    },
+    {
+      "id": "l1",
+      "label": "Risk and compliance"
+    },
+    {
+      "id": "l2",
+      "label": "Exceptions"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Reject",
+      "tag": "beta"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Approve",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "security",
+      "label": "Deploy"
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "type": "security",
+      "label": "Close ticket",
+      "sublabel": "人工处理",
+      "tag": "beta"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "type": "backend",
+      "label": "Test",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n5",
+      "lane": "l2",
+      "type": "external",
+      "label": "Publish",
+      "sublabel": "人工处理"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "n1",
+      "to": "n3",
+      "label": "needs more evidence",
+      "role": "branch",
+      "id": "e1"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "variant": "default",
+      "role": "main",
+      "id": "e2"
+    },
+    {
+      "from": "n5",
+      "to": "n2",
+      "label": "timeout"
+    },
+    {
+      "from": "n5",
+      "to": "n4",
+      "label": "invalid request",
+      "role": "async"
+    },
+    {
+      "from": "n0",
+      "to": "n4"
+    }
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

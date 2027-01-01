@@ -38,7 +38,7 @@ internal static class WorkflowPlanJson
         var ctx = new RenderContext(DiagramType.Workflow, document, new RenderOptions());
         ctx.Locale.Register(document.Obj("meta").Str("locale"), document.Obj("meta").Obj("translations"));
         var widths = new WorkflowWidths();
-        var c = CanonicalReadableWorkflow(WithWorkflowCaptions(WorkflowScene.MeasureFoldedCards(ctx, WorkflowDoc.From(document), feedback, widths)), widths, null);
+        var c = CanonicalReadableWorkflow(WithWorkflowCaptions(WorkflowScene.PlaceCards(ctx, WorkflowDoc.From(document), feedback, widths).Workflow), widths, null);
         if (resize is not null) c = resize(ctx, c, widths);
         var layout = WorkflowScene.CreateLayout(c, feedback, widths);
         var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout, WorkflowScene.WorkflowChangeReview(c));

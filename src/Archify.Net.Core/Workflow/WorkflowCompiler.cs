@@ -15,6 +15,8 @@ internal sealed record WorkflowCompileResult(bool Ok, string? Svg, JsonObject Re
     public IReadOnlyList<string>? LabelRepairProblems { get; init; }
     // The measured cards behind a workflow/node-overlap failure.
     public JsMap<string, Box>? MeasuredNodes { get; init; }
+    // The cards whose title takes two lines: the chooser charges for the avoidable ones.
+    public int SplitTitles { get; init; }
 }
 
 // The rendered-SVG verifier render-workflow.mjs:27-34 passes: `(svg, { complete = false, diagram = workflow })`; a null diagram is
@@ -41,16 +43,27 @@ internal sealed class WorkflowRepairGeometry(JsMap<int, WorkflowPinnedLabel> pin
 internal sealed record WorkflowBaselineRouting(JsMap<JsonObject, WorkflowCompilation.RoutedPath> PathCache,
     JsMap<JsonObject, WorkflowCompilation.Sides?> ReadableSideCache);
 
+// The solver starts a plan of the chooser may still make. A trial owns its counter: every attempt below it takes one, and a copy starts a new trial.
+internal sealed class TrialBudget(int remaining)
+{
+    public int Remaining { get; set; } = remaining;
+    public TrialBudget Copy() => new(Remaining);
+}
+
+// The budget ran out. Not a verdict on the document.
+internal sealed class TrialLimit : Exception;
+
 // compileWorkflowInternal's options bag plus the per-top-level-compile width table (R8). The retries forward it whole
 // (`{ ...options, … }` is a `with` copy); FixResults is the one cache of a top-level compileWorkflow call. LabelRepairIndex is the
 // relationship whose label edit the compile probes.
 internal sealed record WorkflowCompileOptions(WorkflowDoc Workflow, string? QualityProfile, JsonObject? SourceEvidence, WorkflowWidths Widths,
     bool DiscoverFixes = true, WorkflowFeedback? LayoutFeedback = null, JsMap<string, double>? WidthOverrides = null,
     WorkflowSvgVerifier? VerifyRenderedSvg = null, JsMap<string, WorkflowRepairGeometry?>? FixResults = null,
-    WorkflowBaselineRouting? BaselineRouting = null, int? LabelRepairIndex = null, bool VerifyingRepair = false);
+    WorkflowBaselineRouting? BaselineRouting = null, int? LabelRepairIndex = null, bool VerifyingRepair = false,
+    TrialBudget? TrialBudget = null, bool TwoDimensional = false, bool NativeOnly = false);
 
 // workflow-compiler.mjs: the public entry, the repair wrappers and the feedback wrappers around compileWorkflowInternal.
-// ponytail: the plans of layout.mode auto (cardGrid, folds, trial budgets, the plan chooser) come with PORT-064.
+
 internal static class WorkflowCompiler
 {
     internal const int MaxFixProbes = 8;
@@ -61,13 +74,34 @@ internal static class WorkflowCompiler
     // compileWorkflow. The success-path recordDiagnostic of group-caption-obscured runs inside the
     // renderer's isolated scope and is discarded (WorkflowRenderer records the receipt's warnings).
     public static WorkflowCompileResult Compile(RenderContext ctx, WorkflowDoc workflow, string? qualityProfile, JsonObject? sourceEvidence,
-        WorkflowSvgVerifier? verifyRenderedSvg = null)
+        WorkflowSvgVerifier? verifyRenderedSvg = null, bool nativeOnly = false)
     {
         var options = new WorkflowCompileOptions(workflow, qualityProfile, sourceEvidence, new WorkflowWidths(),
-            VerifyRenderedSvg: verifyRenderedSvg, FixResults: new());
+            VerifyRenderedSvg: verifyRenderedSvg, FixResults: new(), NativeOnly: nativeOnly);
         var result = AddVerifiedPlacementRepair(ctx, AddVerifiedCrossingRepair(ctx, CompileWorkflowWithFeedback(ctx, options), options), options);
         AddVerifiedWorkflowPresentationRepair(ctx, result, options);
         return result;
+    }
+
+    // compileWorkflow({ twoDimensional: true, layoutFeedback }): one plan of the chooser, without repairs.
+    public static WorkflowCompileResult CompilePlan(RenderContext ctx, WorkflowDoc workflow, string? qualityProfile, JsonObject? sourceEvidence,
+        WorkflowSvgVerifier verifyRenderedSvg, WorkflowFeedback feedback)
+    {
+        var trial = new WorkflowCompileOptions(workflow, qualityProfile, sourceEvidence, new WorkflowWidths(), DiscoverFixes: false,
+            LayoutFeedback: feedback, VerifyRenderedSvg: verifyRenderedSvg, FixResults: new(), TwoDimensional: true);
+        if (feedback.Rescue || feedback.Wrap is not (null or 0) || feedback.Channels || feedback.Grid is not null) return CompileFolded(ctx, trial);
+        // Bound native re-solves by the number of node/edge comparisons
+        // per epoch. An exhausted trial is not a verdict on the document.
+        var remaining = Math.Max(1, 1024 / (Math.Max(1, workflow.Nodes.Count) * Math.Max(1, workflow.Edges.Count)));
+        try
+        {
+            return CompileWorkflowWithFeedback(ctx, trial with { TrialBudget = new(remaining) });
+        }
+        catch (TrialLimit)
+        {
+            return CompilerFailure("readable-v2", [new("workflow/solver-budget-exhausted", Severity.Error, "Native routing reached its independent feedback limit.",
+                [], new JsonObject { ["attempts"] = remaining }, [], null)]);
+        }
     }
 
 
@@ -418,18 +452,32 @@ internal static class WorkflowCompiler
 
     static double? IntegerAt(JsonNode? value) => value is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number && IsInteger(v.D()) ? v.D() : null;
 
-    // ponytail: upstream also reads an accepted plan's merged corridors here, only for the automatic card grid (PORT-064).
+
     static double? RouteOrderRetryIndex(WorkflowCompileResult result, WorkflowFeedback layoutFeedback, WorkflowDoc workflow)
     {
-        var conflicts = LayoutErrors(result);
+        var conflicts = result.Ok ? result.Diagnostics : LayoutErrors(result);
         if (conflicts.Count == 0 || !conflicts.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code))) return null;
+        static List<double> RelationshipIndexes(Diagnostic diagnostic) =>
+            [.. new[] { IntegerAt(diagnostic.Subject["index"]), IntegerAt(diagnostic.Evidence["otherRelationship"]?["index"]) }.OfType<double>()];
+        // Standard quality can accept a merged corridor with a warning.
+        // Reserve the longest bypass first, independent of diagnostic order.
+        List<Diagnostic> merged = result.Ok ? [.. conflicts.Where(diagnostic => diagnostic.Code == "composition/ambiguous-corridor")] : [];
+        // For a short contact at a port, give the later arrival the same
+        // retry it would receive in Showcase, not the longest bypass.
+        if (merged.Count > 0 && merged.All(diagnostic => diagnostic.Evidence.Num("overlapLengthPx") >= 8))
+        {
+            var centers = new JsMap<string, double>();
+            foreach (var node in (JsonArray)result.Receipt["nodes"]!) centers.Set(IdKey(node!["id"]), J.Coord(node["y"]) + J.Coord(node["height"]) / 2);
+            double Span(double index) => Math.Abs(centers.Get(IdKey(workflow.Edges[(int)index]["from"])) - centers.Get(IdKey(workflow.Edges[(int)index]["to"])));
+            var longest = merged.SelectMany(RelationshipIndexes).ToList();
+            Js.Sort(longest, (a, b) => Span(b) - Span(a) is var spans and not 0 ? spans : CompareWorkflowEdges(workflow.Edges[(int)a], workflow.Edges[(int)b]));
+            return longest.Count > 0 ? longest[0] : null;
+        }
         var tried = new JsSet<double>();
         foreach (var index in layoutFeedback.RouteFirst ?? []) tried.Add(index);
         foreach (var diagnostic in conflicts)
         {
-            var indexes = new List<double>();
-            foreach (var value in (JsonNode?[])[diagnostic.Subject["index"], diagnostic.Evidence["otherRelationship"]?["index"]])
-                if (IntegerAt(value) is { } index) indexes.Add(index);
+            var indexes = RelationshipIndexes(diagnostic);
             if (indexes.Count != 2) continue;
             if (diagnostic.Code == ArrowCollision && indexes.All(index => WorkflowCompilation.HasAuthoredRouteAssertions(workflow.Edges[(int)index]))) continue;
             // Diagnostic indexes identify the authored array, not routing priority.
@@ -474,11 +522,29 @@ internal static class WorkflowCompiler
     {
         var workflow = options.Workflow;
         var layoutFeedback = Feedback(options);
-        var first = WorkflowCompilation.CompileWorkflowInternal(ctx, options);
+        var trackProbe = new WorkflowTrackProbe();
+        var first = WorkflowCompilation.CompileWorkflowInternal(ctx, layoutFeedback.CardGrid
+            ? options with { LayoutFeedback = layoutFeedback with { TrackProbe = trackProbe } } : options);
         if (workflow.SchemaVersion != 2 || layoutFeedback.NestStackExits || layoutFeedback.ParallelTracks is not null) return first;
         var fixedGeometry = WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow);
         if (first.Ok)
         {
+            // A drop can leave a later route hugging it or detouring through
+            // an exception lane. Give the trapped edge first pick once.
+            if (layoutFeedback.CardGrid && (RouteOrderRetryIndex(first, layoutFeedback, workflow) ?? trackProbe.Index) is { } crowded
+                && layoutFeedback.RouteFirst is not { Count: > 0 } && options.TrialBudget is not { Remaining: <= 0 })
+            {
+                var retry = new WorkflowTrackProbe();
+                var candidate = ctx.Diagnostics.WithIsolatedRecording(() => CompileFolded(ctx, options with
+                {
+                    LayoutFeedback = layoutFeedback with { TrackProbe = retry, RouteFirst = [crowded] },
+                }));
+                if (retry.Index is null && VerifiedWorkflowPlan(candidate, options)
+                    && (first.Diagnostics.Any(diagnostic => diagnostic.Code == "composition/ambiguous-corridor")
+                        || WorkflowReturnFan.ShorterWorkflowPlan(ReceiptEdges(first).Select(edge => edge.Points),
+                            ReceiptEdges(candidate).Select(edge => edge.Points), separateTracks: true))
+                    && CanvasSize(candidate, 0) <= CanvasSize(first, 0) && CanvasSize(candidate, 1) <= CanvasSize(first, 1)) return candidate;
+            }
             // A valid path with six or more bends can be trapped behind two returns.
             // Do not replan ordinary scenes or disturb explicit geometry.
             if (Profile(options) != "showcase" || fixedGeometry) return first;
@@ -548,8 +614,33 @@ internal static class WorkflowCompiler
             // counting errors alone would discard it before sizing could run.
             if (ErrorCount(current) < ErrorCount(best) || CanRepairAutomaticSublabels(current, options)) best = current;
         }
+        // If strict exception-outline shifts or local-drop preferences left
+        // unresolved crossings or overlaps, retry once without those soft biases
+        // while keeping all overlap, crossing and border-run checks enforced.
+        if (ErrorCount(best) == 0 || !workflow.Auto || Feedback(options) is { RelaxExceptionOutline: true } or { RelaxLaneEscape: true }) return best;
+        // Without an exception frame, relaxing its outline repeats the same solve.
+        var hasOutline = workflow.Lanes.Any(lane => lane.Str("variant") == "exception");
+        foreach (var relaxLaneEscape in hasOutline ? (bool[])[false, true] : [true])
+        {
+            if (options.TrialBudget is { Remaining: <= 0 }) break;
+            try
+            {
+                var relaxed = ctx.Diagnostics.WithIsolatedRecording(() => CompileWithRouteOrderFeedback(ctx, options with
+                {
+                    TrialBudget = options.TrialBudget is { } budget ? new(Math.Min(budget.Remaining, 6)) : null,
+                    LayoutFeedback = Feedback(options) with { RelaxExceptionOutline = true, RelaxLaneEscape = relaxLaneEscape },
+                }));
+                if (ErrorCount(relaxed) < ErrorCount(best)) best = relaxed;
+                if (ErrorCount(best) == 0) break;
+            }
+            catch (Exception error) when (error is WorkflowLayoutFeedback or TrialLimit)
+            {
+            }
+        }
         return best;
     }
+
+    static double CanvasSize(WorkflowCompileResult result, int axis) => J.Coord(result.Receipt["viewBox"]![axis]);
 
     static WorkflowCompileResult? TryReturnFans(RenderContext ctx, WorkflowCompileOptions options, IEnumerable<(string From, string To)> affected,
         WorkflowCompileResult? original = null)
@@ -668,6 +759,18 @@ internal static class WorkflowCompiler
         return null;
     }
 
+    static WorkflowCompileResult CompileFolded(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        try
+        {
+            return WorkflowCompilation.CompileWorkflowInternal(ctx, options);
+        }
+        catch (WorkflowLayoutFeedback error)
+        {
+            return FeedbackFailure(error.Request);
+        }
+    }
+
     static bool VerifiedWorkflowPlan(WorkflowCompileResult result, WorkflowCompileOptions options) =>
         result.Ok && result.Diagnostics.Count == 0 && (options.VerifyRenderedSvg is not { } verify || verify(result.Svg!, complete: true));
 
@@ -675,22 +778,129 @@ internal static class WorkflowCompiler
         && diagnostic.Evidence.Num("canvasWidthPx") > diagnostic.Evidence.Num("maximumCanvasWidthPx");
 
     // Automatic measurements may only replace a layout without authored coordinates, widths or line controls.
-    static bool UnpinnedWorkflowEdges(IEnumerable<JsonObject> edges) => edges.All(edge => !WorkflowCompilation.HasAuthoredRouteAssertions(edge)
+    internal static bool UnpinnedWorkflowEdges(IEnumerable<JsonObject> edges) => edges.All(edge => !WorkflowCompilation.HasAuthoredRouteAssertions(edge)
         && !Geometry.HasAuthoredLabelPlacement(edge) && !edge.ContainsKey("width") && !edge.ContainsKey("bias"));
 
     // Authored columns describe rank order. Absolute positions, card dimensions
     // and edge controls cannot be carried over to a new channel layout.
-    static bool CanFoldWorkflow(WorkflowDoc workflow)
+    internal static bool CanFoldWorkflow(WorkflowDoc workflow)
     {
         if (workflow.SchemaVersion != 2 || workflow.Nodes.Any(node => node.ContainsKey("width") || node.ContainsKey("height") || node.ContainsKey("yOffset"))) return false;
         var ids = workflow.Nodes.Select(node => IdKey(node["id"])).ToHashSet(StringComparer.Ordinal);
         if (!workflow.Edges.All(edge => ids.Contains(IdKey(edge["from"])) && ids.Contains(IdKey(edge["to"])))) return false;
         // Semantic placement discards legacy geometry before routing.
-        return workflow.Auto || (UnpinnedWorkflowEdges(workflow.Edges) && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow));
+        return workflow.Auto ? workflow.Nodes.All(node => workflow.Lanes.Any(lane => StrictEquals(lane["id"], node["lane"]))) : (UnpinnedWorkflowEdges(workflow.Edges) && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow));
     }
 
-    // ponytail: layout.mode auto gets its own search here (the regular grid, folds and order retries) with PORT-064.
-    public static WorkflowCompileResult CompileWorkflowWithFeedback(RenderContext ctx, WorkflowCompileOptions options) => CompileRanked(ctx, options);
+    // Standalone callers have no plan chooser. Alternating bands can reverse
+    // a forward path even when an exit is the only card in another lane.
+    static WorkflowCompileResult? FoldWideRun(RenderContext ctx, WorkflowCompileResult result, WorkflowCompileOptions options)
+    {
+        var workflow = options.Workflow;
+        if (options.TwoDimensional || options.NativeOnly || workflow.Groups is { Count: > 0 } || workflow.Meta["viewBox"].Truthy()
+            || (result.Ok ? CanvasSize(result, 0) <= WorkflowCards.SublabelCanvasLimit : !result.Diagnostics.All(ExceedsReaderWidth))
+            || workflow.Edges.Count == 0 || !CanFoldWorkflow(workflow) || workflow.Edges.Any(edge => StrictEquals(edge["from"], edge["to"]))) return null;
+        WorkflowCompileResult? TryGrid(string grid)
+        {
+            var folded = CompileFolded(ctx, options with
+            {
+                DiscoverFixes = false, TwoDimensional = true,
+                LayoutFeedback = new() { Grid = grid, BalanceMargins = true, ExitColumns = grid == "bands" ? LaneGrids.AlignedExitColumns(ctx, workflow) : null },
+            });
+            return folded.Ok && CanvasSize(folded, 0) <= WorkflowCards.SublabelCanvasLimit
+                && WorkflowOrder.Measure(folded.Svg!, workflow, folded.Receipt).Failure is null
+                && VerifiedWorkflowPlan(folded, options) ? folded : null;
+        }
+        if (workflow.Phases is { Count: > 0 }) return TryGrid("phases");
+        var spine = workflow.Lanes.Count > 1 && workflow.MainPath is { Count: > 1 };
+        if (spine && workflow.MainPath!.Count == workflow.Nodes.Count) return TryGrid("columns");
+        var bands = TryGrid("bands");
+        return bands is not null || !spine || workflow.Lanes.Count > 5 ? bands : TryGrid("columns");
+    }
+
+    // A clear return for one branch is useful only if neither handoff has
+    // to go around the other. Allow a single track above the source card.
+    static bool LocalHandoffs(WorkflowCompileResult result, JsMap<string, IReadOnlyList<string>>? handoffs)
+    {
+        if (handoffs is null) return true;
+        var cards = new JsMap<string, Rect>();
+        foreach (var node in (JsonArray)result.Receipt["nodes"]!)
+            cards.Set(IdKey(node!["id"]), new(J.Coord(node["x"]), J.Coord(node["y"]), J.Coord(node["width"]), J.Coord(node["height"])));
+        return ReceiptEdges(result).All(edge =>
+        {
+            if (handoffs.Get(edge.From)?.Contains(edge.To) != true) return true;
+            Rect a = cards.Get(edge.From)!, b = cards.Get(edge.To)!;
+            return edge.Points.All(point => point.X >= Math.Min(a.X, b.X) && point.X <= Math.Max(a.X + a.Width, b.X + b.Width)
+                && point.Y >= a.Y - HardRouteRhythm.Interior && point.Y <= b.Y + b.Height);
+        });
+    }
+
+    // Give the regular grid an independent routing budget. Only a fully
+    // checked, warning-free plan can replace compact measurements.
+    public static WorkflowCompileResult CompileWorkflowWithFeedback(RenderContext ctx, WorkflowCompileOptions options) =>
+        (options.Workflow.Auto ? ctx.Diagnostics.WithIsolatedRecording(() => TryCardGrid(ctx, options)) : null) ?? CompileRanked(ctx, options);
+
+    static WorkflowCompileResult? TryCardGrid(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        var (workflow, feedback) = (options.Workflow, Feedback(options));
+        var trial = options with
+        {
+            DiscoverFixes = false, TwoDimensional = true, TrialBudget = options.TrialBudget?.Copy(), LayoutFeedback = feedback with { CardGrid = true },
+        };
+        WorkflowFeedback gridFeedback = trial.LayoutFeedback!;
+        try
+        {
+            // A forward join can occupy a shortcut or shared recovery's only
+            // corridor. Keep the ordinary grid available until verification.
+            var joinProbe = new WorkflowJoinProbe();
+            var probeBudget = trial.TrialBudget?.Copy();
+            WorkflowCompileResult? result = null;
+            try
+            {
+                result = CompileRanked(ctx, trial with { TrialBudget = probeBudget, LayoutFeedback = gridFeedback with { JoinProbe = joinProbe } });
+            }
+            catch (TrialLimit) when (joinProbe.Used)
+            {
+            }
+            if (joinProbe.Used)
+            {
+                if (result is not null && VerifiedWorkflowPlan(result, options) && LocalHandoffs(result, joinProbe.Handoffs))
+                    return FoldWideRun(ctx, result, options) ?? result;
+                result = CompileRanked(ctx, trial);
+            }
+            // Without a special placement this was the ordinary grid.
+            else if (probeBudget is not null) trial.TrialBudget!.Remaining = probeBudget.Remaining;
+            if (FoldWideRun(ctx, result!, options) is { } folded) return folded;
+            if (VerifiedWorkflowPlan(result!, options)) return result;
+            // Standard quality can accept a merged corridor or crossing with a warning.
+            // Give the original columns one pass, without another feedback loop.
+            if (workflow.MainPath is not { Count: > 0 } || workflow.Phases is { Count: > 0 }
+                || !result!.Diagnostics.Any(diagnostic => diagnostic.Code is "composition/ambiguous-corridor" or "composition/proper-crossing")) return null;
+            if (!feedback.ReverseReadyTies)
+            {
+                try
+                {
+                    var alternate = CompileRanked(ctx, trial with
+                    {
+                        TrialBudget = options.TrialBudget?.Copy(), LayoutFeedback = gridFeedback with { ReverseReadyTies = true },
+                    });
+                    if (VerifiedWorkflowPlan(alternate, options)) return FoldWideRun(ctx, alternate, options) ?? alternate;
+                }
+                catch (TrialLimit)
+                {
+                }
+            }
+            if (feedback.AlignExceptions && workflow.Lanes.Any(lane => lane.Str("variant") == "exception"))
+            {
+                var alternate = CompileFolded(ctx, trial with { LayoutFeedback = gridFeedback with { AlignExceptions = false } });
+                if (VerifiedWorkflowPlan(alternate, options)) return alternate;
+            }
+        }
+        catch (TrialLimit)
+        {
+        }
+        return null;
+    }
 
     static readonly System.Text.RegularExpressions.Regex NodeLabelFont = new("data-node-label=\"\"[^>]*\\bfont-size=\"([0-9.]+)\"",
         System.Text.RegularExpressions.RegexOptions.CultureInvariant);
@@ -750,7 +960,30 @@ internal static class WorkflowCompiler
         if (ctx.Diagnostics.WithRecordingSuppressed(() => TryLaneEntries(ctx, original, options)) is { } open) return open;
         if (TryColumnTracks(ctx, original, options) is { } tracks) return tracks;
         var input = options.Workflow;
-        if (!original.Ok && input.Edges.Count > 0 && CanFoldWorkflow(input))
+        // A return spanning several ranks can lose its only corridor to a
+        // shorter branch. Give that return first pick before folding the lanes.
+        if (!original.Ok && input.Auto && input.Phases is { Count: > 0 }
+            && LayoutErrors(original).Find(diagnostic => diagnostic.Code == "composition/ambiguous-corridor") is { } conflict)
+        {
+            double? index = new[] { IntegerAt(conflict.Subject["index"]), IntegerAt(conflict.Evidence["otherRelationship"]?["index"]) }
+                .FirstOrDefault(value => value is { } at && at >= 0 && at < input.Edges.Count && input.Edges[(int)at].Str("role") == "return");
+            if (index is { } first)
+            {
+                var retry = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWithBypassFeedback(ctx,
+                    options with { LayoutFeedback = Feedback(options) with { RouteFirst = [first] } }));
+                if (retry.Ok) return retry;
+            }
+        }
+        if (!original.Ok && input.Auto && input.MainPath is { Count: > 0 } && input.Phases is not { Count: > 0 } && !Feedback(options).ReverseReadyTies
+            && LayoutErrors(original).Any(diagnostic => RouteOrderCodes.Contains(diagnostic.Code)))
+        {
+            var retryProbe = new WorkflowCardProbe();
+            var retry = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWithOptionalProbe(ctx,
+                options with { DiscoverFixes = false, LayoutFeedback = Feedback(options) with { ReverseReadyTies = true } },
+                retryProbe, feedback => feedback with { CardProbe = retryProbe }, CompileWithBypassFeedback));
+            if (retry.Ok) return retry;
+        }
+        if (!original.Ok && !options.TwoDimensional && !options.NativeOnly && input.Edges.Count > 0 && CanFoldWorkflow(input))
         {
             if (Profile(options) == "showcase" && LayoutErrors(original).Any(diagnostic => diagnostic.Code == "workflow/solver-budget-exhausted"))
                 return WorkflowCompilation.CompileWorkflowInternal(ctx, options with { DiscoverFixes = false, LayoutFeedback = new() { Rescue = true } });

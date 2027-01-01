@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Steps",
+    "output": "steps.html"
+  },
+  "lanes": [
+    {
+      "id": "api",
+      "label": "API"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "c",
+      "lane": "api",
+      "type": "backend",
+      "label": "c"
+    },
+    {
+      "id": "b",
+      "lane": "api",
+      "type": "backend",
+      "label": "b"
+    },
+    {
+      "id": "a",
+      "lane": "api",
+      "type": "backend",
+      "label": "a"
+    }
+  ],
+  "edges": [
+    {
+      "from": "a",
+      "to": "b"
+    },
+    {
+      "from": "b",
+      "to": "c"
+    },
+    {
+      "from": "c",
+      "to": "a"
+    }
+  ]
+}

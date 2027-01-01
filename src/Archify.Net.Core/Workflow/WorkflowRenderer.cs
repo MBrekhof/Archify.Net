@@ -33,11 +33,11 @@ public sealed class WorkflowRenderer : IDiagramRenderer
         // `process.env.ARCHIFY_QUALITY_PROFILE || workflow.meta?.quality_profile` (R4).
         var qualityProfile = ctx.Options.Quality?.Name() ?? ctx.Meta!.Str("quality_profile");
         // verifyRenderedSvg (:27-34): the candidate page through the artifact checker; `complete` also demands a clean composition.
+        static JsonObject Check(RenderContext candidateCtx, string candidateSvg) =>
+            ArtifactChecker.Check(ArchifyNet.RenderDiagramHtml(candidateCtx, candidateSvg, Utils.RenderCards(candidateCtx.Diagram["cards"] as JsonArray)));
         bool VerifyRenderedSvg(string candidateSvg, bool complete = false, JsonObject? diagram = null)
         {
-            var candidateCtx = diagram is null ? ctx : ctx.ForCandidate(diagram);
-            var html = ArchifyNet.RenderDiagramHtml(candidateCtx, candidateSvg, Utils.RenderCards(candidateCtx.Diagram["cards"] as JsonArray));
-            var report = ArtifactChecker.Check(html);
+            var report = Check(diagram is null ? ctx : ctx.ForCandidate(diagram), candidateSvg);
             var composition = report.Obj("composition");
             var metrics = composition.Obj("metrics");
             return report["ok"] is JsonValue ok && ok.TryGetValue<bool>(out var passed) && passed
@@ -46,8 +46,23 @@ public sealed class WorkflowRenderer : IDiagramRenderer
         }
         try
         {
-            return ctx.Diagnostics.WithIsolatedRecording(() =>
-                WorkflowCompiler.Compile(ctx, WorkflowDoc.From(ctx.Diagram), qualityProfile, ctx.SourceEvidence as JsonObject, VerifyRenderedSvg));
+            var workflow = WorkflowDoc.From(ctx.Diagram);
+            var sourceEvidence = ctx.SourceEvidence as JsonObject;
+            WorkflowCompileResult Trial(WorkflowFeedback feedback) =>
+                WorkflowCompiler.CompilePlan(ctx, workflow, qualityProfile, sourceEvidence, VerifyRenderedSvg, feedback);
+            // ponytail: upstream also plans documents without layout.mode when ARCHIFY_AUTOMATIC_REFLOW is set.
+            var automatic = workflow.Auto && qualityProfile == "showcase" && WorkflowCompiler.CanFoldWorkflow(workflow);
+            var withinBudget = workflow.Nodes.Count <= 40 && workflow.Edges.Count <= 64;
+            Func<WorkflowCompileResult>? rescue = automatic && workflow.Edges.Count > 0 ? () => Trial(new() { Rescue = true }) : null;
+            // Once the chooser has checked the rail, fallback is only for native
+            // routing and its diagnostics. Never rebuild a rejected rail unchecked.
+            var compiled = WorkflowChoice.Choose(ctx, workflow, svg => Check(ctx, svg),
+                (automatic && withinBudget ? Plans(ctx, workflow) : []).Select(plan => (plan.Strategy, (Func<WorkflowCompileResult>)(() => Trial(plan.Feedback)))),
+                () => ctx.Diagnostics.WithIsolatedRecording(() =>
+                    WorkflowCompiler.Compile(ctx, workflow, qualityProfile, sourceEvidence, VerifyRenderedSvg, nativeOnly: rescue is not null)), rescue);
+            // Authoring advice must not disqualify a valid layout during selection.
+            return compiled.Ok && qualityProfile == "showcase"
+                ? compiled with { Diagnostics = [.. compiled.Diagnostics, .. WorkflowScene.ExceptionLaneAdvisories(workflow)] } : compiled;
         }
         catch (ArchifyDiagnosticException error)
         {
@@ -55,6 +70,37 @@ public sealed class WorkflowRenderer : IDiagramRenderer
             foreach (var diagnostic in error.Diagnostics) ctx.Diagnostics.Record(diagnostic);
             throw;
         }
+    }
+
+    // The plan list of render-workflow.mjs, in its order.
+    static List<(string Strategy, WorkflowFeedback Feedback)> Plans(RenderContext ctx, WorkflowDoc workflow)
+    {
+        var (hasGroups, hasPhases, lanes) = (workflow.Groups is { Count: > 0 }, workflow.Phases is { Count: > 0 }, workflow.Lanes.Count);
+        List<(string, WorkflowFeedback)> plans = [("ranked-lanes", new())];
+        if (lanes > 1 && !hasGroups) plans.Add(("aligned-handoffs", new() { AlignHandoffs = true, BalanceMargins = true }));
+        var hasSpine = workflow.MainPath is { Count: > 1 };
+        if (hasSpine) foreach (var pitch in (int[])[48, 24]) plans.Add(($"stepped-ranks-{pitch}", new() { SpinePitch = pitch, BalanceMargins = true }));
+        var loops = workflow.Edges.Any(edge => WorkflowModel.StrictEquals(edge["from"], edge["to"]));
+        if (!hasGroups && !hasPhases)
+        {
+            foreach (var wrap in (int[])[3, 4]) plans.Add(($"lanes-{wrap}", new() { Wrap = wrap }));
+            if (workflow.Edges.Count == 0 || loops) return plans;
+            foreach (var grid in (string[])["bands", "columns", "serpentine", "balanced", "directions", "staggered", "compact"])
+            {
+                if (grid == "directions" && lanes is < 2 or > 9 || grid == "columns" && lanes is < 2 or > 5) continue;
+                plans.Add(($"lane-{grid}", new() { Grid = grid, BalanceMargins = true }));
+            }
+            plans.Add(("single-column-rescue", new() { Channels = true }));
+            if (hasSpine) plans.Add(("stepped-rail", new() { Channels = true, Stepped = true }));
+            plans.Add(("split-lanes", new() { Paired = true, BalanceMargins = true, Channels = true }));
+            if (LaneGrids.AlignedExitColumns(ctx, workflow) is { } exitColumns)
+                plans.Add(("aligned-exits", new() { Grid = "bands", ExitColumns = exitColumns, BalanceMargins = true }));
+            return plans;
+        }
+        plans.Add(("balanced-lanes", new() { BalanceMargins = true }));
+        if (hasPhases && !hasGroups && !workflow.Meta["viewBox"].Truthy() && workflow.Edges.Count > 0 && !loops && WorkflowCompiler.UnpinnedWorkflowEdges(workflow.Edges))
+            plans.Add(("folded-phases", new() { Grid = "phases", BalanceMargins = true }));
+        return plans;
     }
 
     // Upstream's receipt holds the result's diagnostics array by reference and the repair wrappers edit it in place, so the

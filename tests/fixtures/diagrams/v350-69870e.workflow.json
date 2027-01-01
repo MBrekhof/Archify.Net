@@ -1,0 +1,218 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "in",
+      "label": "in"
+    },
+    {
+      "id": "work",
+      "label": "work"
+    },
+    {
+      "id": "out",
+      "label": "out"
+    },
+    {
+      "id": "alt",
+      "label": "alt"
+    },
+    {
+      "id": "ex",
+      "label": "ex",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "in"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "in"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "work"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "work"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "work"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "out"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "out"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "alt"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "N8",
+      "lane": "alt"
+    },
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "N9",
+      "lane": "ex"
+    },
+    {
+      "id": "n10",
+      "type": "backend",
+      "label": "N10",
+      "lane": "ex"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "send",
+      "id": "open",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "send",
+      "id": "start",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "send",
+      "id": "choose",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "send",
+      "id": "decode",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "send",
+      "id": "ready",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "send",
+      "id": "show",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n2",
+      "to": "n7",
+      "label": "send",
+      "id": "check"
+    },
+    {
+      "from": "n7",
+      "to": "n4",
+      "label": "send",
+      "id": "alt"
+    },
+    {
+      "from": "n3",
+      "to": "n8",
+      "label": "send",
+      "id": "trim"
+    },
+    {
+      "from": "n8",
+      "to": "n4",
+      "label": "send",
+      "id": "prefix"
+    },
+    {
+      "from": "n2",
+      "to": "n9",
+      "label": "send",
+      "id": "disabled",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n3",
+      "to": "n9",
+      "label": "send",
+      "id": "bad-read",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n4",
+      "to": "n9",
+      "label": "send",
+      "id": "unsupported",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n9",
+      "to": "n5",
+      "label": "send",
+      "id": "warn"
+    },
+    {
+      "from": "n5",
+      "to": "n10",
+      "label": "send",
+      "id": "abort",
+      "role": "error",
+      "variant": "security"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+  ]
+}

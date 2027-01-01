@@ -1,0 +1,134 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "a",
+      "label": "a"
+    },
+    {
+      "id": "b",
+      "label": "b"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "N9",
+      "lane": "a"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "N8",
+      "lane": "b"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "b"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "b"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "b"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "a"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "a"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "a"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "a"
+    },
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "a"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "to": "n7"
+    },
+    {
+      "from": "n7",
+      "to": "n8"
+    },
+    {
+      "from": "n8",
+      "to": "n9"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9"
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Risk and compliance"
+    },
+    {
+      "id": "l1",
+      "label": "Customer"
+    },
+    {
+      "id": "l2",
+      "label": "Operations",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "external",
+      "label": "Collect evidence",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "external",
+      "label": "Score"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "frontend",
+      "label": "Pay invoice",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "type": "security",
+      "label": "Sync CRM"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "type": "database",
+      "label": "Deploy"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "type": "frontend",
+      "label": "Assign owner",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n6",
+      "lane": "l2",
+      "type": "backend",
+      "label": "Pay invoice",
+      "sublabel": "人工处理"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n2",
+      "to": "n1",
+      "role": "return"
+    },
+    {
+      "from": "n6",
+      "to": "n2"
+    },
+    {
+      "from": "n1",
+      "to": "n6",
+      "label": "needs more evidence"
+    },
+    {
+      "from": "n6",
+      "to": "n5",
+      "label": "approved",
+      "variant": "dashed"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "通过",
+      "role": "async",
+      "id": "e4"
+    },
+    {
+      "from": "n0",
+      "to": "n4",
+      "label": "invalid request",
+      "role": "async"
+    }
+  ],
+  "mainPath": [
+    "n2",
+    "n1",
+    "n6",
+    "n5"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

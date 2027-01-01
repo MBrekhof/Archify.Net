@@ -49,10 +49,15 @@ internal static class WorkflowReturnFan
         return [.. fans.Take(2)];
     }
 
+    // Use the same allowance inside a width probe and across ranked plans.
+    public static bool WithinTitleRoutingBudget((double Bends, double Length) wide, (double Bends, double Length) compact) =>
+        wide.Bends <= compact.Bends + 1 && wide.Length <= compact.Length * 1.1;
+
     // A different return order can free the direct approach for a third edge.
     // Require an improvement across the whole diagram before replacing a valid plan.
-    // ponytail: upstream's `preserveTitle` and `separateTracks` options are only passed for layout.mode auto (PORT-064).
-    public static bool ShorterWorkflowPlan(IEnumerable<IReadOnlyList<Pt>> original, IEnumerable<IReadOnlyList<Pt>> candidate, bool straighten = false)
+    // ponytail: no caller passes upstream's `preserveTitle` option.
+    public static bool ShorterWorkflowPlan(IEnumerable<IReadOnlyList<Pt>> original, IEnumerable<IReadOnlyList<Pt>> candidate, bool straighten = false,
+        bool separateTracks = false)
     {
         static (int Bends, int MaxBends, double Length, int Direct) Totals(IEnumerable<IReadOnlyList<Pt>> edges)
         {
@@ -69,7 +74,13 @@ internal static class WorkflowReturnFan
         }
         var before = Totals(original);
         var after = Totals(candidate);
-        if (after.MaxBends > before.MaxBends || after.Bends >= before.Bends) return false;
+        if (after.MaxBends > before.MaxBends) return false;
+        // Removing a crowded track earns no extra bends. Only a simpler
+        // route can spend the usual length allowance.
+        if (separateTracks) return after.Bends < before.Bends
+            ? WithinTitleRoutingBudget((after.Bends, after.Length), (before.Bends, before.Length))
+            : after.Bends == before.Bends && after.Length <= before.Length;
+        if (after.Bends >= before.Bends) return false;
         return straighten
             ? after.Direct > before.Direct && after.Length < before.Length
             : after.MaxBends < before.MaxBends && after.Length <= before.Length;

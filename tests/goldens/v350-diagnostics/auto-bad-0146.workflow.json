@@ -1,0 +1,24 @@
+[
+  {
+    "code": "workflow/unknown-endpoint",
+    "severity": "error",
+    "message": "mainPath references unknown node \"ghost\".",
+    "subject": {
+      "diagramType": "workflow",
+      "mainPath": "ghost",
+      "path": "/mainPath/1"
+    },
+    "evidence": {
+      "unknownNodeId": "ghost",
+      "availableNodeIds": [
+        "n0",
+        "n1",
+        "n2",
+        "n3",
+        "n4"
+      ],
+      "fixVerification": "Returned suggestions were verified by applying all repoints for each suggested ID together and recompiling."
+    },
+    "supportedFixes": []
+  }
+]

@@ -3,8 +3,7 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// lane-channels.mjs: routes beside one column of cards. The grid, the wrapped ranks and the paired or stepped channels belong to
-// layout.mode auto (PORT-064).
+// lane-channels.mjs: routes beside one or two columns of cards. The grids are in LaneGrids.
 internal static class LaneChannels
 {
     public static ChannelMeasure ChannelStation(JsonObject edge, double units)
@@ -53,45 +52,77 @@ internal static class LaneChannels
         return (phaseSpans, phaseFor, x - left);
     }
 
+    // The nodes are measured cards; a card grows when its side needs more ports.
+    static T WithBoxes<T>(IEnumerable<JsonObject> nodes, Func<Func<JsonObject, Box>, T> plan)
+    {
+        var boxes = nodes.Select(node => new Box { Id = IdKey(node["id"]), Source = node, Width = node.Num("width")!.Value, Height = node.Num("height")!.Value }).ToList();
+        var byNode = boxes.ToDictionary(box => box.Source);
+        var result = plan(node => byNode[node]);
+        foreach (var box in boxes) box.Source["height"] = box.Height;
+        return result;
+    }
+
+    public static ChannelPlan Paired(IReadOnlyList<List<JsonObject>> banks, IReadOnlyList<JsonObject> edges, Func<JsonObject, ChannelMeasure> measure, SharedRail sharedRail) =>
+        WithBoxes(banks.SelectMany(bank => bank), box => SideChannels.Paired([.. banks.Select(bank => bank.Select(box).ToList())], edges, measure, sharedRail));
+
     // Keep lane and rank order, folding ranks down the page. A separate
     // horizontal departure for each label keeps it clear of every return.
-    // The nodes are measured cards; a card grows when its side needs more ports.
-    public static void Apply(WorkflowDoc w, ReadableLayout layout)
+    public static void Apply(WorkflowDoc w, ReadableLayout layout, bool paired = false, bool stepped = false)
     {
-        var boxes = w.Nodes.Select(node => new Box { Id = IdKey(node["id"]), Source = node, Width = node.Num("width")!.Value, Height = node.Num("height")!.Value }).ToList();
-        var plan = SideChannels.Side(boxes, w.Edges, edge => ChannelStation(edge, 23));
-        for (var index = 0; index < boxes.Count; index++) w.Nodes[index]["height"] = boxes[index].Height;
+        var split = (layout.ColXs.Length + 1) / 2;
+        ChannelMeasure Measure(JsonObject edge) => ChannelStation(edge, paired ? 16 : 23);
+        var plan = paired
+            ? Paired([[.. w.Nodes.Where(node => !(Col(node) >= split))], [.. w.Nodes.Where(node => Col(node) >= split)]], w.Edges, Measure, SharedRail.None)
+            : WithBoxes(w.Nodes, box => SideChannels.Side([.. w.Nodes.Select(box)], w.Edges, Measure));
         var (channels, extents, cardWidth) = (plan.Channels, plan.Extents, plan.CardWidth);
         extents[0] = LeftChannelExtent(w, channels, extents[0]);
-        var content = extents[0] + cardWidth + extents[1];
+        List<string> spine = stepped ? [.. w.MainPath.AsArrayOrEmpty().Select(IdKey)] : [];
+        var available = WorkflowCards.SublabelCanvasLimit - layout.LaneX - 16 - extents[0] - extents[1] - cardWidth;
+        var pitch = spine.Count > 1 ? Math.Max(0, Math.Min(72, Math.Floor(available / (spine.Count - 1)))) : 0;
+        var run = Math.Max(0, spine.Count - 1) * pitch;
+        var offsets = new JsMap<string, double>();
+        for (var i = 0; i < spine.Count; i++) offsets.Set(spine[i], i * pitch);
+        double Offset(string id) => offsets.Has(id) ? offsets.Get(id) : run / 2;
+        // Keep vertical tracks outside the entire staircase, even for a
+        // connection departing from the opposite end of the main path.
+        foreach (var track in channels.Values) track.Distance += track.Sign < 0 ? Offset(track.From) : run - Offset(track.From);
+        var content = extents[0] + cardWidth + run + extents[1];
         var header = Math.Max(0, ChannelHeadingReserve(w.Lanes) - content);
         var center = layout.LaneX + header + extents[0] + cardWidth / 2;
         layout.LaneW = header + content;
         layout.DefaultViewBoxWidth = layout.LaneX + layout.LaneW + 16;
         layout.CompactLaneWidth = null;
-        layout.ColXs = [.. layout.ColXs.Select(_ => center)];
+        layout.ColXs = [.. layout.ColXs.Select((_, rank) => paired && rank >= split ? center + cardWidth + plan.Gap : center)];
+        if (paired)
+        {
+            layout.LaneW += cardWidth + plan.Gap;
+            layout.DefaultViewBoxWidth += cardWidth + plan.Gap;
+        }
         layout.GridCenters = new();
         layout.StackExits = [];
         layout.LaneHeights = [.. w.Lanes.Select(lane =>
         {
             var top = layout.LaneTitleH + 20;
-            foreach (var box in boxes.Where(box => StrictEquals(box.Source["lane"], lane["id"])))
+            foreach (var node in w.Nodes.Where(node => StrictEquals(node["lane"], lane["id"])))
             {
-                layout.GridCenters.Set(box.Id, new(center, top + box.Height / 2));
-                top += box.Height + 36;
+                var (id, height) = (IdKey(node["id"]), node.Num("height")!.Value);
+                layout.GridCenters.Set(id, new(ColAt(layout.ColXs, Col(node)) + Offset(id), top + height / 2));
+                top += height + 36;
             }
             return Math.Max(layout.LaneTitleH + 74, top - 36 + Math.Max(20, WorkflowLaneInset(lane)));
         })];
         layout.Channels = channels;
     }
 
+    public static bool UsesNativeGridRoutes(string? mode) => mode is "bands" or "columns" or "phases";
+
     // The automatic router can use measured cards. Side tracks require
     // equal widths so both ends reach the same vertical channel.
     public static Func<JsonObject, JsonObject>? FoldedCardMeasure(WorkflowFeedback feedback, WorkflowWidths widths)
     {
-        if (feedback.Wrap is not (null or 0) || feedback.Grid is "bands" or "columns" or "phases") return node => WorkflowCards.MeasureSemanticCard(node, widths, "all");
+        if (feedback.Wrap is not (null or 0) || UsesNativeGridRoutes(feedback.Grid)) return node => WorkflowCards.MeasureSemanticCard(node, widths, "all");
         if (!feedback.Rescue && !feedback.Channels && feedback.Grid is null) return null;
-        double width = feedback.Rescue ? 240 : feedback.Channels ? 280 : 200;
+        double width = feedback.Rescue ? 240 : feedback.Channels && !feedback.Paired ? 280 : 200;
         return node => WorkflowCards.MeasureChannelCard(node, width, widths);
     }
 }

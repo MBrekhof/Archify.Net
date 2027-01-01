@@ -1689,5 +1689,4358 @@
     }
    ]
   }
+ },
+ {
+  "type": "workflow",
+  "name": "0fd945",
+  "source": "upstream test suite; 48 conditions that no older input notices, in Candidates, LaneGrids, SemanticPlacement, WorkflowCards, WorkflowChoice, WorkflowCompiler, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "gate",
+     "label": "gate"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "in"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "Verify all outstanding requests",
+     "lane": "gate"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "work"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "gate"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "in"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "gate"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "in"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "in"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n6",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "321417",
+  "source": "upstream test suite; 30 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowCompiler, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "desk",
+     "label": "desk"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "in"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "desk"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "desk"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "desk"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "in"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "in"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n6",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n6",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n2",
+     "to": "n8",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n4",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "5bca43",
+  "source": "upstream test suite; 29 conditions that no older input notices, in Routing, SemanticPlacement, WorkflowCompiler, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "ui"
+    },
+    {
+     "id": "api",
+     "label": "api"
+    },
+    {
+     "id": "store",
+     "label": "store"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "ui"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "api"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "api"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "api"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "store"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "ui"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "store"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send",
+     "id": "e0"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send",
+     "id": "e1"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send",
+     "id": "e2"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send",
+     "id": "e3"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send",
+     "id": "e4"
+    },
+    {
+     "from": "n2",
+     "to": "n6",
+     "label": "send",
+     "id": "e5"
+    },
+    {
+     "from": "n6",
+     "to": "n5",
+     "label": "send",
+     "id": "e6"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security",
+     "id": "e7"
+    },
+    {
+     "from": "n3",
+     "to": "n8",
+     "label": "send",
+     "role": "error",
+     "variant": "security",
+     "id": "e8"
+    },
+    {
+     "from": "n1",
+     "to": "n5",
+     "label": "send",
+     "id": "e9"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-bad-0094",
+  "source": "random search; 25 conditions that no older input notices, in Candidates, Routing, SemanticPlacement, Svg, WorkflowCompilation, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    },
+    {
+     "id": "l1",
+     "label": "Customer"
+    },
+    {
+     "id": "l2",
+     "label": "Operations",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "external",
+     "label": "Collect evidence",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "external",
+     "label": "Score"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "frontend",
+     "label": "Pay invoice",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "type": "security",
+     "label": "Sync CRM"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "type": "database",
+     "label": "Deploy"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "type": "frontend",
+     "label": "Assign owner",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n6",
+     "lane": "l2",
+     "type": "backend",
+     "label": "Pay invoice",
+     "sublabel": "人工处理"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n2",
+     "to": "n1",
+     "role": "return"
+    },
+    {
+     "from": "n6",
+     "to": "n2"
+    },
+    {
+     "from": "n1",
+     "to": "n6",
+     "label": "needs more evidence"
+    },
+    {
+     "from": "n6",
+     "to": "n5",
+     "label": "approved",
+     "variant": "dashed"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "通过",
+     "role": "async",
+     "id": "e4"
+    },
+    {
+     "from": "n0",
+     "to": "n4",
+     "label": "invalid request",
+     "role": "async"
+    }
+   ],
+   "mainPath": [
+    "n2",
+    "n1",
+    "n6",
+    "n5"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-bad-0056",
+  "source": "random search; 21 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowCards, WorkflowModel.Layout, WorkflowScene",
+  "reach": "workflow/unknown-edge-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    },
+    {
+     "id": "l1",
+     "label": "Exceptions"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "database",
+     "label": "Assign owner"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "type": "frontend",
+     "label": "Retry",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "type": "cloud",
+     "label": "Retry"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n2",
+     "to": "ghost",
+     "variant": "dashed",
+     "id": "e0"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "security"
+    },
+    {
+     "from": "n1",
+     "to": "n0",
+     "variant": "default"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "ghost"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0292",
+  "source": "random search; 20 conditions that no older input notices, in Candidates, SemanticPlacement",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "gate",
+     "label": "gate"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "in"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "gate"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "work"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "work"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "gate"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "work"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n6",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n6",
+     "to": "n3"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "aa042e",
+  "source": "upstream test suite; 20 conditions that no older input notices, in SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "ui"
+    },
+    {
+     "id": "api",
+     "label": "api"
+    },
+    {
+     "id": "run",
+     "label": "run"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "ui"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "ui"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "api"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "run"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "run"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "run"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "run"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "api"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "ui"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "ui"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "ex"
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "N11",
+     "lane": "ex"
+    },
+    {
+     "id": "n12",
+     "type": "backend",
+     "label": "N12",
+     "lane": "ex"
+    },
+    {
+     "id": "n13",
+     "type": "backend",
+     "label": "N13",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "提交任务"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "提交任务"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "提交任务"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "提交任务"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "提交任务"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "提交任务"
+    },
+    {
+     "from": "n6",
+     "to": "n7",
+     "label": "提交任务"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "提交任务"
+    },
+    {
+     "from": "n5",
+     "to": "n9",
+     "label": "提交任务"
+    },
+    {
+     "from": "n9",
+     "to": "n6",
+     "label": "提交任务"
+    },
+    {
+     "from": "n9",
+     "to": "n13",
+     "label": "提交任务",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n2",
+     "to": "n10",
+     "label": "提交任务",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n3",
+     "to": "n11",
+     "label": "提交任务",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n12",
+     "label": "提交任务",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n12",
+     "to": "n7",
+     "label": "提交任务"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "38269f",
+  "source": "upstream test suite; 17 conditions that no older input notices, in Candidates, SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "gate",
+     "label": "gate"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "job",
+     "label": "job"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "job"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "gate"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "gate"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "gate"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "in"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "job"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "work"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "in"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "gate"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n10",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n8",
+     "to": "n10",
+     "label": "send"
+    },
+    {
+     "from": "n8",
+     "to": "n9",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0018",
+  "source": "random search; 17 conditions that no older input notices, in Candidates, SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "run",
+     "label": "run"
+    },
+    {
+     "id": "out",
+     "label": "out"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "N11",
+     "lane": "ex"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "ex"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "ex"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "out"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "ex",
+     "col": 0
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "out"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "run"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "run"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "run"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "in"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "in"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n4",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n10",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n3",
+     "to": "n9",
+     "label": "truncated",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n7",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n11",
+     "role": "error",
+     "variant": "security",
+     "label": "restricted"
+    },
+    {
+     "from": "n2",
+     "to": "n6",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "7c36e5",
+  "source": "upstream test suite; 15 conditions that no older input notices, in Candidates, SemanticPlacement, Svg, Validation, WorkflowCompiler",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Steps",
+    "output": "steps.html"
+   },
+   "lanes": [
+    {
+     "id": "api",
+     "label": "API"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "c",
+     "lane": "api",
+     "type": "backend",
+     "label": "c"
+    },
+    {
+     "id": "b",
+     "lane": "api",
+     "type": "backend",
+     "label": "b"
+    },
+    {
+     "id": "a",
+     "lane": "api",
+     "type": "backend",
+     "label": "a"
+    }
+   ],
+   "edges": [
+    {
+     "from": "a",
+     "to": "b"
+    },
+    {
+     "from": "b",
+     "to": "c"
+    },
+    {
+     "from": "c",
+     "to": "a"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-bad-0146",
+  "source": "random search; 14 conditions that no older input notices, in Candidates, LaneGrids, WorkflowScene",
+  "reach": "workflow/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Platform"
+    },
+    {
+     "id": "l1",
+     "label": "Customer"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "messagebus",
+     "label": "Rollback"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "backend",
+     "label": "Assign owner",
+     "sublabel": "人工处理"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "type": "external",
+     "label": "Sync CRM"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "type": "database",
+     "label": "审批",
+     "sublabel": "human in the loop",
+     "tag": "v2"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "type": "messagebus",
+     "label": "Submit"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n1",
+     "role": "error",
+     "id": "e1"
+    },
+    {
+     "from": "n1",
+     "to": "n4",
+     "id": "e2"
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "variant": "dashed"
+    },
+    {
+     "from": "n4",
+     "to": "n3",
+     "label": "no",
+     "role": "branch"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "escalate to owner"
+    }
+   ],
+   "mainPath": [
+    "n3",
+    "ghost"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "b7510d",
+  "source": "upstream test suite; 14 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowCompiler",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "run",
+     "label": "run"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "exit",
+     "label": "exit",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "run"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "run"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "work"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "run"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "work"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "exit"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n5",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n1",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n5",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n3",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "69870e",
+  "source": "upstream test suite; 14 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowCards, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "out",
+     "label": "out"
+    },
+    {
+     "id": "alt",
+     "label": "alt"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "in"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "in"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "work"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "work"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "out"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "out"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "alt"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "alt"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "ex"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send",
+     "id": "open",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send",
+     "id": "start",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send",
+     "id": "choose",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send",
+     "id": "decode",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send",
+     "id": "ready",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send",
+     "id": "show",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "send",
+     "id": "check"
+    },
+    {
+     "from": "n7",
+     "to": "n4",
+     "label": "send",
+     "id": "alt"
+    },
+    {
+     "from": "n3",
+     "to": "n8",
+     "label": "send",
+     "id": "trim"
+    },
+    {
+     "from": "n8",
+     "to": "n4",
+     "label": "send",
+     "id": "prefix"
+    },
+    {
+     "from": "n2",
+     "to": "n9",
+     "label": "send",
+     "id": "disabled",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n3",
+     "to": "n9",
+     "label": "send",
+     "id": "bad-read",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n9",
+     "label": "send",
+     "id": "unsupported",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n9",
+     "to": "n5",
+     "label": "send",
+     "id": "warn"
+    },
+    {
+     "from": "n5",
+     "to": "n10",
+     "label": "send",
+     "id": "abort",
+     "role": "error",
+     "variant": "security"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-plain-0192",
+  "source": "random search; 13 conditions that no older input notices, in Candidates, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Finance"
+    },
+    {
+     "id": "l1",
+     "label": "Risk and compliance"
+    },
+    {
+     "id": "l2",
+     "label": "Exceptions"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Reject",
+     "tag": "beta"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Approve",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "security",
+     "label": "Deploy"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "type": "security",
+     "label": "Close ticket",
+     "sublabel": "人工处理",
+     "tag": "beta"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "type": "backend",
+     "label": "Test",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n5",
+     "lane": "l2",
+     "type": "external",
+     "label": "Publish",
+     "sublabel": "人工处理"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "yes",
+     "variant": "default"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "label": "needs more evidence",
+     "role": "branch",
+     "id": "e1"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "default",
+     "role": "main",
+     "id": "e2"
+    },
+    {
+     "from": "n5",
+     "to": "n2",
+     "label": "timeout"
+    },
+    {
+     "from": "n5",
+     "to": "n4",
+     "label": "invalid request",
+     "role": "async"
+    },
+    {
+     "from": "n0",
+     "to": "n4"
+    }
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0067",
+  "source": "random search; 13 conditions that no older input notices, in LaneGrids, WorkflowCards, WorkflowChoice, WorkflowCompiler",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "delivery",
+     "label": "delivery"
+    },
+    {
+     "id": "exit",
+     "label": "exit"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "delivery",
+     "sublabel": "Check the current delivery status"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "Stop",
+     "lane": "exit"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n6",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n9"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-spine-0163",
+  "source": "random search; 12 conditions that no older input notices, in Routing, WorkflowCompilation, WorkflowCompiler, WorkflowReturnFan",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Notify",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "external",
+     "label": "Build",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "messagebus",
+     "label": "Score",
+     "tag": "beta"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "role": "main"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "id": "e1"
+    },
+    {
+     "from": "n2",
+     "to": "n0",
+     "label": "通过",
+     "variant": "dashed"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "a11bcd",
+  "source": "upstream test suite; 10 conditions that no older input notices, in Routing, SemanticPlacement",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Cycle Follow-up",
+    "output": "cycle.html"
+   },
+   "lanes": [
+    {
+     "id": "api",
+     "label": "API"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "confirm",
+     "lane": "api",
+     "type": "backend",
+     "label": "Send confirmation"
+    },
+    {
+     "id": "receive",
+     "lane": "api",
+     "type": "backend",
+     "label": "Receive request"
+    },
+    {
+     "id": "review",
+     "lane": "api",
+     "type": "backend",
+     "label": "Review request"
+    }
+   ],
+   "edges": [
+    {
+     "from": "receive",
+     "to": "review"
+    },
+    {
+     "from": "review",
+     "to": "receive"
+    },
+    {
+     "from": "review",
+     "to": "confirm"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0251",
+  "source": "random search; 10 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "ui"
+    },
+    {
+     "id": "run",
+     "label": "run"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "ui"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "run"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "run"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "run"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "ex"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "ex"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "请求"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "已运行或启动成功"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "写入成功"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "提交结果",
+     "id": "submit",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n1",
+     "to": "n5",
+     "label": "停机且无启动配置"
+    },
+    {
+     "from": "n5",
+     "to": "n2",
+     "label": "启动后重放"
+    },
+    {
+     "from": "n2",
+     "to": "n6",
+     "label": "其他投递失败",
+     "id": "reject",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n7",
+     "label": "水位不符"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-spine-0148",
+  "source": "random search; 10 conditions that no older input notices, in Candidates, Routing, SemanticPlacement, WorkflowChoice",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "客服"
+    },
+    {
+     "id": "l1",
+     "label": "Operations"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "external",
+     "label": "Archive",
+     "sublabel": "policy engine",
+     "tag": "SLA"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "frontend",
+     "label": "Sign contract",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "type": "security",
+     "label": "Collect evidence",
+     "tag": "v2"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "type": "frontend",
+     "label": "Sign contract"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n2",
+     "to": "n0",
+     "role": "main"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "id": "e1"
+    },
+    {
+     "from": "n2",
+     "to": "n1",
+     "variant": "dashed"
+    },
+    {
+     "from": "n3",
+     "to": "n1"
+    },
+    {
+     "from": "n3",
+     "to": "n0"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "default",
+     "change": "modified"
+    }
+   ],
+   "mainPath": [
+    "n2",
+    "n0",
+    "n1"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "a57a53",
+  "source": "upstream test suite; 10 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "queue",
+     "label": "queue"
+    },
+    {
+     "id": "worker",
+     "label": "worker"
+    },
+    {
+     "id": "out",
+     "label": "out"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "out",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "out",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "out",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "运行多个 Worker",
+     "lane": "worker",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "queue",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "queue",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n9",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n3",
+     "to": "n9",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n8",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n3",
+     "to": "n8",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "核验成功"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "核验成功"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "核验成功"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "核验成功"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "核验成功"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0104",
+  "source": "random search; 10 conditions that no older input notices, in SemanticPlacement, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "review",
+     "label": "review"
+    },
+    {
+     "id": "write",
+     "label": "write"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "检查待处理记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "review",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "review",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "review",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "write",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "write",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "核对记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "标记待替换条目",
+     "lane": "write",
+     "sublabel": "核对每条输入的记录"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "核验成功"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "合并"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "核验成功"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "有效"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "核验成功"
+    },
+    {
+     "from": "n6",
+     "to": "n7",
+     "label": "核验成功"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "核验成功"
+    },
+    {
+     "from": "n4",
+     "to": "n9",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n5",
+     "to": "n10",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n11",
+     "label": "核验成功"
+    },
+    {
+     "from": "n11",
+     "to": "n8",
+     "label": "核验成功"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "79e6ec",
+  "source": "upstream test suite; 10 conditions that no older input notices, in SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "desk"
+    },
+    {
+     "id": "api",
+     "label": "api"
+    },
+    {
+     "id": "job",
+     "label": "job"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "desk"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "api"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "job"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "api"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "job"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "api"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "desk"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "api"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "ex"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "desk"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "ex"
+    },
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "N11",
+     "lane": "job"
+    },
+    {
+     "id": "n12",
+     "type": "backend",
+     "label": "N12",
+     "lane": "job"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n7",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n8",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n3",
+     "to": "n9",
+     "label": "send"
+    },
+    {
+     "from": "n9",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n9",
+     "to": "n10",
+     "label": "deny",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n3",
+     "to": "n10",
+     "label": "policy denied",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n4",
+     "to": "n11",
+     "label": "send"
+    },
+    {
+     "from": "n11",
+     "to": "n12",
+     "label": "send"
+    },
+    {
+     "from": "n12",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n11",
+     "to": "n5",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "33b10a",
+  "source": "upstream test suite; 9 conditions that no older input notices, in SemanticPlacement, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "ui"
+    },
+    {
+     "id": "plan",
+     "label": "plan"
+    },
+    {
+     "id": "run",
+     "label": "run"
+    },
+    {
+     "id": "exit",
+     "label": "exit",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "ui"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "plan"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "ui"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "plan"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "run"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "ui"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "ui"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "run"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "run"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "exit"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "N10",
+     "lane": "exit"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n7",
+     "label": "send"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "send"
+    },
+    {
+     "from": "n8",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n7",
+     "to": "n9",
+     "label": "send"
+    },
+    {
+     "from": "n9",
+     "to": "n10",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n10",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "4257a6",
+  "source": "upstream test suite; 8 conditions that no older input notices, in SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "desk"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "desk"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "work"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "desk"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "work"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "desk"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "2b82a2",
+  "source": "upstream test suite; 8 conditions that no older input notices, in Candidates, SemanticPlacement",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "desk"
+    },
+    {
+     "id": "api",
+     "label": "api"
+    },
+    {
+     "id": "worker",
+     "label": "worker"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "desk"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "api"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "worker"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "api"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "desk"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "api"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "ex"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "ex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "send"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "send"
+    },
+    {
+     "from": "n1",
+     "to": "n5",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n3",
+     "label": "send"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n2",
+     "to": "n7",
+     "label": "send",
+     "role": "error",
+     "variant": "security"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-spine-0351",
+  "source": "random search; 7 conditions that no older input notices, in Candidates, SemanticPlacement, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Platform"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "security",
+     "label": "Pay invoice",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "external",
+     "label": "Sign contract",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "external",
+     "label": "Reject",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "type": "messagebus",
+     "label": "Submit",
+     "sublabel": "within 2 days"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "label": "yes",
+     "variant": "dashed",
+     "role": "error"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "variant": "dashed"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "role": "main"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "yes",
+     "variant": "dashed",
+     "role": "main",
+     "id": "e3"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n2",
+    "n3"
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0261",
+  "source": "random search; 7 conditions that no older input notices, in WorkflowCards, WorkflowChoice, WorkflowCompiler, WorkflowScene",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "a",
+     "label": "a"
+    },
+    {
+     "id": "b",
+     "label": "b"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "N9",
+     "lane": "a"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "b"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "b"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "b"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "b"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "a"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "a"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "a"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "a"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "a"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3"
+    },
+    {
+     "from": "n3",
+     "to": "n4"
+    },
+    {
+     "from": "n4",
+     "to": "n5"
+    },
+    {
+     "from": "n5",
+     "to": "n6"
+    },
+    {
+     "from": "n6",
+     "to": "n7"
+    },
+    {
+     "from": "n7",
+     "to": "n8"
+    },
+    {
+     "from": "n8",
+     "to": "n9"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8",
+    "n9"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-mutate-0242",
+  "source": "random search; 7 conditions that no older input notices, in SemanticPlacement, WorkflowCards, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase",
+    "locale": "zh-CN"
+   },
+   "lanes": [
+    {
+     "id": "in",
+     "label": "in"
+    },
+    {
+     "id": "work",
+     "label": "work"
+    },
+    {
+     "id": "out",
+     "label": "out"
+    },
+    {
+     "id": "ex",
+     "label": "ex",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n11",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n10",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n9",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "ex",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "out",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "work",
+     "sublabel": "核对每条输入的记录",
+     "col": 0
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "work",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "work",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "work",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "in",
+     "sublabel": "核对输入和输出的记录路径"
+    },
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "检查本地记录",
+     "lane": "in",
+     "sublabel": "核对每条输入的记录"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n7",
+     "to": "n11",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n10",
+     "to": "n3",
+     "label": "rejected"
+    },
+    {
+     "from": "n9",
+     "to": "n3",
+     "label": "核验成功"
+    },
+    {
+     "from": "n2",
+     "to": "n10",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n1",
+     "to": "n9",
+     "label": "核验成功",
+     "role": "error",
+     "variant": "security"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "label": "核验成功"
+    },
+    {
+     "from": "n6",
+     "to": "n7",
+     "label": "核验成功"
+    },
+    {
+     "from": "n5",
+     "to": "n6",
+     "label": "核验成功"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "核验成功"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "label": "核验成功"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "核验成功"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "核验成功"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "核验成功"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6",
+    "n7",
+    "n8"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "0dcd43",
+  "source": "upstream test suite; 7 conditions that no older input notices, in SemanticPlacement, WorkflowCompiler",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "ui",
+     "label": "ui"
+    },
+    {
+     "id": "api",
+     "label": "Service gateway"
+    },
+    {
+     "id": "errors",
+     "label": "errors"
+    },
+    {
+     "id": "store",
+     "label": "store"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "type": "backend",
+     "label": "N0",
+     "lane": "ui"
+    },
+    {
+     "id": "n1",
+     "type": "backend",
+     "label": "N1",
+     "lane": "api"
+    },
+    {
+     "id": "n2",
+     "type": "backend",
+     "label": "N2",
+     "lane": "api"
+    },
+    {
+     "id": "n3",
+     "type": "backend",
+     "label": "N3",
+     "lane": "api"
+    },
+    {
+     "id": "n4",
+     "type": "backend",
+     "label": "N4",
+     "lane": "api"
+    },
+    {
+     "id": "n5",
+     "type": "backend",
+     "label": "N5",
+     "lane": "errors"
+    },
+    {
+     "id": "n6",
+     "type": "backend",
+     "label": "N6",
+     "lane": "store"
+    },
+    {
+     "id": "n7",
+     "type": "backend",
+     "label": "N7",
+     "lane": "store"
+    },
+    {
+     "id": "n8",
+     "type": "backend",
+     "label": "N8",
+     "lane": "ui"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "id": "e0",
+     "label": "request"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "id": "e1",
+     "label": "invalid",
+     "role": "error"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "id": "e2",
+     "label": "ok"
+    },
+    {
+     "from": "n3",
+     "to": "n6",
+     "id": "e3",
+     "label": "create"
+    },
+    {
+     "from": "n3",
+     "to": "n4",
+     "id": "e4",
+     "label": "edit",
+     "role": "branch"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "id": "e5",
+     "label": "denied",
+     "role": "error"
+    },
+    {
+     "from": "n4",
+     "to": "n7",
+     "id": "e6",
+     "label": "allow"
+    },
+    {
+     "from": "n6",
+     "to": "n8",
+     "id": "e7",
+     "label": "created"
+    },
+    {
+     "from": "n7",
+     "to": "n8",
+     "id": "e8",
+     "label": "saved",
+     "role": "return"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1",
+    "n3",
+    "n6",
+    "n8"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-odd-0171",
+  "source": "random search; 6 conditions that no older input notices, in LaneChannels, WorkflowChoice, WorkflowRenderer, WorkflowScene",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "messagebus",
+     "label": "Deploy",
+     "sublabel": "人工处理"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Close ticket",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Deploy",
+     "sublabel": "人工处理",
+     "change": "removed"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n2",
+     "role": "error"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "approved",
+     "variant": "security",
+     "role": "main",
+     "id": "e1"
+    },
+    {
+     "from": "n2",
+     "to": "n2",
+     "label": "no",
+     "variant": "emphasis",
+     "id": "e2"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "emphasis"
+    }
+   ],
+   "layout": {
+    "mode": "auto"
+   }
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "auto-framed-0386",
+  "source": "random search; 6 conditions that no older input notices, in LaneGrids, WorkflowChoice, WorkflowModel.Layout",
+  "reach": "data-layout-choice=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Platform"
+    },
+    {
+     "id": "l1",
+     "label": "Operations",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "type": "messagebus",
+     "label": "Test",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "type": "cloud",
+     "label": "Close ticket"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "type": "security",
+     "label": "Collect evidence"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "type": "backend",
+     "label": "Plan",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n4",
+     "lane": "l0",
+     "type": "external",
+     "label": "Review draft",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "type": "messagebus",
+     "label": "Score",
+     "sublabel": "checks totals and owners"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "label": "retry",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n5",
+     "to": "n0",
+     "label": "batch complete",
+     "role": "return"
+    },
+    {
+     "from": "n3",
+     "to": "n2",
+     "label": "approved",
+     "id": "e3"
+    },
+    {
+     "from": "n1",
+     "to": "n5",
+     "label": "batch complete",
+     "role": "main",
+     "id": "e4"
+    },
+    {
+     "from": "n0",
+     "to": "n5",
+     "label": "rejected",
+     "variant": "emphasis",
+     "role": "main"
+    }
+   ],
+   "layout": {
+    "mode": "auto"
+   },
+   "phases": [
+    {
+     "id": "p0",
+     "label": "Decide",
+     "nodeIds": [
+      "n0",
+      "n1",
+      "n2",
+      "n5"
+     ]
+    },
+    {
+     "id": "p1",
+     "label": "Intake",
+     "nodeIds": [
+      "n3"
+     ]
+    },
+    {
+     "id": "p2",
+     "label": "准备",
+     "nodeIds": [
+      "n4"
+     ]
+    }
+   ]
+  }
  }
 ]

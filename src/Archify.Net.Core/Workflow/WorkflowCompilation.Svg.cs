@@ -678,7 +678,10 @@ internal sealed partial class WorkflowCompilation
             var svg = RenderSvg(captions);
             var receipt = MeasuredPlanReceipt(requiredViewBox);
             // measuredPlanReceipt([...workflowDiagnostics, ...groupCaptionAdvisories(scene)], …) (workflow-compiler.mjs:968).
-            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories(captions)]) { MeasureRepairGeometry = RoutedRepairGeometry };
+            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories(captions)])             {
+                MeasureRepairGeometry = RoutedRepairGeometry,
+                SplitTitles = workflow.Nodes.Count(node => widths.Card(node)?.Layout.Rows.Title.Parts is { Count: > 1 }),
+            };
         }
         catch (ArchifyDiagnosticException error)
         {

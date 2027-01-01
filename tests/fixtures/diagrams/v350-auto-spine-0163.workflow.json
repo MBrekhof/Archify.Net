@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Risk and compliance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "cloud",
+      "label": "Notify",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "external",
+      "label": "Build",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "messagebus",
+      "label": "Score",
+      "tag": "beta"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "role": "main"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "id": "e1"
+    },
+    {
+      "from": "n2",
+      "to": "n0",
+      "label": "通过",
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

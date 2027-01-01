@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Risk and compliance"
+    },
+    {
+      "id": "l1",
+      "label": "Exceptions"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "database",
+      "label": "Assign owner"
+    },
+    {
+      "id": "n1",
+      "lane": "l1",
+      "type": "frontend",
+      "label": "Retry",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "type": "cloud",
+      "label": "Retry"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n2",
+      "to": "ghost",
+      "variant": "dashed",
+      "id": "e0"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "variant": "security"
+    },
+    {
+      "from": "n1",
+      "to": "n0",
+      "variant": "default"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "ghost"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

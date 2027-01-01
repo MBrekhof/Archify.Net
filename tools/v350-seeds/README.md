@@ -45,7 +45,10 @@ folder before the seeds are written to it. The recorder of `architecture-router.
   guards and limits. Another 418 were compared with Node once and have no seed. 427 of 6,220 outcomes were never reached. Read against
   upstream by the PORT-062 implementation review.
 - Workflow without `layout.mode`, 744 of the 1,717 conditions that some document reaches: flipping them changes none of the (up to six)
-  documents tried; most are guards and limits. Another 139 were compared with Node once and have no seed. 1,899 of 5,597 outcomes were never
-  reached, most of them because only `layout.mode: auto` gets there (PORT-064). Read against upstream by the PORT-063 implementation review.
+  documents tried; most are guards and limits. Another 139 were compared with Node once and have no seed. Read against
+  upstream by the PORT-063 implementation review.
+- Workflow with `layout.mode: auto`, 893 of the 1,713 conditions that only such a document reaches: flipping them changes none of the (up to
+  five) documents tried; most are guards and limits. Another 216 were compared with Node once and have no seed. Of the 7,600 outcomes of both
+  workflow cards, 587 were never reached. Read against upstream by the PORT-064 implementation review.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

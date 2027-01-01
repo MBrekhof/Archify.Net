@@ -205,10 +205,54 @@ internal static class WorkflowScene
         return new(workflowLegendEntries, legendPackingWidth, legendExtraHeight, minimumCanvasWidth);
     }
 
-    // foldedCardMeasure over the nodes: the rail and the side channels work with cards of one width.
-    public static WorkflowDoc MeasureFoldedCards(RenderContext ctx, WorkflowDoc w, WorkflowFeedback? feedback, WorkflowWidths widths)
+    // exceptionLaneAdvisories (workflow-validation.mjs).
+    public static IEnumerable<Diagnostic> ExceptionLaneAdvisories(WorkflowDoc w)
     {
-        if (feedback is null || LaneChannels.FoldedCardMeasure(feedback, widths) is not { } measure) return w;
+        if (!w.Auto || w.MainPath is not { Count: > 0 } || w.Lanes.Count < 3) yield break;
+        var main = w.MainPath.Select(IdKey).ToHashSet(StringComparer.Ordinal);
+        var pathLanes = w.Nodes.Where(node => main.Contains(IdKey(node["id"]))).Select(node => IdKey(node["lane"])).ToHashSet(StringComparer.Ordinal);
+        var failures = new HashSet<string>(StringComparer.Ordinal);
+        var excluded = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var edge in w.Edges)
+        {
+            excluded.Add(IdKey(edge["from"]));
+            (edge.Str("role") == "error" && edge.Str("variant") == "security" ? failures : excluded).Add(IdKey(edge["to"]));
+        }
+        bool Ordinary(int index) => index >= 0 && index < w.Lanes.Count && w.Lanes[index].Str("variant") != "exception" && pathLanes.Contains(IdKey(w.Lanes[index]["id"]));
+        for (var index = 0; index < w.Lanes.Count; index++)
+        {
+            var id = IdKey(w.Lanes[index]["id"]);
+            if (w.Lanes[index]["variant"].Truthy() || pathLanes.Contains(id) || !Ordinary(index - 1) || !Ordinary(index + 1)) continue;
+            var ids = w.Nodes.Where(node => IdKey(node["lane"]) == id).Select(node => IdKey(node["id"])).ToList();
+            if (ids.Count == 0 || !ids.All(node => failures.Contains(node) && !excluded.Contains(node))) continue;
+            yield return new("workflow/unmarked-exception-lane", Severity.Warning,
+                $"Lane \"{id}\" contains only terminal errors between main-path lanes. Consider moving it to the end as an exception lane.",
+                new JsonObject { ["diagramType"] = "workflow", ["lane"] = id, ["path"] = $"/lanes/{index}" },
+                new JsonObject { ["terminals"] = new JsonArray([.. ids.Select(node => (JsonNode?)node)]) },
+                ["If this is a failure lane, set variant to \"exception\" and move it after the ordinary lanes."], null);
+        }
+    }
+
+    // The columns and card sizes of layout.mode auto. The card grid also settles the spacing for the rest of the attempt.
+    public static (WorkflowDoc Workflow, WorkflowFeedback Feedback) PlaceCards(RenderContext ctx, WorkflowDoc w, WorkflowFeedback feedback, WorkflowWidths widths)
+    {
+        if (!w.Auto) return (MeasureFoldedCards(ctx, w, feedback, widths), feedback);
+        var fold = feedback.Wrap is not (null or 0) || LaneChannels.UsesNativeGridRoutes(feedback.Grid);
+        var measure = LaneChannels.FoldedCardMeasure(feedback, widths);
+        // Batch measurements need the assigned ranks and joined conditions.
+        // Keep these nodes in authored order until the source maps are built.
+        var placed = SemanticPlacement.SemanticWorkflow(ctx, w, nodes => fold || feedback.CardGrid ? nodes
+            : measure is null ? WorkflowCards.MeasureAutomaticCards(nodes, widths) : [.. nodes.Select(measure)], feedback);
+        if (fold) placed.Nodes = WorkflowCards.HarmonizeWorkflowCards(placed.Nodes, widths, uniformWidth: feedback.Grid is "bands" or "columns");
+        else if (feedback.CardGrid) (placed.Nodes, feedback) = WorkflowCards.RankedWorkflowCards(placed, feedback, widths);
+        for (var index = 0; index < placed.Nodes.Count; index++) ctx.Brands.CopyMark(w.Nodes[index], placed.Nodes[index]);
+        return (placed, feedback);
+    }
+
+    // foldedCardMeasure over the nodes: the rail and the side channels work with cards of one width.
+    static WorkflowDoc MeasureFoldedCards(RenderContext ctx, WorkflowDoc w, WorkflowFeedback feedback, WorkflowWidths widths)
+    {
+        if (LaneChannels.FoldedCardMeasure(feedback, widths) is not { } measure) return w;
         var measured = w.Spread();
         measured.Nodes = [.. w.Nodes.Select(node =>
         {
@@ -224,7 +268,10 @@ internal static class WorkflowScene
     {
         WorkflowCards.FitWorkflowCards(w, feedback.CardProbe, widths);
         var layout = feedback.Rescue ? WorkflowRescue.RescueLayout(w) : w.SchemaVersion == 2 ? CreateReadableLayout(w, feedback, widths) : CreateLegacyLayout();
-        if (feedback.Channels) LaneChannels.Apply(w, layout);
+        if (feedback.Grid is { } grid) LaneGrids.LaneGrid(w, layout, grid, feedback.ExitColumns, widths);
+        if (feedback.Channels) LaneChannels.Apply(w, layout, feedback.Paired, feedback.Stepped);
+        if (feedback.SpinePitch is { } pitch) LaneGrids.StepMainPath(w, layout, pitch);
+        if (feedback.Wrap is { } wrap and not 0) LaneGrids.WrapLaneRanks(w, layout, wrap);
         return layout;
     }
 

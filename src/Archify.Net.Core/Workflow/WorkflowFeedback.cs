@@ -80,9 +80,15 @@ internal sealed record WorkflowFeedback
     public bool Channels { get; init; }
     public string? Grid { get; init; }
     public int? Wrap { get; init; }
+    public JsMap<string, int>? ExitColumns { get; init; }
+    public double? SpinePitch { get; init; }
+    public bool Paired { get; init; }
+    public bool Stepped { get; init; }
     public double? RankPitch { get; init; }
     public bool CardGrid { get; init; }
     public bool AlignHandoffs { get; init; }
+    public bool AlignExceptions { get; init; } = true;
+    public bool ReverseReadyTies { get; init; }
     public bool FoldAtHandoffs { get; init; }
     public bool Compact { get; init; }
     public bool CompactLabels { get; init; }

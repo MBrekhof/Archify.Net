@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "ui",
+      "label": "ui"
+    },
+    {
+      "id": "run",
+      "label": "run"
+    },
+    {
+      "id": "work",
+      "label": "work"
+    },
+    {
+      "id": "ex",
+      "label": "ex",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "ui"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "run"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "run"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "work"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "run"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "ex"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "ex"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "ex"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "请求"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "已运行或启动成功"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "写入成功"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "提交结果",
+      "id": "submit",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n1",
+      "to": "n5",
+      "label": "停机且无启动配置"
+    },
+    {
+      "from": "n5",
+      "to": "n2",
+      "label": "启动后重放"
+    },
+    {
+      "from": "n2",
+      "to": "n6",
+      "label": "其他投递失败",
+      "id": "reject",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n4",
+      "to": "n7",
+      "label": "水位不符"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4"
+  ]
+}

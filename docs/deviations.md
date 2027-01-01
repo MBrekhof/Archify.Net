@@ -513,6 +513,12 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   parameter and every connection but the first is measured with the larger craft caption, which a document with `yOffset` never
   gets. The offset comes out a few pixels too large (64 instead of 60). The port measures the caption that is drawn. Pinned by
   `WorkflowModelTests.Stacked_outcomes_get_the_gap_of_the_style_they_are_drawn_in`. Upstream issue to follow.
+- *An automatic workflow with a card in an undeclared lane ends in a TypeError (UPSTREAM-025, found in PORT-064 on v3.5.0):* with
+  `layout.mode: auto` the cards are placed before the lane ids are checked, so a mistyped `lane` ends the render with
+  `internal/unclassified` ("Cannot read properties of undefined"). Without `auto` the same mistake gives `workflow/unknown-node-lane`. The
+  port gives that error, before the placement; in a document with more mistakes it comes first. Pinned by
+  `WorkflowModelTests.Automatic_layout_names_the_card_with_an_unknown_lane`. Upstream issue to follow. An automatic workflow that repeats a
+  node id and also names an unknown one gives the same `workflow/input-contract` code, with another text in `evidence.reason`.
 - *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
   `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
   relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind

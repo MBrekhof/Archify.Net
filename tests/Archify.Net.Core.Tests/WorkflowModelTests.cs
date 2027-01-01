@@ -298,4 +298,25 @@ public class WorkflowModelTests
             .Select(change => change!["value"]!.GetValue<double>());
         Assert.Equal([60, 60, -60, -60, -60], offsets);
     }
+
+    // Known deviation (docs/deviations.md, UPSTREAM-025): upstream stops with a TypeError on this document.
+    [Theory]
+    [InlineData("showcase")]
+    [InlineData("standard")]
+    public void Automatic_layout_names_the_card_with_an_unknown_lane(string quality)
+    {
+        static JsonObject Node(string id, string lane) => new() { ["id"] = id, ["label"] = id, ["type"] = "backend", ["lane"] = lane };
+        var document = new JsonObject
+        {
+            ["schema_version"] = 2d, ["diagram_type"] = "workflow", ["layout"] = new JsonObject { ["mode"] = "auto" },
+            ["meta"] = new JsonObject { ["title"] = "Typo", ["output"] = "typo.html", ["quality_profile"] = quality },
+            ["lanes"] = new JsonArray([.. new[] { "user", "app" }.Select(id => new JsonObject { ["id"] = id, ["label"] = id })]),
+            ["nodes"] = new JsonArray(Node("pick", "user"), Node("open", "app"), Node("close", "ap")),
+            ["edges"] = new JsonArray([.. new[] { ("pick", "open"), ("open", "close") }.Select(edge => new JsonObject { ["from"] = edge.Item1, ["to"] = edge.Item2 })]),
+        };
+        var error = Assert.Single(ArchifyNet.Render(DiagramType.Workflow, document).Diagnostics);
+        Assert.Equal(("workflow/unknown-node-lane", "Workflow node \"close\" uses unknown lane \"ap\"."), (error.Code, error.Message));
+        Assert.Equal("/nodes/2/lane", error.Subject["path"]!.GetValue<string>());
+        Assert.Equal("[\"app\",\"user\"]", error.Evidence["availableLaneIds"]!.ToJsonString());
+    }
 }

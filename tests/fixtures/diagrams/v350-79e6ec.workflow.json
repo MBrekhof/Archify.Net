@@ -1,0 +1,213 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Synchronize",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "desk",
+      "label": "desk"
+    },
+    {
+      "id": "api",
+      "label": "api"
+    },
+    {
+      "id": "job",
+      "label": "job"
+    },
+    {
+      "id": "ex",
+      "label": "ex",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "type": "backend",
+      "label": "N0",
+      "lane": "desk"
+    },
+    {
+      "id": "n1",
+      "type": "backend",
+      "label": "N1",
+      "lane": "api"
+    },
+    {
+      "id": "n2",
+      "type": "backend",
+      "label": "N2",
+      "lane": "job"
+    },
+    {
+      "id": "n3",
+      "type": "backend",
+      "label": "N3",
+      "lane": "api"
+    },
+    {
+      "id": "n4",
+      "type": "backend",
+      "label": "N4",
+      "lane": "job"
+    },
+    {
+      "id": "n5",
+      "type": "backend",
+      "label": "N5",
+      "lane": "api"
+    },
+    {
+      "id": "n6",
+      "type": "backend",
+      "label": "N6",
+      "lane": "desk"
+    },
+    {
+      "id": "n7",
+      "type": "backend",
+      "label": "N7",
+      "lane": "api"
+    },
+    {
+      "id": "n8",
+      "type": "backend",
+      "label": "N8",
+      "lane": "ex"
+    },
+    {
+      "id": "n9",
+      "type": "backend",
+      "label": "N9",
+      "lane": "desk"
+    },
+    {
+      "id": "n10",
+      "type": "backend",
+      "label": "N10",
+      "lane": "ex"
+    },
+    {
+      "id": "n11",
+      "type": "backend",
+      "label": "N11",
+      "lane": "job"
+    },
+    {
+      "id": "n12",
+      "type": "backend",
+      "label": "N12",
+      "lane": "job"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "send"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "send"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "send"
+    },
+    {
+      "from": "n3",
+      "to": "n4",
+      "label": "send"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "send"
+    },
+    {
+      "from": "n5",
+      "to": "n6",
+      "label": "send"
+    },
+    {
+      "from": "n0",
+      "to": "n7",
+      "label": "send"
+    },
+    {
+      "from": "n7",
+      "to": "n1",
+      "label": "send"
+    },
+    {
+      "from": "n1",
+      "to": "n8",
+      "label": "send",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n3",
+      "to": "n9",
+      "label": "send"
+    },
+    {
+      "from": "n9",
+      "to": "n4",
+      "label": "send"
+    },
+    {
+      "from": "n9",
+      "to": "n10",
+      "label": "deny",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n3",
+      "to": "n10",
+      "label": "policy denied",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "n4",
+      "to": "n11",
+      "label": "send"
+    },
+    {
+      "from": "n11",
+      "to": "n12",
+      "label": "send"
+    },
+    {
+      "from": "n12",
+      "to": "n5",
+      "label": "send"
+    },
+    {
+      "from": "n11",
+      "to": "n5",
+      "label": "send"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n6"
+  ]
+}

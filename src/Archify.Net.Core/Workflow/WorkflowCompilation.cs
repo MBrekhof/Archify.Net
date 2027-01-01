@@ -122,9 +122,24 @@ internal sealed partial class WorkflowCompilation
 
     // ---------------------------------------------------------------- G: preamble (:1370-1418)
     // compileWorkflowInternal's input, schema and semantic gates, which return a compilerFailure before any scene state exists.
+    // Known deviation (docs/deviations.md, UPSTREAM-025): upstream places and measures the cards first, and mostly ends in a TypeError.
+    static Diagnostic? UnknownAutomaticLane(WorkflowDoc w)
+    {
+        var index = w.Auto ? w.Nodes.FindIndex(node => !w.Lanes.Any(lane => StrictEquals(lane["id"], node["lane"]))) : -1;
+        if (index < 0) return null;
+        var node = w.Nodes[index];
+        var available = w.Lanes.Select(lane => lane["id"]).DistinctBy(IdKey).ToList();
+        Js.Sort(available, StableCompare);
+        return new("workflow/unknown-node-lane", Severity.Error, $"Workflow node \"{Tpl(node, "id")}\" uses unknown lane \"{Tpl(node, "lane")}\".",
+            new JsonObject { ["diagramType"] = "workflow", ["node"] = node["id"]?.DeepClone(), ["path"] = $"/nodes/{index}/lane" },
+            new JsonObject { ["unknownLaneId"] = node["lane"]?.DeepClone(), ["availableLaneIds"] = new JsonArray([.. available.Select(id => id?.DeepClone())]) },
+            [], null);
+    }
+
     // ponytail: the `workflow/input-contract` type check (:1370-1380) is the WorkflowDoc parameter type.
     public static WorkflowCompileResult CompileWorkflowInternal(RenderContext ctx, WorkflowCompileOptions options)
     {
+        if (options.TrialBudget is { } budget && budget.Remaining-- <= 0) throw new TrialLimit();
         var input = options.Workflow;
         var authoredQualityProfile = input.Meta.Str("quality_profile");
         var resolvedQualityProfile = Truthy(options.QualityProfile) ? options.QualityProfile : authoredQualityProfile;
@@ -141,6 +156,9 @@ internal sealed partial class WorkflowCompilation
             var json = qualityResolvedWorkflow.ToJson();
             SchemaValidator.Validate(DiagramType.Workflow, json, ctx.Diagnostics);
             DiagramLoader.ValidateCrossCollectionContracts(DiagramType.Workflow, json, ctx.Diagnostics);
+            if (UnknownAutomaticLane(qualityResolvedWorkflow) is { } unknownLane) throw ctx.Diagnostics.ThrowDiagnosticError(unknownLane.Message, [unknownLane]);
+            var (placed, feedback) = WorkflowScene.PlaceCards(ctx, qualityResolvedWorkflow, options.LayoutFeedback ?? WorkflowFeedback.None, options.Widths);
+            (qualityResolvedWorkflow, options) = (placed, options with { LayoutFeedback = feedback });
         }
         catch (ArchifyDiagnosticException error)
         {
@@ -155,7 +173,7 @@ internal sealed partial class WorkflowCompilation
         if (inputDiagnostics.Count > 0)
             return WorkflowCompiler.CompilerFailure(input.SchemaVersion == 2 ? "readable-v2" : "fixed-v1", inputDiagnostics);
         // The source indexes are keyed by the relationships with their effective captions.
-        qualityResolvedWorkflow = WithWorkflowCaptions(WorkflowScene.MeasureFoldedCards(ctx, qualityResolvedWorkflow, options.LayoutFeedback, options.Widths));
+        qualityResolvedWorkflow = WithWorkflowCaptions(qualityResolvedWorkflow);
         var workflow = CanonicalReadableWorkflow(qualityResolvedWorkflow, options.Widths, options.WidthOverrides);
         var semanticDiagnostics = SemanticContractDiagnostics(workflow);
         if (semanticDiagnostics.Count > 0)

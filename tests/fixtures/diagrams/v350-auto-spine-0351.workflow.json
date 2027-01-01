@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Platform"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "security",
+      "label": "Pay invoice",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "external",
+      "label": "Sign contract",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "type": "external",
+      "label": "Reject",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "type": "messagebus",
+      "label": "Submit",
+      "sublabel": "within 2 days"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n2",
+      "label": "yes",
+      "variant": "dashed",
+      "role": "error"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "variant": "dashed"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "role": "main"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "yes",
+      "variant": "dashed",
+      "role": "main",
+      "id": "e3"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n2",
+    "n3"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}

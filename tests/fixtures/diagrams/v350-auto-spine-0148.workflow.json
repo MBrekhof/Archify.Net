@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "客服"
+    },
+    {
+      "id": "l1",
+      "label": "Operations"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "type": "external",
+      "label": "Archive",
+      "sublabel": "policy engine",
+      "tag": "SLA"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "type": "frontend",
+      "label": "Sign contract",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "type": "security",
+      "label": "Collect evidence",
+      "tag": "v2"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "type": "frontend",
+      "label": "Sign contract"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n2",
+      "to": "n0",
+      "role": "main"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "id": "e1"
+    },
+    {
+      "from": "n2",
+      "to": "n1",
+      "variant": "dashed"
+    },
+    {
+      "from": "n3",
+      "to": "n1"
+    },
+    {
+      "from": "n3",
+      "to": "n0"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "variant": "default",
+      "change": "modified"
+    }
+  ],
+  "mainPath": [
+    "n2",
+    "n0",
+    "n1"
+  ],
+  "layout": {
+    "mode": "auto"
+  }
+}
