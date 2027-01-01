@@ -1,0 +1,87 @@
+[
+  {
+    "code": "workflow/node-label-overflow",
+    "severity": "error",
+    "message": "Label \"Collect evidence\" (~109px) is wider than component \"n0\" (92px) — shorten the label or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "n0",
+      "path": "/nodes/0/label"
+    },
+    "evidence": {
+      "widthPx": 92,
+      "requiredWidthPx": 103
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "workflow/node-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"checks totals and owners\" needs ~87px at the 6px legible minimum, but node \"n0\" provides 84px — shorten the sublabel or increase node.width.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "n0",
+      "path": "/nodes/0/sublabel"
+    },
+    "evidence": {
+      "widthPx": 92,
+      "requiredWidthPx": 95
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase workflow label \"ok\" on edges[2] \"n2\" -> \"n1\" label \"ok\" is 0px from edges[0] \"n0\" -> \"n1\" segment 1 [95, 236] -> [254, 236] (label rect [160, 230, 30, 14]; minimum 4px) — reorder independent steps or separate the labeled edge and the other handoff into different columns.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 2,
+      "from": "n2",
+      "to": "n1"
+    },
+    "evidence": {
+      "label": "ok",
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 0,
+        "from": "n0",
+        "to": "n1"
+      },
+      "segmentIndex": 1,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "n2",
+          "to": "n1",
+          "label": "ok",
+          "role": "main",
+          "variant": "default",
+          "index": 2
+        },
+        "relationIndex": 2,
+        "label": "ok",
+        "x": 159.5,
+        "y": 230,
+        "width": 30,
+        "height": 14,
+        "lx": 174.5,
+        "ly": 240,
+        "parts": null
+      },
+      "from": [
+        95,
+        236
+      ],
+      "to": [
+        254,
+        236
+      ]
+    },
+    "supportedFixes": [
+      "reorder independent steps or separate the labeled edge and the other handoff into different columns"
+    ]
+  }
+]

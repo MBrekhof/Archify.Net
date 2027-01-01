@@ -1,0 +1,63 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Shifted label on another arrow",
+    "output": "shifted-route.html",
+    "quality_profile": "standard"
+  },
+  "lanes": [
+    {
+      "id": "upper",
+      "label": "Upper"
+    },
+    {
+      "id": "lower",
+      "label": "Lower"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "u0",
+      "lane": "upper",
+      "col": 0,
+      "type": "backend",
+      "label": "U0"
+    },
+    {
+      "id": "u1",
+      "lane": "upper",
+      "col": 1,
+      "type": "backend",
+      "label": "U1"
+    },
+    {
+      "id": "l0",
+      "lane": "lower",
+      "col": 0,
+      "type": "backend",
+      "label": "L0"
+    },
+    {
+      "id": "l1",
+      "lane": "lower",
+      "col": 1,
+      "type": "backend",
+      "label": "L1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "upper",
+      "from": "u0",
+      "to": "u1",
+      "label": "next",
+      "labelDy": 138
+    },
+    {
+      "id": "lower",
+      "from": "l0",
+      "to": "l1"
+    }
+  ]
+}

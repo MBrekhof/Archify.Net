@@ -8,7 +8,7 @@ namespace Archify.Net;
 // ponytail: models the schema's root keys (additionalProperties: false); a document that fails the schema never reaches here.
 internal sealed class WorkflowDoc
 {
-    static readonly string[] SchemaKeys = ["schema_version", "diagram_type", "meta", "lanes", "phases", "groups", "mainPath", "semanticChecks", "nodes", "edges", "cards"];
+    static readonly string[] SchemaKeys = ["schema_version", "diagram_type", "meta", "lanes", "phases", "groups", "mainPath", "semanticChecks", "nodes", "edges", "cards", "layout"];
 
     public int SchemaVersion { get; set; }
     public string? DiagramType { get; set; }
@@ -22,6 +22,9 @@ internal sealed class WorkflowDoc
     public List<JsonObject> Nodes { get; set; } = [];
     public List<JsonObject> Edges { get; set; } = [];
     public JsonArray? Cards { get; set; }
+    public JsonObject? Layout { get; set; }
+    // `layout.mode: auto`: lanes and order from the document, columns from the renderer.
+    public bool Auto => Layout.Str("mode") == "auto";
     // workflow-migration-geometry.mjs's `absoluteGeometryPolicy` Symbol: survives a spread, dies in a JSON or structured clone.
     public bool? AbsoluteGeometryPolicy { get; set; }
     // The authored root key order, so ToJson() serialises as JSON.stringify of the spread document does.
@@ -43,6 +46,7 @@ internal sealed class WorkflowDoc
             Nodes = Objects(authored["nodes"]),
             Edges = Objects(authored["edges"]),
             Cards = authored.Arr("cards"),
+            Layout = authored.Obj("layout"),
             keyOrder = [.. authored.Select(kv => kv.Key)],
         };
     }
@@ -71,6 +75,7 @@ internal sealed class WorkflowDoc
             "nodes" => Copy(Nodes),
             "edges" => Copy(Edges),
             "cards" => Cards?.DeepClone(),
+            "layout" => Layout?.DeepClone(),
             _ => null,
         };
         var json = new JsonObject();

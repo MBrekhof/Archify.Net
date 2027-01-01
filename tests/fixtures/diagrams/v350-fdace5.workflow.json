@@ -1,0 +1,107 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Library lending",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "library-lending.html",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "desk",
+      "label": "Desk"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "desk",
+      "col": 0,
+      "type": "backend",
+      "label": "Step",
+      "sublabel": "Entry",
+      "width": 168
+    },
+    {
+      "id": "n1",
+      "lane": "desk",
+      "col": 1,
+      "type": "backend",
+      "label": "Step",
+      "sublabel": "Entry",
+      "width": 168
+    },
+    {
+      "id": "n2",
+      "lane": "desk",
+      "col": 2,
+      "type": "backend",
+      "label": "Step",
+      "width": 168,
+      "sublabel": "Entry"
+    },
+    {
+      "id": "n3",
+      "lane": "desk",
+      "col": 3,
+      "type": "backend",
+      "label": "Step",
+      "width": 168,
+      "sublabel": "Entry"
+    },
+    {
+      "id": "n4",
+      "lane": "desk",
+      "col": 4,
+      "type": "backend",
+      "label": "Step",
+      "width": 168,
+      "sublabel": "Entry"
+    },
+    {
+      "id": "n5",
+      "lane": "desk",
+      "col": 5,
+      "type": "backend",
+      "label": "Step",
+      "width": 168,
+      "sublabel": "Entry"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "from": "n0",
+      "to": "n1",
+      "label": "next"
+    },
+    {
+      "id": "e1",
+      "from": "n1",
+      "to": "n2",
+      "label": "next"
+    },
+    {
+      "id": "e2",
+      "from": "n2",
+      "to": "n3",
+      "label": "checked"
+    },
+    {
+      "id": "e3",
+      "from": "n3",
+      "to": "n4",
+      "label": "next"
+    },
+    {
+      "id": "e4",
+      "from": "n4",
+      "to": "n5",
+      "label": "next"
+    }
+  ]
+}

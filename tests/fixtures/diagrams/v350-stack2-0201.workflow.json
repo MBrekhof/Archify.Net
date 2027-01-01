@@ -1,0 +1,144 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Risk and compliance"
+    },
+    {
+      "id": "l1",
+      "label": "Finance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "database",
+      "label": "Submit",
+      "tag": "beta"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Build"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Plan"
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "col": 0,
+      "type": "security",
+      "label": "Validate",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 0,
+      "type": "database",
+      "label": "Score"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "col": 1,
+      "type": "cloud",
+      "label": "Publish"
+    },
+    {
+      "id": "n6",
+      "lane": "l1",
+      "col": 2,
+      "type": "external",
+      "label": "审批",
+      "sublabel": "policy engine",
+      "tag": "SLA"
+    },
+    {
+      "id": "n7",
+      "lane": "l1",
+      "col": 3,
+      "type": "database",
+      "label": "Collect evidence"
+    },
+    {
+      "id": "n8",
+      "lane": "l1",
+      "col": 4,
+      "type": "cloud",
+      "label": "Sign contract",
+      "sublabel": "checks totals and owners"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "variant": "default"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "retry",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "variant": "default",
+      "id": "e2"
+    },
+    {
+      "from": "n3",
+      "to": "n5",
+      "label": "ok",
+      "role": "async",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n0",
+      "to": "n8",
+      "label": "needs more evidence",
+      "id": "e4"
+    },
+    {
+      "from": "n0",
+      "to": "n6",
+      "label": "invalid request",
+      "variant": "security"
+    },
+    {
+      "from": "n0",
+      "to": "n4",
+      "label": "retry",
+      "width": 4
+    },
+    {
+      "from": "n1",
+      "to": "n4",
+      "variant": "security"
+    },
+    {
+      "from": "n2",
+      "to": "n4",
+      "label": "rejected",
+      "role": "main"
+    }
+  ]
+}

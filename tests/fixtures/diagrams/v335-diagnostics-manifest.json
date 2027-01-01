@@ -892,6 +892,69 @@
     "card": "v350 C14"
   },
   {
+    "name": "v350-mutate-0485.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-mutate-0485.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/mutate-0485.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-a7970a.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-a7970a.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/a7970a.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-daa47d.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-daa47d.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/daa47d.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-stack2-0201.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-stack2-0201.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/stack2-0201.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-plain-0506.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-plain-0506.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/plain-0506.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-4e1e00.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-4e1e00.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/4e1e00.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-odd-0278.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-odd-0278.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/odd-0278.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-mutate-0531.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-mutate-0531.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/mutate-0531.workflow.json",
+    "card": "v350 C14"
+  },
+  {
+    "name": "v350-71f056.workflow",
+    "type": "workflow",
+    "input": "tests/fixtures/diagrams/v350-71f056.workflow.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/71f056.workflow.json",
+    "card": "v350 C14"
+  },
+  {
     "name": "v350-209837.workflow",
     "type": "workflow",
     "input": "tests/fixtures/diagrams/v350-209837.workflow.json",

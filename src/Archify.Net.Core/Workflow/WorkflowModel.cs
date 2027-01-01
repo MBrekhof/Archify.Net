@@ -5,12 +5,17 @@ namespace Archify.Net;
 
 // workflow-compiler.mjs:170 `automaticNodeWidths` (R8): a WeakMap keyed by the node object, rewritten by every
 // canonicalReadableWorkflow. One per top-level compile, handed to the nested ones; never a field on WorkflowDoc.
+// Beside it the measured rows of a card, keyed by the same node (upstream's `semanticRows` Symbol property).
 internal sealed class WorkflowWidths
 {
     readonly ConditionalWeakTable<JsonObject, StrongBox<double>> table = new();
     public double? Get(JsonObject node) => table.TryGetValue(node, out var width) ? width.Value : null;
     public void Set(JsonObject node, double width) => table.AddOrUpdate(node, new StrongBox<double>(width));
     public void Remove(JsonObject node) => table.Remove(node);   // `delete`
+
+    readonly ConditionalWeakTable<JsonObject, WorkflowCard> cards = new();
+    public WorkflowCard? Card(JsonObject node) => cards.TryGetValue(node, out var card) ? card : null;
+    public void SetCard(JsonObject node, WorkflowCard card) => cards.AddOrUpdate(node, card);
 }
 
 // :114-121. `request` is upstream's request object (kind, fromCol/toCol/minimum or minimum, edge, from, to, attemptedCandidateFamilies,
@@ -22,47 +27,15 @@ internal sealed class WorkflowLayoutFeedback(JsonObject request)
     public string? Kind => Request.Str("kind");
 }
 
-// createReadableLayout's result (workflow-layout.mjs:767-788); createLegacyLayout (:45-59) leaves the readable-only fields null,
-// which is what upstream's `layout.laneHeights?.[i] ?? layout.laneH` style reads see. Mutable: resolveWorkflowLegendFootprint
-// (:903-915) narrows LaneW, shifts ColXs and sets DefaultViewBoxWidth / CompactFirstColumn after the layout is built.
-internal sealed class ReadableLayout(string contract, double laneX, double laneY, double laneW, double laneH, List<double>? laneHeights,
-    double laneGap, double laneTitleH, List<double>? groupHeaderHeights, List<double>? groupFooterHeights, double[] colXs, double nodeW,
-    double nodeH, double defaultViewBoxWidth, JsSet<string>? channelLabelEdgeKeys, List<string>? widthContributors, List<string>? heightContributors)
-{
-    public string Contract { get; } = contract;
-    public double LaneX { get; } = laneX;
-    public double LaneY { get; } = laneY;
-    public double LaneW { get; set; } = laneW;
-    public double LaneH { get; } = laneH;
-    public List<double>? LaneHeights { get; } = laneHeights;
-    public double LaneGap { get; } = laneGap;
-    public double LaneTitleH { get; } = laneTitleH;
-    public List<double>? GroupHeaderHeights { get; } = groupHeaderHeights;
-    public List<double>? GroupFooterHeights { get; } = groupFooterHeights;
-    // `nodeOffsets`: a Map from node id (IdKey) to its single-column centre offset, or null; readable layouts only.
-    public JsMap<string, double>? NodeOffsets { get; init; }
-    public double? CompactLaneWidth { get; init; }
-    // null for the legacy layout (the key is absent there).
-    public double? LaneLabelWidth { get; init; }
-    public double[] ColXs { get; set; } = colXs;
-    public double NodeW { get; } = nodeW;
-    public double NodeH { get; } = nodeH;
-    public double DefaultViewBoxWidth { get; set; } = defaultViewBoxWidth;
-    public JsSet<string>? ChannelLabelEdgeKeys { get; } = channelLabelEdgeKeys;
-    public List<string>? WidthContributors { get; } = widthContributors;
-    public List<string>? HeightContributors { get; } = heightContributors;
-    public bool CompactFirstColumn { get; set; }
-}
-
 // workflow-compiler.mjs clusters A (:80-232), B (:233-661) and C (:672-856): module constants, node helpers, the readable-v2
 // rank layout, canonical order and the semantic contract. compilerFailure (:663) belongs to the compile result (Task 7).
-internal static class WorkflowModel
+internal static partial class WorkflowModel
 {
     public static readonly double[] LegacyColumnCenters = [88, 220, 300, 430, 500, 625];
     public static readonly string[] ReadableCandidateCostPriority = [
-        "properCrossingCount", "unrelatedBendContactCount", "sharedCorridorPx", "automaticForwardReversePx", "labelRouteClearanceDeficit",
-        "laterArrivalBlockCount", "oppositeParallelDeficit", "interiorPreferred28Deficit", "excessiveVerticalTravelPx", "bendCount",
-        "stretchMilli", "canvasGrowthPx", "portDisplacementMilli", "legacyCoordinateDisplacement", "stableCandidateOrdinal",
+        "properCrossingCount", "unrelatedBendContactCount", "sharedCorridorPx", "laterArrivalBlockCount", "exceptionOutlineDeficit", "laneEscapePx",
+        "automaticForwardReversePx", "labelRouteClearanceDeficit", "parallelTrackDeficit", "interiorPreferred28Deficit", "excessiveVerticalTravelPx",
+        "bendCount", "laneBorderDeficit", "stretchMilli", "canvasGrowthPx", "portDisplacementMilli", "legacyCoordinateDisplacement", "stableCandidateOrdinal",
     ];
     public const int MaxReadableLayoutFeedbackRounds = 3;
     public const double GroupFrameTopInset = 8, GroupFrameBottomInset = 4, GroupLabelBaselineOffset = -2, GroupLabelMaskAscent = 10,
@@ -112,8 +85,22 @@ internal static class WorkflowModel
     public static double HardRouteSegmentMinimum(IReadOnlyList<Pt> points, int index) => points.Count == 2 ? HardRouteRhythm.Direct
         : index == 0 || index == points.Count - 2 ? HardRouteRhythm.Endpoint : HardRouteRhythm.Interior;
 
-    public static ReadableLayout CreateLegacyLayout() => new("fixed-v1", 40, 52, 640, 104, null, 20, 30, null, null,
-        [.. LegacyColumnCenters], 92, 52, 720, null, null, null);
+    public static ReadableLayout CreateLegacyLayout() => new() { Contract = "fixed-v1", LaneW = 640, ColXs = [.. LegacyColumnCenters], DefaultViewBoxWidth = 720 };
+
+    // The craft cards: a showcase draft without any authored geometry, with a main path or a card that asks for a tile.
+    public static bool UsesWorkflowCraft(WorkflowDoc w) => UsesWorkflowCraft(w, w.Meta.Str("quality_profile"));
+    public static bool UsesWorkflowCraft(WorkflowDoc w, string? qualityProfile) => w.SchemaVersion == 2
+        && qualityProfile == "showcase"
+        && w.Layout is null
+        && !w.Meta["viewBox"].Truthy()
+        && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w)
+        && !w.Nodes.Any(node => double.IsFinite(node.Num("width") ?? double.NaN) || double.IsFinite(node.Num("height") ?? double.NaN) || node.ContainsKey("yOffset"))
+        && !w.Edges.Any(edge => RouteOrAuto(edge) != "auto" || edge["fromSide"].Truthy() || edge["toSide"].Truthy())
+        && (w.MainPath is { Count: >= 2 } || w.Nodes.Any(node => node["icon"].Truthy() || node["tone"].Truthy()));
+
+    public static EdgeCaption WorkflowEdgeCaptionBox(JsonObject edge, Pt point, bool wrap = true, bool craft = false) => craft
+        ? WrappedLines.EdgeCaptionBox(edge, point, wrap, spacious: true, wrapUnits: 14, preferredUnits: 12)
+        : WrappedLines.EdgeCaptionBox(edge, point, wrap);
 
     public static bool HasAbsoluteWorkflowPins(WorkflowDoc w) => w.Edges.Any(edge => edge["via"] is JsonArray || edge["labelAt"] is JsonArray
         || edge.ContainsKey("channelX") || edge.ContainsKey("channelY"));
@@ -155,12 +142,26 @@ internal static class WorkflowModel
 
     static string NodeWidthContributor(JsonObject node, WorkflowWidths widths) => $"node {Tpl(node, "id")} width {Js.Num(AuthoredNodeWidth(node, widths))}px";
 
-    public static double AuthoredNodeHeight(JsonObject node) =>
-        node.Num("height") is { } height && double.IsFinite(height) ? height : node["tag"].Truthy() ? 68 : 52;
+    public static double AuthoredNodeHeight(JsonObject node, bool craft = false) =>
+        node.Num("height") is { } height && double.IsFinite(height) ? height
+            : craft ? (node["tag"].Truthy() ? 82 : node["sublabel"].Truthy() ? 72 : 58) : node["tag"].Truthy() ? 68 : 52;
 
-    // workflow-layout.mjs:184 `workflowLabelWidth(label, edge)`.
-    public static double WorkflowLabelWidth(string? label, JsonObject? edge = null) =>
-        Math.Max(30, Utils.TextUnits(label) * 4.8 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(edge);
+    // Phase headings and individual lines inside channel stations never wrap again.
+    public static double WorkflowLabelWidth(string? label, JsonObject? edge = null, bool wrap = true, bool craft = false) => edge is not null && wrap
+        ? WorkflowEdgeCaptionBox(edge, new(0, 0), craft: craft).Rect.Width
+        : Math.Max(30, Utils.TextUnits(label) * 4.8 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(edge);
+
+    // The heading of a phase beside the first card of its run in a folded layout.
+    public static (JsonObject Phase, double Cx, double Baseline, Rect Rect)? PhaseRunLabel(ReadableLayout layout, Box node)
+    {
+        if (layout.PhaseStarts?.Get(node.Id) is not { } phase) return null;
+        var width = layout.PhaseSpans!.Get(phase)!.Width;
+        // A folded run has a caption gutter so vertical handoffs can enter the
+        // top of its first card. The ordered rail has room above the card.
+        var cx = layout.PhaseLabelX ?? node.Cx;
+        var baseline = layout.PhaseLabelX is null ? node.Y - 12 : node.Cy + 3;
+        return (phase, cx, baseline, new(cx - width / 2, baseline - 11, width, 15));
+    }
 
     public static (double X, double Width, double Cx) ReadableGroupBounds(WorkflowDoc w, JsonObject group, IReadOnlyList<double> colXs, WorkflowWidths widths)
     {
@@ -193,55 +194,66 @@ internal static class WorkflowModel
     public static double WorkflowEdgeStrokeWidth(JsonObject edge) => Js.Or(edge.Num("width"), edge.Str("variant") == "emphasis" ? 1.8 : 1.4);
 
     // workflow-layout.mjs:93-101. Shared arrow markers end at refX=9 in stroke-width units (ARROWHEAD_BACK_LENGTH).
-    public static double AutomaticStackGap(JsonObject edge)
+    public static double AutomaticStackGap(JsonObject edge, bool craft = false)
     {
-        var arrowheadLength = 9 * WorkflowEdgeStrokeWidth(edge);
+        var arrowheadLength = 9 * (craft && edge.Str("variant") == "emphasis" ? CraftEmphasisStroke : WorkflowEdgeStrokeWidth(edge));
         const double visibleStem = HardRouteRhythm.Endpoint + 1;   // Leave room for the source box stroke.
         if (!edge["label"].Truthy()) return Math.Max(HardRouteRhythm.Direct, Math.Ceiling(arrowheadLength + visibleStem));
         // A midpoint label mask covers more of the incoming shaft than the
         // outgoing shaft. Keep both the incoming stem and the complete arrowhead.
-        const double labelDescent = EdgeLabelHeight - EdgeLabelAscent;
-        return Math.Ceiling(2 * Math.Max(EdgeLabelAscent + visibleStem, labelDescent + arrowheadLength + 2));
+        var box = WorkflowEdgeCaptionBox(edge, new(0, 0), craft: craft).Rect;
+        return Math.Ceiling(2 * Math.Max(visibleStem - box.Y, box.Height + box.Y + arrowheadLength + 2));
     }
-    const double EdgeLabelAscent = 10, EdgeLabelHeight = 14;
+    public const double EdgeLabelAscent = 10, EdgeLabelHeight = 14, CraftEdgeHeight = 22, CraftEdgeAscent = 14, CraftEmphasisStroke = 2.15;
 
-    // `{ nodes, next }`: the chain in vertical order and the edge leaving each node (keyed by IdKey of `from`).
-    internal sealed record SingleColumnChainResult(List<JsonObject> Nodes, JsMap<string, JsonObject> Next);
+    // `{ nodes, next, exits }`: the chain in vertical order, the edge leaving each node (keyed by IdKey of `from`), and the edges
+    // that leave the stack for another lane.
+    internal sealed record SingleColumnChainResult(List<JsonObject> Nodes, JsMap<string, JsonObject> Next, List<JsonObject> Exits);
 
-    // workflow-layout.mjs:103-126. Only an unpinned chain in a single lane and column has an unambiguous
-    // vertical order. Leave branches and manual route geometry to the usual layout.
-    internal static SingleColumnChainResult? SingleColumnChain(WorkflowDoc w)
+    // A terminal exit in another lane does not participate in the stack's order.
+    // The entire source lane must still be one unambiguous, auto-routed chain.
+    internal static SingleColumnChainResult? SingleColumnChain(WorkflowDoc w, JsMap<string, JsonObject>? byId = null)
     {
         var (lanes, nodes, edges) = (w.Lanes, w.Nodes, w.Edges);
-        if (lanes.Count != 1 || nodes.Count < 2 || edges.Count != nodes.Count - 1
-            || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w)
-            || nodes.Any(node => !StrictEquals(node["lane"], lanes[0]["id"]) || !StrictEquals(node["col"], nodes[0]["col"]))) return null;
-
-        var byId = new JsMap<string, JsonObject>();
-        foreach (var node in nodes) byId.Set(IdKey(node["id"]), node);
+        byId ??= ById(nodes);
+        if (nodes.Count < 2 || edges.Count == 0 || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w)) return null;
+        var lane = byId.Get(IdKey(edges[0]["from"]))?["lane"];
+        if (lane is null || !lanes.Any(item => StrictEquals(item["id"], lane))) return null;
+        var stages = nodes.Where(node => StrictEquals(node["lane"], lane)).ToList();
+        if (stages.Count < 2 || stages.Any(node => !StrictEquals(node["col"], stages[0]["col"]))
+            || (lanes.Count > 1 && nodes.Any(node => node.ContainsKey("yOffset")))) return null;
         var next = new JsMap<string, JsonObject>();
         var incoming = new JsSet<string>();
+        var exits = new List<JsonObject>();
         // `const { route = 'auto', ... } = edge`: the default covers only a missing key, so a JSON null is not 'auto'.
         static bool AutoOrMissing(JsonObject edge, string field) => !edge.ContainsKey(field) || edge.Str(field) == "auto";
         foreach (var edge in edges)
         {
             var (from, to) = (IdKey(edge["from"]), IdKey(edge["to"]));
+            if (!StrictEquals(byId.Get(from)?["lane"], lane) || byId.Get(to) is not { } target) return null;
+            if (!StrictEquals(target["lane"], lane))
+            {
+                // A relative preset on an exit still constrains that route, but it
+                // does not set the distance between two stages in the chain.
+                exits.Add(edge);
+                continue;
+            }
             if (!AutoOrMissing(edge, "route") || !AutoOrMissing(edge, "fromSide") || !AutoOrMissing(edge, "toSide")
-                || ((string[])["bias", "labelDx", "labelDy", "labelSegment"]).Any(edge.ContainsKey)
-                || !byId.Has(from) || !byId.Has(to) || next.Has(from) || incoming.Has(to)) return null;
+                || edge.ContainsKey("bias") || edge.ContainsKey("labelSegment") || next.Has(from) || incoming.Has(to)) return null;
             next.Set(from, edge);
             incoming.Add(to);
         }
+        if (next.Count != stages.Count - 1 || (lanes.Count > 1 && exits.Count == 0)) return null;
         var ordered = new List<JsonObject>();
         // ponytail: a missing and a JSON-null id both read as `undefined` here; the schema requires string ids.
-        var first = nodes.FirstOrDefault(node => !incoming.Has(IdKey(node["id"])));
+        var first = stages.FirstOrDefault(node => !incoming.Has(IdKey(node["id"])));
         var id = first?["id"] is { } firstId ? IdKey(firstId) : null;
-        for (; id is not null && ordered.Count < nodes.Count; id = next.Get(id) is { } edge ? IdKey(edge["to"]) : null) ordered.Add(byId.Get(id)!);
-        return ordered.Count == nodes.Count && id is null ? new(ordered, next) : null;
+        for (; id is not null && ordered.Count < stages.Count; id = next.Get(id) is { } edge ? IdKey(edge["to"]) : null) ordered.Add(byId.Get(id)!);
+        return ordered.Count == stages.Count && id is null ? new(ordered, next, exits) : null;
     }
 
-    // workflow-layout.mjs:128-155: centre offsets in chain order, centred on the stack's middle.
-    internal static JsMap<string, double>? SingleColumnOffsets(SingleColumnChainResult? chain)
+    // Centre offsets in chain order, centred on the stack's middle.
+    internal static JsMap<string, double>? SingleColumnOffsets(SingleColumnChainResult? chain, bool craft = false)
     {
         if (chain is null) return null;
         var (nodes, next) = (chain.Nodes, chain.Next);
@@ -253,8 +265,8 @@ internal static class WorkflowModel
             for (var index = 0; index < nodes.Count; index++)
             {
                 var incoming = index > 0 ? next.Get(IdKey(nodes[index - 1]["id"])) : null;
-                var top = bottom + (incoming is not null ? AutomaticStackGap(incoming) : 0);
-                var height = AuthoredNodeHeight(nodes[index]);
+                var top = bottom + (incoming is not null ? AutomaticStackGap(incoming, craft) : 0);
+                var height = AuthoredNodeHeight(nodes[index], craft);
                 bottom = top + height;
                 centers.Add(top + height / 2);
             }
@@ -269,7 +281,7 @@ internal static class WorkflowModel
         double stackTop = double.PositiveInfinity, stackBottom = double.NegativeInfinity;
         for (var index = 0; index < nodes.Count; index++)
         {
-            var halfHeight = AuthoredNodeHeight(nodes[index]) / 2;
+            var halfHeight = AuthoredNodeHeight(nodes[index], craft) / 2;
             stackTop = Math.Min(stackTop, authored[index] - halfHeight);
             stackBottom = Math.Max(stackBottom, authored[index] + halfHeight);
         }
@@ -277,11 +289,6 @@ internal static class WorkflowModel
         for (var index = 0; index < nodes.Count; index++) offsets.Set(IdKey(nodes[index]["id"]), authored[index] - stackMiddle);
         return offsets;
     }
-
-    // `nodeOffsets?.get(node.id) ?? node.yOffset ?? 0` (workflow-layout.mjs:682, :734, :1024).
-    // ponytail: a non-number yOffset goes through `Number(..) || 0`; upstream would keep it (a string concatenates at :734).
-    internal static double NodeOffset(JsMap<string, double>? nodeOffsets, JsonObject node) =>
-        nodeOffsets is not null && nodeOffsets.Has(IdKey(node["id"])) ? nodeOffsets.Get(IdKey(node["id"])) : node.Num("yOffset") ?? NumberOr0(node["yOffset"]);
 
     // workflow-layout.mjs:301-309.
     static bool EdgeIsSameColumnInwardGap(JsonObject edge, JsMap<string, JsonObject> nodesById, Func<JsonObject, double> center)
@@ -296,13 +303,12 @@ internal static class WorkflowModel
     }
 
     // workflow-layout.mjs:311-322. `layoutFeedback = {}`: null is the default.
-    public static bool DocumentExemptsInwardGap(WorkflowDoc? w, JsonObject? layoutFeedback)
+    public static bool DocumentExemptsInwardGap(WorkflowDoc? w, WorkflowFeedback? layoutFeedback)
     {
         if (w?.SchemaVersion != 2 || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w)
-            || (layoutFeedback?["keepLaneTitleShift"]).Truthy()) return false;
-        var nodesById = new JsMap<string, JsonObject>();
-        foreach (var node in w.Nodes) nodesById.Set(IdKey(node["id"]), node);
-        var offsets = SingleColumnOffsets(SingleColumnChain(w));
+            || layoutFeedback is { KeepLaneTitleShift: true }) return false;
+        var nodesById = ById(w.Nodes);
+        var offsets = SingleColumnOffsets(SingleColumnChain(w, nodesById), UsesWorkflowCraft(w));
         double Center(JsonObject node) => offsets is not null && offsets.Has(IdKey(node["id"])) ? offsets.Get(IdKey(node["id"])) : NumberOr0(node["yOffset"]);
         return w.Edges.Any(edge => !(edge["via"] is JsonArray || edge.ContainsKey("channelX"))
             && EdgeIsSameColumnInwardGap(edge, nodesById, Center));
@@ -379,7 +385,7 @@ internal static class WorkflowModel
     }
 
     // :263-292: packed caption x per group (keyed by the group object), only where a caption moves right of its start.
-    public static JsMap<JsonObject, double> PlaceGroupCaptions(WorkflowDoc w, IReadOnlyList<double> colXs, WorkflowWidths widths)
+    public static JsMap<JsonObject, double> PlaceGroupCaptions(WorkflowDoc w, IReadOnlyList<double> colXs, WorkflowWidths widths, ReturnFan? returnFan = null)
     {
         var labelsByLane = new JsMap<string, List<CaptionLabel>>();
         foreach (var group in w.Groups ?? [])
@@ -393,6 +399,19 @@ internal static class WorkflowModel
         var captionXs = new JsMap<JsonObject, double>();
         foreach (var labels in labelsByLane.Values)
         {
+            // In a mirrored fan a vertical entry through the first rank can land
+            // under the caption. A lone caption can move to the other end safely.
+            if (labels.Count == 1 && returnFan?.Side == "right")
+            {
+                var (group, width, limit) = (labels[0].Group, labels[0].Width, labels[0].Limit);
+                if (!group["change"].Truthy() && group.Num("fromCol") < group.Num("toCol"))
+                {
+                    var first = w.Nodes.Where(n => Col(n) == group.Num("fromCol")).Select(n => IdKey(n["id"])).ToHashSet(StringComparer.Ordinal);
+                    var inside = w.Nodes.Where(n => StrictEquals(n["lane"], group["lane"])).Select(n => IdKey(n["id"])).ToHashSet(StringComparer.Ordinal);
+                    if (w.Edges.Any(e => first.Contains(IdKey(e["from"])) && first.Contains(IdKey(e["to"]))
+                        && inside.Contains(IdKey(e["from"])) != inside.Contains(IdKey(e["to"])))) captionXs.Set(group, limit - width);
+                }
+            }
             if (labels.Count < 2 || labels.Any(label => label.Group["change"].Truthy())) continue;
             static double LeftEdgeOrder(CaptionLabel a, CaptionLabel b) =>
                 Js.Or(a.Start - b.Start, Js.Or(a.Limit - b.Limit, StableCompare(a.Group["id"], b.Group["id"])));
@@ -411,465 +430,6 @@ internal static class WorkflowModel
         }
         return captionXs;
     }
-
-    // ---------------------------------------------------------------- B (:233-661)
-
-    // `{ from, to, minimum, contributors }`; from/to stay doubles because feedback keys and node cols are filtered after the fact.
-    sealed record RankConstraint(double From, double To, double Minimum, IReadOnlyList<string> Contributors);
-
-    // workflow-layout.mjs:324-789. `layoutFeedback = {}`: null is the default. Keys: rankGapMinimums, rankGapContributors,
-    // laneGapMin, laneGapContributors, keepLaneTitleShift.
-    public static ReadableLayout CreateReadableLayout(WorkflowDoc w, JsonObject? feedback, WorkflowWidths widths)
-    {
-        const int columnCount = 6;
-        const double baselinePitch = 120, columnStart = 94, channelDetourBudgetPx = 4 * 28;
-        const int maxLayoutIterations = 3;
-        feedback ??= [];
-        var constraints = new List<RankConstraint>();
-        var feedbackConstraints = new List<RankConstraint>();
-        var channelLabelEdgeKeys = new JsSet<string>();
-        var widthContributors = new JsSet<string>();
-        var heightContributors = new JsSet<string>();
-        var nodes = w.Nodes;
-        var nodesById = new JsMap<string, JsonObject>();
-        foreach (var node in nodes) nodesById.Set(IdKey(node["id"]), node);
-        var nodeOffsets = SingleColumnOffsets(SingleColumnChain(w));
-        // :337-348. A chain has every edge endpoint in nodeOffsets.
-        var canPackFirstColumn = nodeOffsets is not null && nodes[0].Num("col") == 0
-            && (w.Phases ?? []).Count == 0
-            && (w.Groups ?? []).All(group => group.Num("fromCol") == 0 && group.Num("toCol") == 0)
-            && !w.Edges.Any(edge =>
-            {
-                if (!edge["label"].Truthy()) return false;
-                var centerDistance = nodeOffsets.Get(IdKey(edge["to"])) - nodeOffsets.Get(IdKey(edge["from"]));
-                var combinedHalfHeights = (AuthoredNodeHeight(nodesById.Get(IdKey(edge["from"]))!)
-                    + AuthoredNodeHeight(nodesById.Get(IdKey(edge["to"]))!)) / 2;
-                // Keep the established width when a short authored gap needs space for
-                // a detour and its label outside the stack.
-                return centerDistance - combinedHalfHeights + 0.0001 < HardRouteRhythm.Direct;
-            });
-        double nodeClearance = WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w) ? 8 : 32;
-        double W(JsonObject node) => AuthoredNodeWidth(node, widths);
-        string Nwc(JsonObject node) => NodeWidthContributor(node, widths);
-
-        for (var col = 0; col < columnCount - 1; col++) constraints.Add(new(col, col + 1, baselinePitch, []));
-        // Object.entries(...).sort(): the default sort compares String([key, value]).
-        var rankGapEntries = (feedback.Obj("rankGapMinimums") ?? []).Select(kv => (kv.Key, kv.Value)).ToList();
-        Js.Sort(rankGapEntries, (a, b) => string.CompareOrdinal(a.Key + "," + (a.Value is null ? "" : Js.PrimitiveString(a.Value)),
-            b.Key + "," + (b.Value is null ? "" : Js.PrimitiveString(b.Value))));
-        foreach (var (key, value) in rankGapEntries)
-        {
-            var parts = key.Split(':');   // `key.split(':').map(Number)`; a missing `to` is undefined
-            var from = Js.ToNumber(parts[0]);
-            double? to = parts.Length > 1 ? Js.ToNumber(parts[1]) : null;
-            var minimum = value is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number ? v.D() : double.NaN;
-            var authoredContributors = feedback.Obj("rankGapContributors")?[key];
-            constraints.Add(new(from, to ?? double.NaN, minimum, authoredContributors.Truthy()
-                ? [.. StringsOf(authoredContributors)]
-                : [$"rank {Js.Num(from)}→{(to is { } t ? Js.Num(t) : "undefined")} route clearance"]));
-        }
-
-        for (var leftIndex = 0; leftIndex < nodes.Count; leftIndex++)
-        {
-            for (var rightIndex = leftIndex + 1; rightIndex < nodes.Count; rightIndex++)
-            {
-                var leftNode = nodes[leftIndex];
-                var rightNode = nodes[rightIndex];
-                if (!StrictEquals(leftNode["lane"], rightNode["lane"]) || StrictEquals(leftNode["col"], rightNode["col"])) continue;
-                if (!VerticalIntervalsOverlap(leftNode, rightNode, 8)) continue;
-                var fromNode = Col(leftNode) < Col(rightNode) ? leftNode : rightNode;
-                var toNode = ReferenceEquals(fromNode, leftNode) ? rightNode : leftNode;
-                // Unpinned drafts reserve a route corridor; absolute assertions keep
-                // their existing rank plan, including migration planning projections.
-                constraints.Add(new(Col(fromNode), Col(toNode), W(fromNode) / 2 + nodeClearance + W(toNode) / 2, [
-                    $"rank {Tpl(fromNode, "col")}→{Tpl(toNode, "col")} node width clearance",
-                    Nwc(fromNode),
-                    Nwc(toNode),
-                ]));
-            }
-        }
-
-        foreach (var edge in w.Edges)
-        {
-            var fromNode = nodesById.Get(IdKey(edge["from"]));
-            var toNode = nodesById.Get(IdKey(edge["to"]));
-            if (fromNode is null || toNode is null || !StrictEquals(fromNode["lane"], toNode["lane"]) || StrictEquals(fromNode["col"], toNode["col"])) continue;
-            var route = RouteOrAuto(edge);
-            if (edge["via"].Truthy() || edge.ContainsKey("channelX") || edge.ContainsKey("channelY") || (route != "auto" && route != "straight")) continue;
-            if (NumberOr0(fromNode["yOffset"]) != NumberOr0(toNode["yOffset"])) continue;
-            var earlier = Col(fromNode) < Col(toNode) ? fromNode : toNode;
-            var later = ReferenceEquals(earlier, fromNode) ? toNode : fromNode;
-            var labeled = edge["label"].Truthy() && !edge["labelAt"].Truthy();
-            var labeledDirectClearance = labeled ? Math.Max(28, WorkflowLabelWidth(edge.Str("label"), edge) + 8) : 28;
-            var directLabelExpansionCost = Math.Max(0, labeledDirectClearance - 28);
-            var canUseAutomaticLabelChannel = labeled && route == "auto" && !edge["fromSide"].Truthy() && !edge["toSide"].Truthy()
-                && !edge.ContainsKey("channelX") && !edge.ContainsKey("channelY");
-            var preferLabelChannel = canUseAutomaticLabelChannel && directLabelExpansionCost > channelDetourBudgetPx;
-            if (preferLabelChannel) channelLabelEdgeKeys.Add(StableValueKey(edge));
-            var rank = $"rank {Tpl(earlier, "col")}→{Tpl(later, "col")}";
-            constraints.Add(new(Col(earlier), Col(later), W(earlier) / 2 + 28 + W(later) / 2, [
-                $"{rank} direct clearance",
-                $"{rank} node width clearance",
-                Nwc(earlier),
-                Nwc(later),
-            ]));
-            if (!preferLabelChannel && labeledDirectClearance > 28)
-            {
-                var labelConstraintMinimum = W(earlier) / 2 + labeledDirectClearance + W(later) / 2;
-                feedbackConstraints.Add(new(Col(earlier), Col(later), labelConstraintMinimum, [
-                    $"{rank} direct clearance",
-                    $"edge {WorkflowEdgeName(edge)} label mask",
-                    Nwc(earlier),
-                    Nwc(later),
-                ]));
-            }
-        }
-
-        // Phases (:337-358) and groups (:360-381) reserve their label span: (label width allowance, label padding).
-        void SpanConstraints(List<JsonObject>? spans, string kind, double padding, double allowance)
-        {
-            foreach (var span in spans ?? [])
-            {
-                var fromCol = span.Num("fromCol");
-                var toCol = span.Num("toCol");
-                if (!IsInteger(fromCol) || !IsInteger(toCol) || fromCol < 0 || fromCol > toCol || toCol >= columnCount) continue;
-                var minimumWidth = Utils.TextUnits(span.Str("label")) * 5.6 + padding;
-                string[] contributors = [$"{kind} {TplOr(span, "id", "label")} label span"];
-                if (fromCol == toCol)
-                {
-                    if (toCol < columnCount - 1)
-                        constraints.Add(new(toCol!.Value, toCol.Value + 1, baselinePitch + Math.Max(0, minimumWidth - allowance), contributors));
-                    continue;
-                }
-                constraints.Add(new(fromCol!.Value, toCol!.Value, Math.Max(0, minimumWidth - allowance), contributors));
-            }
-        }
-        SpanConstraints(w.Phases, "phase", 8, 92);
-        SpanConstraints(w.Groups, "group", 20, 100);
-
-        var activeConstraints = new List<RankConstraint>(constraints);
-        double[] colXs = [];
-        JsSet<string>[] colProvenance = [];
-        for (var iteration = 0; iteration < maxLayoutIterations; iteration++)
-        {
-            colXs = [.. Enumerable.Range(0, columnCount).Select(col => columnStart + col * baselinePitch)];
-            colProvenance = [.. Enumerable.Range(0, columnCount).Select(_ => new JsSet<string>())];
-            var orderedConstraints = activeConstraints.Where(c => IsInteger(c.From) && IsInteger(c.To)
-                && c.From >= 0 && c.From < c.To && c.To < columnCount && double.IsFinite(c.Minimum)).ToList();
-            Js.Sort(orderedConstraints, (a, b) => Js.Or(a.To - b.To, Js.Or(a.From - b.From, a.Minimum - b.Minimum)));
-            for (var to = 1; to < columnCount; to++)
-            {
-                foreach (var constraint in orderedConstraints)
-                {
-                    if (constraint.To != to) continue;
-                    var candidate = colXs[(int)constraint.From] + constraint.Minimum;
-                    var candidateProvenance = Union(colProvenance[(int)constraint.From], constraint.Contributors);
-                    if (candidate > colXs[to] + 0.0001)
-                    {
-                        colXs[to] = candidate;
-                        colProvenance[to] = candidateProvenance;
-                    }
-                    else if (Math.Abs(candidate - colXs[to]) <= 0.0001 && candidate > columnStart + to * baselinePitch + 0.0001)
-                    {
-                        foreach (var contributor in candidateProvenance) colProvenance[to].Add(contributor);
-                    }
-                }
-            }
-            if (iteration > 0 || feedbackConstraints.Count == 0) break;
-            activeConstraints = [.. activeConstraints, .. feedbackConstraints];
-        }
-
-        var firstRankNodes = nodes.Where(node => node.Num("col") == 0).ToList();
-        var firstExtent = Js.MaxOf(firstRankNodes.Select(node => W(node) / 2), 46);
-        const double leftInset = 8;
-        var leftShift = Math.Max(0, 40 + leftInset + firstExtent - colXs[0]);
-        if (Truthy(leftShift))
-        {
-            for (var col = 0; col < colXs.Length; col++) colXs[col] += leftShift;
-            foreach (var node in firstRankNodes)
-            {
-                if (Math.Abs(W(node) / 2 - firstExtent) > 0.0001) continue;
-                foreach (var provenance in colProvenance) provenance.Add(Nwc(node));
-            }
-        }
-
-        double VerticalCenter(JsonObject node) => nodeOffsets is not null && nodeOffsets.Has(IdKey(node["id"])) ? nodeOffsets.Get(IdKey(node["id"])) : NumberOr0(node["yOffset"]);
-        // :536-546. The top port of an inward same-column gap faces the other card, not the
-        // lane title. Reserve heading clearance only for the remaining top ports.
-        // A document with absolute geometry already keeps its historical plan, and
-        // its authored points are placed against those column positions, so leave
-        // the shift in place there instead of relocating its columns.
-        var keepsAbsoluteGeometry = WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w);
-        bool SameColumnInwardGap(JsonObject edge) => !keepsAbsoluteGeometry && !feedback["keepLaneTitleShift"].Truthy()
-            && EdgeIsSameColumnInwardGap(edge, nodesById, VerticalCenter);
-        var unpinnedTopEndpointIds = new JsSet<string>();
-        foreach (var edge in w.Edges)
-        {
-            var preservesHorizontalPins = edge["via"] is JsonArray || edge.ContainsKey("channelX");
-            if (preservesHorizontalPins || SameColumnInwardGap(edge)) continue;
-            if (edge.Str("fromSide") == "top") unpinnedTopEndpointIds.Add(IdKey(edge["from"]));
-            if (edge.Str("toSide") == "top") unpinnedTopEndpointIds.Add(IdKey(edge["to"]));
-        }
-        var laneOrder = new JsMap<string, int>();
-        for (var index = 0; index < w.Lanes.Count; index++) laneOrder.Set(IdKey(w.Lanes[index]["id"]), index);
-        double laneHeaderShift = 0;
-        var laneHeaderShiftContributors = new JsSet<string>();
-        foreach (var nodeId in unpinnedTopEndpointIds)
-        {
-            var node = nodesById.Get(nodeId);
-            var col = node?.Num("col");
-            if (node is null || !IsInteger(col) || col < 0 || col >= columnCount) continue;
-            var laneKey = IdKey(node["lane"]);
-            if (!laneOrder.Has(laneKey)) continue;   // `asArray(workflow.lanes)[undefined]`
-            var lanePosition = laneOrder.Get(laneKey);
-            var lane = w.Lanes[lanePosition];
-            var prefix = lane.Str("variant") == "exception" ? "EX" : Js.Num(lanePosition + 1).PadLeft(2, '0');
-            var laneHeaderRight = 40 + 14 + Utils.TextUnits($"{prefix} / {Tpl(lane, "label")}") * 6.2;
-            var requiredShift = laneHeaderRight + 2 - colXs[(int)col!.Value];
-            if (requiredShift > laneHeaderShift + 0.0001)
-            {
-                laneHeaderShift = requiredShift;
-                laneHeaderShiftContributors = [];
-                laneHeaderShiftContributors.Add($"lane {Tpl(lane, "id")} label width");
-            }
-            else if (requiredShift > 0 && Math.Abs(requiredShift - laneHeaderShift) <= 0.0001)
-            {
-                laneHeaderShiftContributors.Add($"lane {Tpl(lane, "id")} label width");
-            }
-        }
-        if (laneHeaderShift > 0)
-        {
-            for (var col = 0; col < colXs.Length; col++) colXs[col] += laneHeaderShift;
-            foreach (var provenance in colProvenance)
-                foreach (var contributor in laneHeaderShiftContributors) provenance.Add(contributor);
-        }
-
-        double measuredContentLeftShift = 0;
-        foreach (var edge in w.Edges)
-        {
-            if (!channelLabelEdgeKeys.Has(StableValueKey(edge))) continue;
-            var fromNode = nodesById.Get(IdKey(edge["from"]));
-            var toNode = nodesById.Get(IdKey(edge["to"]));
-            if (fromNode is null || toNode is null) continue;
-            var labelCenter = (ColAt(colXs, fromNode.Num("col")) + ColAt(colXs, toNode.Num("col"))) / 2;
-            var labelLeft = labelCenter - WorkflowLabelWidth(edge.Str("label"), edge) / 2;
-            measuredContentLeftShift = Math.Max(measuredContentLeftShift, 16 - labelLeft);
-        }
-        foreach (var phase in w.Phases ?? [])
-        {
-            var fromCol = phase.Num("fromCol");
-            var toCol = phase.Num("toCol");
-            if (!IsInteger(fromCol) || !IsInteger(toCol)) continue;
-            var width = Math.Max(ColAt(colXs, toCol) - ColAt(colXs, fromCol) + 92, Utils.TextUnits(phase.Str("label")) * 5.6 + 8);
-            var left = fromCol == toCol
-                ? ColAt(colXs, fromCol) - 46
-                : (ColAt(colXs, fromCol) + ColAt(colXs, toCol) - width) / 2;
-            measuredContentLeftShift = Math.Max(measuredContentLeftShift, 16 - left);
-        }
-        foreach (var group in w.Groups ?? [])
-        {
-            if (!IsInteger(group.Num("fromCol")) || !IsInteger(group.Num("toCol"))) continue;
-            var bounds = ReadableGroupBounds(w, group, colXs, widths);
-            measuredContentLeftShift = Math.Max(measuredContentLeftShift, 44 - bounds.X);
-        }
-        if (measuredContentLeftShift > 0)
-        {
-            for (var col = 0; col < colXs.Length; col++) colXs[col] += measuredContentLeftShift;
-        }
-
-        var compactHalfWidth = firstExtent;
-        var rightmost = colXs[^1] + 50;
-        var rightmostContributors = Union(colProvenance[^1], []);
-        foreach (var node in nodes)
-        {
-            var col = node.Num("col");
-            if (!IsInteger(col) || col < 0 || col >= columnCount) continue;
-            var nodeRight = colXs[(int)col!.Value] + W(node) / 2;
-            var nodeContributors = Union(colProvenance[(int)col.Value], [Nwc(node)]);
-            if (nodeRight > rightmost + 0.0001)
-            {
-                rightmost = nodeRight;
-                rightmostContributors = nodeContributors;
-            }
-            else if (Math.Abs(nodeRight - rightmost) <= 0.0001)
-            {
-                foreach (var contributor in nodeContributors) rightmostContributors.Add(contributor);
-            }
-        }
-        foreach (var group in w.Groups ?? [])
-        {
-            var fromCol = group.Num("fromCol");
-            var toCol = group.Num("toCol");
-            if (!IsInteger(fromCol) || !IsInteger(toCol)) continue;
-            var bounds = ReadableGroupBounds(w, group, colXs, widths);
-            var groupRight = bounds.X + bounds.Width;
-            if (canPackFirstColumn) compactHalfWidth = Math.Max(Math.Max(compactHalfWidth, colXs[0] - bounds.X), groupRight - colXs[0]);
-            var groupContributors = Union(colProvenance[(int)fromCol!.Value], [
-                .. colProvenance[(int)toCol!.Value],
-                $"group {TplOr(group, "id", "label")} label span",
-                .. nodes.Where(node => StrictEquals(node["lane"], group["lane"]) && node.Num("col") >= fromCol && node.Num("col") <= toCol).Select(Nwc),
-            ]);
-            if (groupRight > rightmost + 0.0001)
-            {
-                rightmost = groupRight;
-                rightmostContributors = groupContributors;
-            }
-            else if (Math.Abs(groupRight - rightmost) <= 0.0001)
-            {
-                foreach (var contributor in groupContributors) rightmostContributors.Add(contributor);
-            }
-        }
-        double laneLabelWidth = 0;
-        JsonObject? widestLane = null;
-        for (var index = 0; index < w.Lanes.Count; index++)
-        {
-            var width = Utils.TextUnits($"{Js.Num(index + 1).PadLeft(2, '0')} / {Tpl(w.Lanes[index], "label")}") * 6.2 + 30;
-            if (width > laneLabelWidth) (laneLabelWidth, widestLane) = (width, w.Lanes[index]);
-        }
-        var rightmostLaneWidth = Math.Ceiling(rightmost - 40 + 8);
-        if (canPackFirstColumn)
-        {
-            foreach (var edge in w.Edges)
-                if (edge["label"].Truthy()) compactHalfWidth = Math.Max(compactHalfWidth, WorkflowLabelWidth(edge.Str("label"), edge) / 2);
-        }
-        // Allow room on both sides for an automatic route around a short stack gap.
-        var stackLaneWidth = Math.Ceiling(2 * (compactHalfWidth + 2 * HardRouteRhythm.Interior));
-        double? compactLaneWidth = canPackFirstColumn ? Math.Max(stackLaneWidth, Math.Ceiling(laneLabelWidth)) : null;
-        var laneW = Math.Max(Math.Max(640, rightmostLaneWidth), Math.Ceiling(laneLabelWidth));
-        if (laneW > 640)
-        {
-            if (rightmostLaneWidth == laneW)
-            {
-                foreach (var contributor in rightmostContributors) widthContributors.Add(contributor);
-            }
-            if (Math.Ceiling(laneLabelWidth) == laneW && widestLane is not null)
-            {
-                widthContributors.Add($"lane {TplOr(widestLane, "id", "label")} label width");
-            }
-        }
-        // verticalExtent(laneId): `laneId !== undefined` filters by lane; the shared call passes nothing.
-        (double Maximum, JsSet<string> Contributors) VerticalExtent(JsonObject? lane)
-        {
-            double maximum = 0;
-            var contributors = new JsSet<string>();
-            foreach (var node in nodes)
-            {
-                if (lane is not null && lane.ContainsKey("id") && !StrictEquals(node["lane"], lane["id"])) continue;
-                var yOffset = NodeOffset(nodeOffsets, node);   // :682
-                var extent = AuthoredNodeHeight(node) / 2 + Math.Abs(yOffset);
-                var contributor = $"node {Tpl(node, "id")} height {Js.Num(AuthoredNodeHeight(node))}px{(yOffset != 0 ? $" with yOffset {Js.Num(yOffset)}px" : "")}";
-                if (extent > maximum + 0.0001)
-                {
-                    maximum = extent;
-                    contributors = [];
-                    contributors.Add(contributor);
-                }
-                else if (Math.Abs(extent - maximum) <= 0.0001)
-                {
-                    contributors.Add(contributor);
-                }
-            }
-            return (maximum, contributors);
-        }
-        var sharedVerticalExtent = VerticalExtent(null);
-        var laneH = 30 + Math.Max(74, Math.Ceiling(sharedVerticalExtent.Maximum * 2 + 8));
-        var independentLaneMeasurement = nodeOffsets is not null || UsesIndependentLaneMeasurement(w);
-        var laneBaseHeights = new List<double>();
-        foreach (var lane in w.Lanes)
-        {
-            if (!independentLaneMeasurement) { laneBaseHeights.Add(laneH); continue; }
-            var ownVerticalExtent = VerticalExtent(lane);
-            var height = 30 + Math.Max(74, Math.Ceiling(ownVerticalExtent.Maximum * 2 + 8));
-            if (height > 104)
-            {
-                foreach (var contributor in ownVerticalExtent.Contributors) heightContributors.Add(contributor);
-            }
-            laneBaseHeights.Add(height);
-        }
-        if (!independentLaneMeasurement && laneH > 104)
-        {
-            foreach (var contributor in sharedVerticalExtent.Contributors) heightContributors.Add(contributor);
-        }
-        var groupsByLane = new JsMap<string, List<JsonObject>>();
-        foreach (var group in w.Groups ?? [])
-            groupsByLane.Set(IdKey(group["lane"]), [.. groupsByLane.Get(IdKey(group["lane"])) ?? [], group]);
-        var groupHeaderHeights = new List<double>();
-        var groupFooterHeights = new List<double>();
-        for (var laneIndex = 0; laneIndex < w.Lanes.Count; laneIndex++)
-        {
-            var baseContentH = laneBaseHeights[laneIndex] - 30;
-            double header = 0;
-            double footer = 0;
-            foreach (var group in groupsByLane.Get(IdKey(w.Lanes[laneIndex]["id"])) ?? [])
-            {
-                var bounds = ReadableGroupBounds(w, group, colXs, widths);
-                var labelLeft = bounds.X + 10;
-                var labelRight = labelLeft + Utils.TextUnits(group.Str("label")) * 5.6;
-                var fromCol = group.Num("fromCol");
-                var toCol = group.Num("toCol");
-                foreach (var node in nodes)
-                {
-                    var col = node.Num("col");
-                    if (!StrictEquals(node["lane"], group["lane"]) || !IsInteger(col) || col < fromCol || col > toCol || col < 0 || col >= colXs.Length) continue;
-                    var halfWidth = W(node) / 2;
-                    var nodeLeft = colXs[(int)col!.Value] - halfWidth;
-                    var nodeRight = colXs[(int)col.Value] + halfWidth;
-                    var overlapsLabel = nodeRight > labelLeft && nodeLeft < labelRight;
-                    var topOffset = (baseContentH - AuthoredNodeHeight(node)) / 2 + NodeOffset(nodeOffsets, node);   // :733-734
-                    double minimumTopOffset = overlapsLabel ? 11 : 9;
-                    header = Math.Max(header, Math.Ceiling(minimumTopOffset - topOffset));
-                    var bottomMargin = baseContentH - GroupFrameBottomInset - topOffset - AuthoredNodeHeight(node);
-                    footer = Math.Max(footer, Math.Ceiling(1 - bottomMargin));
-                }
-            }
-            groupHeaderHeights.Add(Math.Max(0, header));
-            groupFooterHeights.Add(Math.Max(0, footer));
-        }
-        var laneHeights = groupHeaderHeights.Select((header, index) => laneBaseHeights[index] + header + groupFooterHeights[index]).ToList();
-        var laneGap = Math.Max(20, Math.Ceiling(Js.Or(feedback.Num("laneGapMin"), 0)));
-        for (var index = 0; index < groupHeaderHeights.Count; index++)
-        {
-            if (!Truthy(groupHeaderHeights[index])) continue;
-            heightContributors.Add($"lane {TplOr(w.Lanes[index], "id", "label")} group label clearance {Js.Num(groupHeaderHeights[index])}px");
-        }
-        for (var index = 0; index < groupFooterHeights.Count; index++)
-        {
-            if (!Truthy(groupFooterHeights[index])) continue;
-            heightContributors.Add($"lane {TplOr(w.Lanes[index], "id", "label")} group frame containment {Js.Num(groupFooterHeights[index])}px");
-        }
-        if (laneGap > 20)
-        {
-            foreach (var contributor in StringsOf(feedback["laneGapContributors"])) heightContributors.Add(contributor);
-        }
-        var requiredWidth = 40 + laneW + 16;
-
-        return new("readable-v2", 40, 52, laneW, laneH, laneHeights, laneGap, 30, groupHeaderHeights, groupFooterHeights, colXs, 92, 52,
-            requiredWidth, channelLabelEdgeKeys, SortedStable(widthContributors), SortedStable(heightContributors))
-        {
-            NodeOffsets = nodeOffsets,
-            CompactLaneWidth = compactLaneWidth,
-            LaneLabelWidth = laneLabelWidth,
-        };
-    }
-
-    // `new Set([...a, ...b])`
-    static JsSet<string> Union(IEnumerable<string> first, IEnumerable<string> second)
-    {
-        var set = new JsSet<string>();
-        foreach (var item in first) set.Add(item);
-        foreach (var item in second) set.Add(item);
-        return set;
-    }
-
-    static List<string> SortedStable(IEnumerable<string> items)
-    {
-        var list = items.ToList();
-        Js.Sort(list, StableCompare);
-        return list;
-    }
-
-    // `edge.route || 'auto'`
-    static string RouteOrAuto(JsonObject edge) => edge["route"].Truthy() ? Js.PrimitiveString(edge["route"]) : "auto";
 
     // ---------------------------------------------------------------- C (:672-856)
 
@@ -898,10 +458,44 @@ internal static class WorkflowModel
         return StableCompare(StableValueKey(left), StableValueKey(right));
     }
 
+    // `label · condition`: the caption a relationship shows.
+    public static string? EffectiveCaption(JsonObject edge) => edge["condition"].Truthy()
+        ? string.Join(" · ", new[] { edge["label"], edge["condition"] }.Where(part => part.Truthy()).Select(Js.PrimitiveString)) : edge.Str("label");
+
+    public static WorkflowDoc WithWorkflowCaptions(WorkflowDoc w)
+    {
+        if (w.Auto || !w.Edges.Any(edge => edge["condition"].Truthy())) return w;
+        var captioned = w.Spread();
+        captioned.Edges = [.. w.Edges.Select(edge =>
+        {
+            if (!edge["condition"].Truthy()) return edge;
+            // Repair probes may recompile this copy. Consume the condition once.
+            var copy = edge.DeepClone().AsObject();
+            copy.Remove("condition");
+            copy["label"] = EffectiveCaption(edge);
+            return copy;
+        })];
+        return captioned;
+    }
+
+    static double OrderOf(JsMap<string, int> laneOrder, JsonObject item) => RowOf(laneOrder, item) ?? 9007199254740991;
+
+    public static List<JsonObject> CanonicalWorkflowGroups(WorkflowDoc w)
+    {
+        var laneOrder = LaneOrder(w);
+        List<JsonObject> groups = [.. w.Groups ?? []];
+        double Difference(JsonObject left, JsonObject right, string key) => (left.Num(key) ?? double.NaN) - (right.Num(key) ?? double.NaN);
+        Js.Sort(groups, (left, right) => Js.Or(OrderOf(laneOrder, left) - OrderOf(laneOrder, right), Js.Or(Difference(left, right, "fromCol"),
+            Js.Or(Difference(left, right, "toCol"), StableCompare(left["id"], right["id"])))));
+        return groups;
+    }
+
     public static WorkflowDoc CanonicalReadableWorkflow(WorkflowDoc w, WorkflowWidths widths, JsMap<string, double>? widthOverrides)
     {
+        w = WithWorkflowCaptions(w);
         if (w.SchemaVersion != 2) return w;
-        foreach (var node in w.Nodes)
+        if (UsesWorkflowCraft(w) && widthOverrides is not { Count: > 0 }) WorkflowCards.AssignCraftNodeWidths(w, widths);
+        else foreach (var node in w.Nodes)
         {
             var width = !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(w) && !(node.Num("width") is { } authored && double.IsFinite(authored))
                 ? Math.Max(Js.Or(AutomaticNodeWidth(node), 0), Js.Or(widthOverrides is not null && node.Str("id") is { } id && widthOverrides.Has(id) ? (double?)widthOverrides.Get(id) : null, 0))
@@ -909,12 +503,10 @@ internal static class WorkflowModel
             if (Truthy(width)) widths.Set(node, width);
             else widths.Remove(node);
         }
-        var laneOrder = new JsMap<string, int>();
-        for (var index = 0; index < w.Lanes.Count; index++) laneOrder.Set(IdKey(w.Lanes[index]["id"]), index);
-        double LaneOrder(JsonObject item) => laneOrder.Has(IdKey(item["lane"])) ? laneOrder.Get(IdKey(item["lane"])) : 9007199254740991;
+        var laneOrder = LaneOrder(w);
         double Number(JsonObject item, string key) => item.Num(key) ?? double.NaN;
         var nodes = new List<JsonObject>(w.Nodes);
-        Js.Sort(nodes, (left, right) => Js.Or(LaneOrder(left) - LaneOrder(right), Js.Or(Col(left) - Col(right), StableCompare(left["id"], right["id"]))));
+        Js.Sort(nodes, (left, right) => Js.Or(OrderOf(laneOrder, left) - OrderOf(laneOrder, right), Js.Or(Col(left) - Col(right), StableCompare(left["id"], right["id"]))));
         var edges = new List<JsonObject>(w.Edges);
         Js.Sort(edges, CompareWorkflowEdges);
         List<JsonObject>? phases = null;
@@ -924,13 +516,7 @@ internal static class WorkflowModel
             Js.Sort(phases, (left, right) => Js.Or(Number(left, "fromCol") - Number(right, "fromCol"),
                 Js.Or(Number(left, "toCol") - Number(right, "toCol"), StableCompare(left["id"], right["id"]))));
         }
-        List<JsonObject>? groups = null;
-        if (w.Groups is not null)
-        {
-            groups = [.. w.Groups];
-            Js.Sort(groups, (left, right) => Js.Or(LaneOrder(left) - LaneOrder(right), Js.Or(Number(left, "fromCol") - Number(right, "fromCol"),
-                Js.Or(Number(left, "toCol") - Number(right, "toCol"), StableCompare(left["id"], right["id"])))));
-        }
+        var groups = w.Groups is null ? null : CanonicalWorkflowGroups(w);
         var canonical = w.Spread();
         canonical.Nodes = nodes;
         canonical.Edges = edges;

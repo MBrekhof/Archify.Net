@@ -1,0 +1,1917 @@
+5597 outcomes, 1899 unreached
+## LaneChannels 6 of 30
+   31 F !track.Across
+   92 T feedback.Wrap is not (null or 0)
+   92 T feedback.Grid is "bands" or "columns" or "phases"
+   92 B return node => WorkflowCards.MeasureSemanticCard(node, widths, "all");
+   93 F feedback.Grid is null
+   94 F feedback.Channels
+## RouteQuality 24 of 122
+   243 T minY > Math.Max(segment.Start.Y, segment.End.Y) + 0.0001
+   243 F minY > Math.Max(segment.Start.Y, segment.End.Y) + 0.0001
+   243 B continue;
+   244 T Geometry.ProperSegmentIntersection(start, end, segment.Start, segment.End) is not null
+   244 F Geometry.ProperSegmentIntersection(start, end, segment.Start, segment.End) is not null
+   244 T !allowCrossings
+   244 F !allowCrossings
+   246 T CollinearOverlap(start, end, segment.Start, segment.End) >= minimumOverlapPx
+   246 F CollinearOverlap(start, end, segment.Start, segment.End) >= minimumOverlapPx
+   246 B return true;
+   443 F !options.AllowAvoidedCrossings
+   443 T PointOnAvoidedInterior(point, relevantAvoidedSegments)
+   447 T metrics is not null
+   447 B metrics.UsableNodeCount += usableNodeCount;
+   451 T sourceNode < 0
+   451 T targetNode < 0
+   467 T horizontal
+   467 F horizontal
+   469 F options.MinimumAvoidedOverlapPx > 0
+   481 T SegmentConflictsWithAvoided(a, b, lineAvoided, options.MinimumAvoidedOverlapPx, options.Al
+   481 B continue;
+   482 T lineBorders.Exists(segment => CollinearOverlap(a, b, segment.Start, segment.End) > 0.0001)
+   482 B continue;
+   552 T reversed[^1] != startStub
+## WorkflowCards 228 of 369
+   34 B widths.SetCard(copy, card);
+   35 B copy.Remove("width");
+   36 B copy.Remove("height");
+   46 T node["href"].Truthy()
+   46 T node["drilldowns"] is JsonArray { Count: > 0 }
+   47 T drilldown
+   47 T drilldown
+   63 F IsInteger(col)
+   90 F (rows.Sublabel ?? rows.Tag) is not null
+   93 T !(rows.Sublabel.PreferredWidth / rows.Sublabel.Limit > rows.Tag.PreferredWidth / rows.Tag.
+   97 T isTag
+   106 T advance > row.Limit
+   108 T isTag
+   99 F parts.Count == 2
+   119 T w.Auto
+   124 F wordBoundaries
+   125 T row.PreferredWidth > limit
+   125 T row.Text.Any(c => Js.IsSpace(c))
+   125 F row.Text.Any(c => Js.IsSpace(c))
+   130 T split?.PreferredWidth > limit
+   130 F split?.PreferredWidth > limit
+   130 B return [row.Text];
+   131 T split is not null
+   131 F split is not null
+   131 B return split.Parts!;
+   126 B { // A space before an identifier is a stronger boundary than ICU's // character-by-charac
+   139 T parts.Count > 1
+   148 F rows.Step is null
+   157 T key == RowKey.Step
+   157 B return row;
+   169 T layout.Sigil.TitleAnchor
+   179 T gridWidth is null
+   179 F gridWidth is null
+   180 T singleLine is null
+   180 F singleLine is null
+   181 T singleLine == "title"
+   181 F singleLine == "title"
+   181 T key != RowKey.Title
+   181 F key != RowKey.Title
+   181 T singleLine is null
+   181 F singleLine is null
+   184 T singleLine == "rows"
+   184 F singleLine == "rows"
+   187 T gridWidth is null
+   187 F gridWidth is null
+   189 T TextFit.MinimumNodeTextWidth(detail.Text, detailMinimum) > TextFit.AvailableNodeTextWidth(
+   189 F TextFit.MinimumNodeTextWidth(detail.Text, detailMinimum) > TextFit.AvailableNodeTextWidth(
+   194 T key == RowKey.Sublabel
+   194 F key == RowKey.Sublabel
+   194 T detailTooWide
+   194 F detailTooWide
+   195 T row.Length is null
+   195 F row.Length is null
+   195 T !exceedsSlot
+   195 F !exceedsSlot
+   195 B return row;
+   196 T width < max
+   196 F width < max
+   196 T !AllowWrap(key)
+   196 F !AllowWrap(key)
+   196 B return row;
+   197 T exceedsSlot
+   197 F exceedsSlot
+   199 T parts.Count > 2
+   199 F parts.Count > 2
+   199 T width + 4 > max
+   199 F width + 4 > max
+   199 B parts = CardLines(key == RowKey.Title, row, limit, wordBoundaries: false);
+   200 T parts.Count != 2
+   200 F parts.Count != 2
+   200 B return row;
+   207 T singleLine == "all"
+   207 F singleLine == "all"
+   207 T layout.Sigil.TitleAnchor
+   207 F layout.Sigil.TitleAnchor
+   206 T rows.All.Any(row => row.Length is not null)
+   206 F rows.All.Any(row => row.Length is not null)
+   208 T !AllowWrap(RowKey.Sublabel)
+   208 F !AllowWrap(RowKey.Sublabel)
+   208 T detailTooWide
+   208 F detailTooWide
+   209 T titleLines.Any(line => Utils.TextUnits(line) * 6.8 > width + 6)
+   209 F titleLines.Any(line => Utils.TextUnits(line) * 6.8 > width + 6)
+   206 T width < max
+   206 F width < max
+   209 B continue;
+   211 T sigil.TitleAnchor
+   211 F sigil.TitleAnchor
+   211 T rows.Title.Parts is not null
+   211 F rows.Title.Parts is not null
+   212 T !sigil.TitleAnchor
+   212 F !sigil.TitleAnchor
+   212 T extra > 0
+   212 F extra > 0
+   212 B sigil = sigil with { Y = sigil.Y + extra / 2 };
+   211 B sigil = sigil with { Y = sigil.Y + RowLeading / 2 };
+   225 T singleLine is null
+   225 F singleLine is null
+   225 T compact
+   225 F compact
+   232 T width == minimum
+   232 F width == minimum
+   236 T compact
+   236 F compact
+   236 T singleLine == "rows"
+   236 F singleLine == "rows"
+   236 T !uniformWidth
+   236 F !uniformWidth
+   237 T compact
+   237 F compact
+   237 T uniformWidth
+   237 F uniformWidth
+   237 T compactRows
+   237 F compactRows
+   238 T compactRows
+   238 F compactRows
+   242 T uniformWidth
+   242 F uniformWidth
+   242 T wideGroups.Contains(WidthGroup(node))
+   242 F wideGroups.Contains(WidthGroup(node))
+   243 T width == Num(node, "width")
+   243 F width == Num(node, "width")
+   245 T uniformWidth
+   245 F uniformWidth
+   245 T wide >= 160
+   245 F wide >= 160
+   254 B laneHeights.Set(IdKey(node["lane"]), Math.Max(Num(node, "height"), laneHeights.Get(IdKey(n
+   255 T uniform
+   255 F uniform
+   255 B node["height"] = uniform ? tallest : laneHeights.Get(IdKey(node["lane"]));
+   277 T feedback.AlignHandoffs
+   277 F feedback.AlignHandoffs
+   277 T joinProbe is { Used: true }
+   277 F joinProbe is { Used: true }
+   277 T !hasPhases
+   277 F !hasPhases
+   280 T feedback.AlignHandoffs
+   280 F feedback.AlignHandoffs
+   280 T joinProbe is not { Used: true }
+   280 F joinProbe is not { Used: true }
+   282 T spaced
+   282 F spaced
+   282 T joinProbe?.Rising is not null
+   282 F joinProbe?.Rising is not null
+   284 T joinProbe?.BottomBypass is not null
+   284 F joinProbe?.BottomBypass is not null
+   287 T uniformWidth
+   287 F uniformWidth
+   288 B { // Preserve some breathing room around short titles, then try the // exact measured maxi
+   294 T hasDetails
+   294 F hasDetails
+   294 B tiers.Add(new("all", Compact: true));
+   296 T hasDetails
+   296 F hasDetails
+   296 B tiers.Add(new("rows", Compact: true));
+   306 B { var cards = ById(nodes); foreach (var (id, branch) in forkRows.Entries) { var (fork, sid
+   324 B node["height"] = Math.Max(Num(node, "height"), (fan.Sources.Count - 1) * HardRouteRhythm.I
+   322 B { if (sharedDrops.Get(IdKey(node["id"])) is { } fan) node["height"] = Math.Max(Num(node, "
+   320 B { foreach (var node in nodes) { if (sharedDrops.Get(IdKey(node["id"])) is { } fan) node["h
+   327 T tier.Compact
+   327 F tier.Compact
+   327 T !tier.UniformWidth
+   327 F !tier.UniformWidth
+   327 T nodes.All(node => Num(node, "width") == 92)
+   327 F nodes.All(node => Num(node, "width") == 92)
+   327 B continue;
+   330 T tier.Compact
+   330 F tier.Compact
+   334 T tight < BaselinePitch
+   334 F tight < BaselinePitch
+   331 T joinProbe?.BranchTracks is not null
+   331 F joinProbe?.BranchTracks is not null
+   332 B { var tight = Js.MaxOf(nodes.Select(node => Num(node, "width"))) + HardRouteRhythm.Endpoin
+   340 T width <= SublabelCanvasLimit
+   340 F width <= SublabelCanvasLimit
+   340 B return (nodes, plan);
+   341 T plan.BalanceMargins
+   341 F plan.BalanceMargins
+   342 T width <= limit
+   342 F width <= limit
+   342 B return (nodes, plan with { BalanceMargins = true });
+   345 T tier.Compact
+   345 F tier.Compact
+   345 T tier.SingleLine == "rows"
+   345 F tier.SingleLine == "rows"
+   345 T width <= limit + sparePadding
+   345 F width <= limit + sparePadding
+   348 T Width(nodes, tight) <= SublabelCanvasLimit
+   348 F Width(nodes, tight) <= SublabelCanvasLimit
+   348 B return (nodes, tight);
+   346 B { var tight = plan with { BalanceMargins = true, TightMargins = true }; if (Width(nodes, t
+   337 B { var plan = feedback with { RankPitch = rankPitch, Compact = tier.Compact }; var width = 
+   303 B { var nodes = HarmonizeWorkflowCards(w.Nodes, widths, tier.SingleLine, tier.UniformWidth, 
+   354 T joinProbe is not null
+   354 F joinProbe is not null
+   354 T w.MainPath is { Count: > 0 }
+   354 F w.MainPath is { Count: > 0 }
+   354 T w.Lanes.Count >= 3
+   354 F w.Lanes.Count >= 3
+   355 T !hasPhases
+   355 F !hasPhases
+   355 T w.Groups is not { Count: > 0 }
+   355 F w.Groups is not { Count: > 0 }
+   355 T !w.Meta["viewBox"].Truthy()
+   355 F !w.Meta["viewBox"].Truthy()
+   359 T Width(nodes, plan) <= SublabelCanvasLimit
+   359 F Width(nodes, plan) <= SublabelCanvasLimit
+   360 B { joinProbe.Used = true; return (nodes, plan); }
+   356 B { var nodes = HarmonizeWorkflowCards(w.Nodes, widths, uniformWidth: true); var plan = feed
+   367 T joinProbe?.RecoveryJoins is not null
+   367 F joinProbe?.RecoveryJoins is not null
+   370 T feedback.AlignHandoffs
+   370 F feedback.AlignHandoffs
+   370 T w.Lanes.Count >= 3
+   370 F w.Lanes.Count >= 3
+   370 T !hasPhases
+   370 F !hasPhases
+   370 T !w.Meta["viewBox"].Truthy()
+   370 F !w.Meta["viewBox"].Truthy()
+   376 T Width(nodes, plan) <= SublabelCanvasLimit
+   376 F Width(nodes, plan) <= SublabelCanvasLimit
+   376 B return (nodes, plan);
+   373 T Width(nodes, fallback) > SublabelCanvasLimit
+   373 F Width(nodes, fallback) > SublabelCanvasLimit
+   374 B { var plan = fallback with { CompactLabels = true }; if (Width(nodes, plan) <= SublabelCan
+   371 B { var nodes = MeasureAutomaticCards(w.Nodes, widths); if (Width(nodes, fallback) > Sublabe
+   409 F double.IsFinite(authored)
+   437 T sizes.Count == 0
+## WorkflowCompilation 51 of 160
+   251 T SameLane(from, to)
+   258 T StrictEquals(to, edge["to"])
+   258 F StrictEquals(to, edge["to"])
+   267 T steps.EdgeSteps.Has(edge)
+   267 F steps.EdgeSteps.Has(edge)
+   267 T steps.EdgeSteps.Get(edge) < path.Count
+   267 F steps.EdgeSteps.Get(edge) < path.Count
+   268 T layout.AutomaticSpacing
+   268 T Main(left)
+   268 F Main(left)
+   268 T Main(right)
+   268 F Main(right)
+   268 B return HardRouteRhythm.Interior;
+   328 F !changeReview.FixedEmphasisMarkers
+   384 T frames.Has(IdKey(lane["id"]))
+   384 F frames.Has(IdKey(lane["id"]))
+   457 T !discoverFixes
+   457 B return false;
+   466 T verifyRenderedSvg is null
+   653 F TextFit.MinimumNodeTextWidth(node.Source.Str("tag"), WorkflowCards.NodeFonts.TagMinimum) <
+   757 T !ReferenceEquals(folded.Phase, phase)
+   757 F !ReferenceEquals(folded.Phase, phase)
+   950 F edgeIndexByEdge.Has(edge)
+   970 T edge.Str("role") == "error"
+   970 F edge.Str("role") == "error"
+   970 T points.Count < 3
+   970 F points.Count < 3
+   970 T layout.ColumnFrames is not null
+   970 F layout.ColumnFrames is not null
+   970 B return false;
+   974 T Math.Max(from.Cy, to.Cy) >= top
+   974 F Math.Max(from.Cy, to.Cy) >= top
+   974 T Math.Min(from.Cy, to.Cy) <= bottom
+   974 F Math.Min(from.Cy, to.Cy) <= bottom
+   974 B return false;
+   975 T point.Y > top
+   975 F point.Y > top
+   975 T point.Y < bottom
+   975 F point.Y < bottom
+   975 T point.X > layout.LaneX
+   975 F point.X > layout.LaneX
+   975 T point.X < LaneRight
+   975 F point.X < LaneRight
+   1004 T planned.Crowded
+   1004 F planned.Crowded
+   1004 T DetoursIntoException(edge, from!, to!, planned.Points)
+   1004 F DetoursIntoException(edge, from!, to!, planned.Points)
+   1005 B tracks.Index ??= sourceEdges.Get(edge);
+   1021 F slides.Has(edge)
+   1022 F cached.Lx == at.X
+   1022 F cached.Ly == at.Y
+## WorkflowCompilation.Candidates 731 of 1790
+   36 T layout.AutomaticSpacing
+   47 B { var card = nodes.Get(id)!; x = Math.Max(x, card.X + card.Width + HardRouteRhythm.Interio
+   61 T row >= 0
+   61 F row >= 0
+   61 T row < workflow.Lanes.Count
+   61 F row < workflow.Lanes.Count
+   93 T !double.IsFinite(point.X)
+   93 T !double.IsFinite(point.Y)
+   93 B return false;
+   138 T columnTracks
+   138 T vertical
+   138 F vertical
+   140 F parallelTracks
+   165 F !workflow.Auto
+   165 T layout.ColumnFrames is not null
+   165 F layout.ColumnFrames is not null
+   169 T Math.Max(a.Y, b.Y) >= frame.Y
+   169 F Math.Max(a.Y, b.Y) >= frame.Y
+   169 T Math.Min(a.Y, b.Y) <= frame.Y + frame.Height
+   169 F Math.Min(a.Y, b.Y) <= frame.Y + frame.Height
+   170 T Math.Min(Math.Abs(a.X - frame.X), Math.Abs(a.X - frame.X - frame.Width)) < gap
+   170 F Math.Min(Math.Abs(a.X - frame.X), Math.Abs(a.X - frame.X - frame.Width)) < gap
+   171 T Math.Max(a.X, b.X) >= frame.X
+   171 F Math.Max(a.X, b.X) >= frame.X
+   171 T Math.Min(a.X, b.X) <= frame.X + frame.Width
+   171 F Math.Min(a.X, b.X) <= frame.X + frame.Width
+   172 T Math.Min(Math.Abs(a.Y - frame.Y), Math.Abs(a.Y - frame.Y - frame.Height)) < gap
+   172 F Math.Min(Math.Abs(a.Y - frame.Y), Math.Abs(a.Y - frame.Y - frame.Height)) < gap
+   168 T a.X == b.X
+   168 F a.X == b.X
+   180 T workflow.Auto
+   180 T layout.ColumnFrames is null
+   180 F layout.ColumnFrames is null
+   180 T side == "right"
+   180 F side == "right"
+   182 T !layoutFeedback.RelaxLaneEscape
+   182 F !layoutFeedback.RelaxLaneEscape
+   182 T stub.X > LaneRight - HardRouteRhythm.Interior
+   182 F stub.X > LaneRight - HardRouteRhythm.Interior
+   183 T layout.AutomaticSpacing
+   183 F layout.AutomaticSpacing
+   183 T stub.X >= LaneRight
+   183 F stub.X >= LaneRight
+   183 T tight
+   183 F tight
+   183 B stub = stub with { X = Math.Max(stub.X, LaneRight + HardRouteRhythm.Interior) };
+   181 B { var tight = !layoutFeedback.RelaxLaneEscape && stub.X > LaneRight - HardRouteRhythm.Inte
+   185 F !layoutFeedback.RelaxExceptionOutline
+   185 T NearExceptionOutline(stub, stub)
+   186 T side == "left"
+   186 F side == "left"
+   186 B stub = stub with { X = side == "left" ? layout.LaneX - HardRouteRhythm.Interior : OutsideR
+   290 F !HasLabel(edge)
+   307 T evidence is null
+   307 B return;
+   421 T nearFrames.Count == 0
+   421 B return true;
+   429 F !layout.AutomaticSpacing
+   429 T points.Count < 4
+   429 F points.Count < 4
+   435 T a.X == b.X
+   435 F a.X == b.X
+   439 T Ax(start, axis) == Ax(end, axis)
+   439 F Ax(start, axis) == Ax(end, axis)
+   439 T Math.Max(Ax(a, axis), Ax(b, axis)) <= Math.Min(Ax(start, axis), Ax(end, axis))
+   439 F Math.Max(Ax(a, axis), Ax(b, axis)) <= Math.Min(Ax(start, axis), Ax(end, axis))
+   440 T Math.Min(Ax(a, axis), Ax(b, axis)) >= Math.Max(Ax(start, axis), Ax(end, axis))
+   440 F Math.Min(Ax(a, axis), Ax(b, axis)) >= Math.Max(Ax(start, axis), Ax(end, axis))
+   440 B continue;
+   437 B { var (start, end) = (border.Start, border.End); if (Ax(start, axis) == Ax(end, axis) || M
+   451 F own.X + own.Width >= 0
+   451 F own.Y + own.Height >= 0
+   473 T layout.AutomaticSpacing
+   505 T !V2
+   505 B continue;
+   508 T layout.AutomaticSpacing
+   508 T layout.NodeOffsets is null
+   508 F layout.NodeOffsets is null
+   512 T workflow.Auto
+   512 F !workflow.Auto
+   512 F V2
+   516 F !workflow.Auto
+   547 T from is null
+   547 T to is null
+   558 T from.Cy == to.Cy
+   561 T layout.AutomaticSpacing
+   561 T from.Cy < to.Cy
+   561 F from.Cy < to.Cy
+   561 T StrictEquals(link["from"], edge["to"])
+   561 F StrictEquals(link["from"], edge["to"])
+   562 F !rising
+   563 T rising
+   564 F step is not null
+   599 T drop
+   602 T drop
+   603 B { var turn = new Pt(end.X, start.Y); return (fromSide, toSide, [start, turn, end], (start,
+   636 T to.Id == FinalJoin?.Id
+   636 T StrictEquals(Lane(from), LastLane["id"])
+   636 F StrictEquals(Lane(from), LastLane["id"])
+   636 T points[^1].X < InnerReturnX - 0.0001
+   636 F points[^1].X < InnerReturnX - 0.0001
+   636 B return 1;
+   639 T points[^1].Y != to.Y + to.Height
+   639 F points[^1].Y != to.Y + to.Height
+   639 T points[^1].X >= to.Cx
+   639 F points[^1].X >= to.Cx
+   639 T probe?.InnerArrivals?.Get(from.Id) == to.Id
+   639 B return 1;
+   640 T layout.TopTracks.Any(track => ReferenceEquals(track, edge))
+   640 T BranchTracks?.Get(from.Id)?.To == to.Id
+   641 T BottomBypass?.From == from.Id
+   641 T BottomBypass.To == to.Id
+   641 F BottomBypass.To == to.Id
+   641 T !search.ReservedApproaches.Contains(points)
+   641 F !search.ReservedApproaches.Contains(points)
+   641 B return 1;
+   643 T Truthy(drops?.Get(from.Id)?.Local)
+   644 T points.Count > 2
+   644 F points.Count > 2
+   644 T !search.ReservedApproaches.Contains(points)
+   644 F !search.ReservedApproaches.Contains(points)
+   644 B return 1;
+   653 T layout.AutomaticSpacing
+   653 T from.Cy < to.Cy
+   653 F from.Cy < to.Cy
+   653 T Row(Lane(to)) > Row(Lane(from)) + 1
+   653 F Row(Lane(to)) > Row(Lane(from)) + 1
+   656 T edge.ContainsKey("bias")
+   658 F !drop
+   664 T Col(source) == Col(from)
+   664 F Col(source) == Col(from)
+   664 T source.Cy > from.Cy
+   664 F source.Cy > from.Cy
+   664 T source.Cy < to.Cy
+   664 F source.Cy < to.Cy
+   664 T SameLane(target, from)
+   664 F SameLane(target, from)
+   664 T drop
+   664 B return Col(source) == Col(from) && source.Cy > from.Cy && source.Cy < to.Cy && SameLane(ta
+   666 F !incoming.ContainsKey("bias")
+   666 F !Geometry.HasAuthoredLabelPlacement(incoming)
+   668 F !incoming.ContainsKey("bias")
+   670 F !incoming.ContainsKey("bias")
+   676 F eligible.Count <= 8
+   741 F steps.EdgeSteps.Has(edge)
+   742 T workflow.Auto
+   742 T layout.ColumnFrames is null
+   742 F layout.ColumnFrames is null
+   742 T from.Cy < to.Cy
+   742 F from.Cy < to.Cy
+   743 T edge.Str("role") == "error"
+   743 F edge.Str("role") == "error"
+   743 T LaneAt(Row(Lane(to)))?.Str("variant") == "exception"
+   743 F LaneAt(Row(Lane(to)))?.Str("variant") == "exception"
+   743 T Row(Lane(to)) > Row(Lane(from)) + 1
+   743 F Row(Lane(to)) > Row(Lane(from)) + 1
+   744 T main
+   744 F main
+   749 T workflow.Auto
+   749 T layout.ColumnFrames is null
+   749 F layout.ColumnFrames is null
+   752 T NearExceptionOutline(points[i], points[i + 1])
+   752 F NearExceptionOutline(points[i], points[i + 1])
+   752 B exceptionOutlineDeficit += 1;
+   750 B { for (var i = 1; i < points.Count - 2; i++) if (NearExceptionOutline(points[i], points[i 
+   770 T workflow.Auto
+   770 T !layoutFeedback.RelaxLaneEscape
+   770 F !layoutFeedback.RelaxLaneEscape
+   772 T layout.ColumnFrames is null
+   772 F layout.ColumnFrames is null
+   772 T from.Cy > to.Cy
+   772 F from.Cy > to.Cy
+   772 T main
+   772 F main
+   772 T edge.Str("role") == "return"
+   772 F edge.Str("role") == "return"
+   772 T to.Id == FinalJoin?.Id
+   772 F to.Id == FinalJoin?.Id
+   773 T drop
+   773 F drop
+   773 T climb
+   773 F climb
+   775 T layout.InsetBottomTracks
+   775 F layout.InsetBottomTracks
+   775 T SameLane(from, to)
+   775 F SameLane(from, to)
+   776 T drop
+   776 F drop
+   776 T local
+   776 F local
+   776 B laneEscapePx = Math.Max(laneEscapePx, Math.Max(lanes.LaneTop(Lane(from)) - minY, maxY - la
+   779 T drop
+   779 F drop
+   779 T !WorkflowModel.Truthy(laneEscapePx)
+   779 F !WorkflowModel.Truthy(laneEscapePx)
+   779 B captionDeficit = Js.MaxOf([ 0, layout.LaneX + LaneLabelGap - box.X, box.X + box.Width + La
+   771 B { var climb = layout.ColumnFrames is null && from.Cy > to.Cy && (main || edge.Str("role") 
+   798 F directLength > 0
+   817 T layout.AutomaticSpacing
+   828 T down
+   836 T Truthy(layoutFeedback.JoinProbe?.SharedDrops?.Get(from.Id)?.Local)
+   836 T fromSide == "right"
+   836 F fromSide == "right"
+   836 T toSide == "bottom"
+   836 F toSide == "bottom"
+   836 T Row(Lane(from)) > Row(Lane(to)) + 1
+   836 F Row(Lane(from)) > Row(Lane(to)) + 1
+   841 T Col(node) == Col(to)
+   841 F Col(node) == Col(to)
+   841 T node.Cy > to.Cy
+   841 F node.Cy > to.Cy
+   841 T node.Cy < from.Cy
+   841 F node.Cy < from.Cy
+   841 B right = Math.Max(right, node.X + node.Width);
+   841 B if (Col(node) == Col(to) && node.Cy > to.Cy && node.Cy < from.Cy) right = Math.Max(right, 
+   845 T HasLabel(edge)
+   845 F HasLabel(edge)
+   845 B search.CandidateLabels[path] = new(x - CaptionWidth(edge) / 2 - LaneLabelGap, lanes.LaneTo
+   837 B { var next = LaneAt(Row(Lane(to)) + 1)!; var right = Math.Max(start.X, to.X + to.Width); f
+   876 F !layout.AutomaticSpacing
+   876 T layout.ColumnFrames is not null
+   876 F layout.ColumnFrames is not null
+   876 T SameLane(from, to)
+   876 F SameLane(from, to)
+   880 T HasLabel(edge)
+   880 F HasLabel(edge)
+   880 B search.CandidateLabels[points] = new(x, y + CenterBaseline);
+   885 T right
+   885 F right
+   885 T fromSide == "left"
+   885 F fromSide == "left"
+   885 T fromSide == toSide
+   885 F fromSide == toSide
+   886 T right
+   886 F right
+   887 T right
+   887 F right
+   888 T sameSide
+   888 F sameSide
+   888 T HasLabel(edge)
+   888 F HasLabel(edge)
+   891 T bypassed.From == from.Id
+   891 F bypassed.From == from.Id
+   891 T bypassed.To == to.Id
+   891 F bypassed.To == to.Id
+   891 T fromSide == "bottom"
+   891 F fromSide == "bottom"
+   893 T from.Cy > to.Cy
+   893 F from.Cy > to.Cy
+   893 T toSide == "right"
+   893 F toSide == "right"
+   897 T viaRight
+   897 F viaRight
+   898 T viaRight
+   898 F viaRight
+   898 T toSide == "bottom"
+   898 F toSide == "bottom"
+   898 T x <= laneRight - interior
+   898 F x <= laneRight - interior
+   902 T outer > 0
+   902 F outer > 0
+   903 T below is not null
+   903 F below is not null
+   904 T viaRight
+   904 F viaRight
+   899 B { // Keep the shortcut's caption by its arrow, separate from the // recovery captions on t
+   892 B { var viaRight = from.Cy > to.Cy && toSide == "right"; var last = LastLane; var outer = by
+   917 T HasLabel(edge)
+   917 F HasLabel(edge)
+   917 T bothSides
+   917 F bothSides
+   917 B Bypass([.. points], x - offset, y);
+   921 T sameSide
+   921 F sameSide
+   921 T Col(from) == Col(to)
+   921 F Col(from) == Col(to)
+   921 T inset >= OuterTrackInset
+   921 F inset >= OuterTrackInset
+   921 T !(layoutFeedback.JoinProbe?.SharedDrops?.Has(from.Id) ?? false)
+   921 F !(layoutFeedback.JoinProbe?.SharedDrops?.Has(from.Id) ?? false)
+   922 T right
+   922 F right
+   922 B Climb(sideX, right ? clearance : -clearance);
+   925 T edge.Str("role") == "return"
+   925 F edge.Str("role") == "return"
+   925 T sameSide
+   925 F sameSide
+   925 T right
+   925 F right
+   925 T rightmostNodeEdge + 2 * interior <= laneRight
+   925 F rightmostNodeEdge + 2 * interior <= laneRight
+   926 B { var x = rightmostNodeEdge + interior; Climb(x, -clearance, x + 2 * clearance <= laneRigh
+   932 T Col(from) > Col(to)
+   932 F Col(from) > Col(to)
+   932 T fromSide == "top"
+   932 F fromSide == "top"
+   932 T toSide == "top"
+   932 F toSide == "top"
+   932 T StrictEquals(Lane(to), workflow.Lanes[0]["id"])
+   932 F StrictEquals(Lane(to), workflow.Lanes[0]["id"])
+   933 B candidates.Add(new("top-corridor", Via: CorridorViaY(start, end, fromSide, toSide, to.Y - 
+   936 T fromSide == "top"
+   936 F fromSide == "top"
+   936 T toSide == "right"
+   936 F toSide == "right"
+   936 T Col(from) < Col(to)
+   936 F Col(from) < Col(to)
+   936 T StrictEquals(Lane(from), LastLane["id"])
+   936 F StrictEquals(Lane(from), LastLane["id"])
+   936 T end.X + 2 * interior <= laneRight
+   936 F end.X + 2 * interior <= laneRight
+   937 B candidates.Add(new("vertical-bypass", Via: CorridorViaX(start, end, fromSide, toSide, end.
+   909 T from.Cy >= to.Cy
+   909 F from.Cy >= to.Cy
+   910 B { void Climb(double x, double offset, bool bothSides = true) { var below = LaneAt(Row(Lane
+   948 T includeSourceRow
+   948 F includeSourceRow
+   948 T SameLane(node, from)
+   948 F SameLane(node, from)
+   948 T node.Cy > from.Cy
+   948 F node.Cy > from.Cy
+   948 T node.Cy < to.Cy
+   948 F node.Cy < to.Cy
+   948 B edgeX = Math.Max(edgeX, node.X + node.Width);
+   948 B if (node.Cy < to.Cy && (node.Cy > from.Cy || (includeSourceRow && SameLane(node, from)))) 
+   953 T !adjacent
+   953 F !adjacent
+   953 T LaneAt(targetRow)!.Str("variant") == "exception"
+   953 F LaneAt(targetRow)!.Str("variant") == "exception"
+   954 T longExit
+   954 F longExit
+   954 T Col(from) > Col(to)
+   954 F Col(from) > Col(to)
+   955 T leftDrop
+   955 F leftDrop
+   955 T fromSide == "left"
+   955 F fromSide == "left"
+   955 T toSide == "right"
+   955 F toSide == "right"
+   956 B { var x = end.X + interior; Bypass([start, new(x, start.Y), new(x, end.Y), end], x, GapYBe
+   963 T longExit
+   963 F longExit
+   963 T right
+   963 F right
+   963 T toSide == "left"
+   963 F toSide == "left"
+   963 T HasLabel(edge)
+   963 F HasLabel(edge)
+   963 T span >= 2 * interior
+   963 F span >= 2 * interior
+   963 T span < CaptionWidth(edge)
+   963 F span < CaptionWidth(edge)
+   964 B { var x = (start.X + end.X) / 2; Bypass([start, new(x, start.Y), new(x, end.Y), end], x, G
+   970 T Col(from) != Col(to)
+   970 F Col(from) != Col(to)
+   970 T fromSide == "bottom"
+   970 F fromSide == "bottom"
+   970 T toSide == "top"
+   970 F toSide == "top"
+   970 T !adjacent
+   970 F !adjacent
+   974 T leftDrop
+   974 F leftDrop
+   974 B Bypass([start, new(start.X, first), new(end.X, first), end], (start.X + end.X) / 2, first)
+   976 T x > start.X
+   976 F x > start.X
+   976 T x <= laneRight - interior
+   976 F x <= laneRight - interior
+   977 B Bypass([start, new(start.X, first), new(x, first), new(x, last), new(end.X, last), end], (
+   971 B { var first = GapYBetween(Lane(from), next["id"]); var last = GapYBetween(previous["id"], 
+   984 T toSide == "top"
+   984 F toSide == "top"
+   984 T !adjacent
+   984 F !adjacent
+   984 T Col(from) < Col(to)
+   984 F Col(from) < Col(to)
+   984 T IndependentAutomaticRoute(edge)
+   984 F IndependentAutomaticRoute(edge)
+   989 T x > to.Cx
+   989 F x > to.Cx
+   989 T x <= to.X + to.Width - interior
+   989 F x <= to.X + to.Width - interior
+   989 T AutomaticPortClearance(edge, to, toSide)(new(x, to.Y))
+   989 F AutomaticPortClearance(edge, to, toSide)(new(x, to.Y))
+   990 B { var y = from.Y - interior; Bypass([start, new(start.X, y), new(x, y), new(x, to.Y)], (st
+   985 B { // A compact final column can overlap the return shaft above. // Land off center to leav
+   979 T fromSide == "top"
+   979 F fromSide == "top"
+   980 B { // A straight return may divide the inter-lane gap. Try the free // space above the sour
+   999 T right
+   999 F right
+   1000 T right
+   1000 F right
+   1002 T inset < OuterTrackInset
+   1002 F inset < OuterTrackInset
+   1005 T right
+   1005 F right
+   1005 T !adjacent
+   1005 F !adjacent
+   1008 T inner > x
+   1008 F inner > x
+   1008 T inner <= laneRight - interior
+   1008 F inner <= laneRight - interior
+   1008 B tracks.Add(inner);
+   1006 B { var inner = RightEdge(false) + interior; if (inner > x && inner <= laneRight - interior)
+   1017 T !StrictEquals(other["from"], from.Source["id"])
+   1017 F !StrictEquals(other["from"], from.Source["id"])
+   1017 T !HasLabel(other)
+   1017 F !HasLabel(other)
+   1018 T !StrictEquals(Lane(sibling), next["id"])
+   1018 F !StrictEquals(Lane(sibling), next["id"])
+   1018 B return false;
+   1019 T straight[0].X != straight[1].X
+   1019 F straight[0].X != straight[1].X
+   1019 B return false;
+   1021 T space >= 0
+   1021 F space >= 0
+   1021 T space < InlineLabelInset
+   1021 F space < InlineLabelInset
+   1015 T HasLabel(edge)
+   1015 F HasLabel(edge)
+   1022 B Bypass([.. points], track - offset, first);
+   1024 T HasLabel(edge)
+   1024 F HasLabel(edge)
+   1024 T !adjacent
+   1024 F !adjacent
+   1025 B { var last = GapYBetween(previous["id"], Lane(to)); Bypass([.. points], track + offset, la
+   1011 B { List<Pt> points = [start, new(track, start.Y), new(track, end.Y), end]; // If two captio
+   996 T sameSide
+   996 F sameSide
+   997 B { var x = sideX; var offset = right ? -clearance : clearance; var outer = right ? OutsideR
+   1033 T fromSide is "top" or "right"
+   1033 F fromSide is "top" or "right"
+   1033 T toSide == "bottom"
+   1033 F toSide == "bottom"
+   1033 T StrictEquals(Lane(to), LastLane["id"])
+   1033 F StrictEquals(Lane(to), LastLane["id"])
+   1038 T fromSide == "top"
+   1038 F fromSide == "top"
+   1034 B { var x = OutsideRight + interior; var y = bottomY + EdgeLabelHeight; var top = start.Y - 
+   1048 F !layout.AutomaticSpacing
+   1048 T layout.ColumnFrames is not null
+   1048 F layout.ColumnFrames is not null
+   1049 T toSide is not ("right" or "bottom")
+   1049 F toSide is not ("right" or "bottom")
+   1050 T !StrictEquals(Lane(from), LastLane["id"])
+   1050 F !StrictEquals(Lane(from), LastLane["id"])
+   1050 T SameLane(from, to)
+   1050 F SameLane(from, to)
+   1050 T from.Cx >= to.Cx
+   1050 F from.Cx >= to.Cx
+   1050 T to.Height < 3 * pitch
+   1050 F to.Height < 3 * pitch
+   1051 T StrictEquals(other["to"], to.Source["id"])
+   1051 F StrictEquals(other["to"], to.Source["id"])
+   1052 T SameLane(source, from)
+   1052 F SameLane(source, from)
+   1052 T source.Cx < to.Cx
+   1052 F source.Cx < to.Cx
+   1055 T !enclosing
+   1055 F !enclosing
+   1055 T sources.Count < 2
+   1055 F sources.Count < 2
+   1055 T sources.Distinct().Count() != sources.Count
+   1055 F sources.Distinct().Count() != sources.Count
+   1055 B return null;
+   1059 T HasLabel(edge)
+   1059 F HasLabel(edge)
+   1059 B search.CandidateLabels[points] = new(x, y + CenterBaseline);
+   1066 T sources.Count > 2
+   1066 F sources.Count > 2
+   1066 T inside
+   1066 F inside
+   1068 T toSide != "bottom"
+   1068 F toSide != "bottom"
+   1068 T to.Width < (sources.Count + 1) * pitch
+   1068 F to.Width < (sources.Count + 1) * pitch
+   1068 B return null;
+   1072 T enclosing
+   1072 F enclosing
+   1073 T level > 0
+   1073 F level > 0
+   1073 T fromSide != (level > 0 ? "bottom" : "right")
+   1073 F fromSide != (level > 0 ? "bottom" : "right")
+   1073 B return null;
+   1074 T level > 0
+   1074 F level > 0
+   1075 T inside
+   1075 F inside
+   1076 T to.Id == FinalJoin?.Id
+   1076 F to.Id == FinalJoin?.Id
+   1077 T left + sources.Count * spacing > to.X + to.Width + 0.0001
+   1077 F left + sources.Count * spacing > to.X + to.Width + 0.0001
+   1077 B return null;
+   1079 T !AutomaticPortClearance(edge, from, fromSide)(first)
+   1079 F !AutomaticPortClearance(edge, from, fromSide)(first)
+   1079 T !AutomaticPortClearance(edge, to, toSide)(last)
+   1079 F !AutomaticPortClearance(edge, to, toSide)(last)
+   1079 B return null;
+   1080 T level == 0
+   1080 F level == 0
+   1080 B return new("horizontal-then-vertical", Points: [first, new(last.X, first.Y), last]);
+   1081 T inside
+   1081 F inside
+   1067 B { if (toSide != "bottom" || to.Width < (sources.Count + 1) * pitch) return null; var rank 
+   1089 T StrictEquals(other["from"], to.Source["id"])
+   1089 F StrictEquals(other["from"], to.Source["id"])
+   1089 T routed[0].X == to.X + to.Width
+   1089 F routed[0].X == to.X + to.Width
+   1090 T occupied
+   1090 F occupied
+   1090 T !outer
+   1090 F !outer
+   1091 T bottom
+   1091 F bottom
+   1091 T toSide != (bottom ? "bottom" : "right")
+   1091 F toSide != (bottom ? "bottom" : "right")
+   1091 B return null;
+   1092 T outer
+   1092 F outer
+   1092 T occupied
+   1092 F occupied
+   1092 T bottom
+   1092 F bottom
+   1093 T !AutomaticPortClearance(edge, to, toSide)(port)
+   1093 F !AutomaticPortClearance(edge, to, toSide)(port)
+   1093 B return null;
+   1095 T Col(node) == Col(to)
+   1095 F Col(node) == Col(to)
+   1095 T node.Cy >= to.Cy
+   1095 F node.Cy >= to.Cy
+   1096 T right + 2 * pitch >= LaneRight
+   1096 F right + 2 * pitch >= LaneRight
+   1096 T outer
+   1096 F outer
+   1097 T outer
+   1097 F outer
+   1099 T bottom
+   1099 F bottom
+   1107 T track.To != to.Id
+   1107 F track.To != to.Id
+   1107 T fromSide != toSide
+   1107 F fromSide != toSide
+   1107 T Truthy(track.Above)
+   1107 F Truthy(track.Above)
+   1107 T fromSide != (Truthy(track.Above) ? "top" : "bottom")
+   1107 F fromSide != (Truthy(track.Above) ? "top" : "bottom")
+   1112 T above
+   1112 F above
+   1112 B start = start with { X = start.X + from.Width / 4 };
+   1113 T !SameLane(from, card)
+   1113 F !SameLane(from, card)
+   1113 B end = end with { X = end.X - to.Width / 4 };
+   1114 T above
+   1114 F above
+   1115 T !AutomaticPortClearance(edge, from, fromSide)(start)
+   1115 F !AutomaticPortClearance(edge, from, fromSide)(start)
+   1115 T !AutomaticPortClearance(edge, to, toSide)(end)
+   1115 F !AutomaticPortClearance(edge, to, toSide)(end)
+   1115 B return null;
+   1118 T HasLabel(edge)
+   1118 F HasLabel(edge)
+   1118 B search.CandidateLabels[points] = new((start.X + end.X) / 2, y + CenterBaseline);
+   1128 T rank < 0
+   1128 F rank < 0
+   1128 B return null;
+   1135 T toSide != "left"
+   1135 F toSide != "left"
+   1135 T from.Cx >= to.Cx
+   1135 F from.Cx >= to.Cx
+   1135 B return null;
+   1139 T fromSide == "bottom"
+   1139 F fromSide == "bottom"
+   1139 T Truthy(BranchTracks?.Get(from.Id)?.Below)
+   1139 F Truthy(BranchTracks?.Get(from.Id)?.Below)
+   1139 B start = start with { X = start.X - from.Width / 4 };
+   1144 T outer
+   1144 F outer
+   1148 T outer
+   1148 F outer
+   1144 T fromSide == (outer ? "right" : "left")
+   1144 F fromSide == (outer ? "right" : "left")
+   1145 B { // An alternative can already be using the direct downward port. start = start with { Y 
+   1151 B return null;
+   1143 T fromSide == "bottom"
+   1143 F fromSide == "bottom"
+   1143 B points = [start, new(x, y), new(to.X, y)];
+   1157 T fromSide != "bottom"
+   1157 F fromSide != "bottom"
+   1157 T toSide != "top"
+   1157 F toSide != "top"
+   1157 T endRow <= row + 1
+   1157 F endRow <= row + 1
+   1157 B return null;
+   1165 T HasLabel(edge)
+   1165 F HasLabel(edge)
+   1165 B caption = new(x - CaptionWidth(edge) / 2 - LaneLabelGap, last + CenterBaseline);
+   1133 T rank < count
+   1133 F rank < count
+   1134 B { if (toSide != "left" || from.Cx >= to.Cx) return null; var outer = rank < count - 1; var
+   1155 B { double row = Row(Lane(from)), endRow = Row(Lane(to)); if (fromSide != "bottom" || toSide
+   1167 T !AutomaticPortClearance(edge, from, fromSide)(points[0])
+   1167 F !AutomaticPortClearance(edge, from, fromSide)(points[0])
+   1167 T !AutomaticPortClearance(edge, to, toSide)(points[^1])
+   1167 F !AutomaticPortClearance(edge, to, toSide)(points[^1])
+   1167 B return null;
+   1169 T HasLabel(edge)
+   1169 F HasLabel(edge)
+   1169 B search.CandidateLabels[points] = caption;
+   1180 F to.Width >= 4 * interior
+   1244 F IndependentAutomaticRoute(edge)
+   1258 T sameLane
+   1258 F sameLane
+   1258 T fromSide == "top"
+   1258 F fromSide == "top"
+   1258 T toSide == "top"
+   1258 F toSide == "top"
+   1259 B raw.Add(new("top-corridor", Via: ViaY(entry.Y - interior)));
+   1269 T x >= outsideRight
+   1269 B break;
+   1309 B raw.Add(recovery);
+   1310 B raw.Add(branch);
+   1312 T layout.TopTracks.Count > index
+   1312 T ReferenceEquals(edge, layout.TopTracks[index])
+   1312 F ReferenceEquals(edge, layout.TopTracks[index])
+   1313 T Track(0)
+   1313 T sameLane
+   1313 F sameLane
+   1313 T rising is not null
+   1313 T rising.Entry == from.Id
+   1313 F rising.Entry == from.Id
+   1313 T rising.From == to.Id
+   1313 F rising.From == to.Id
+   1314 T rising is not null
+   1314 T rising.From == from.Id
+   1314 F rising.From == from.Id
+   1314 T rising.To == to.Id
+   1314 F rising.To == to.Id
+   1314 T Track(1)
+   1317 T enclosing
+   1317 T sameLane
+   1317 F sameLane
+   1318 T entering
+   1318 T enclosing
+   1318 T fromSide == "top"
+   1318 F fromSide == "top"
+   1318 T aroundEntry
+   1318 F aroundEntry
+   1318 T toSide == (aroundEntry ? "left" : "top")
+   1318 F toSide == (aroundEntry ? "left" : "top")
+   1321 T entering
+   1321 F entering
+   1321 T aroundEntry
+   1321 F aroundEntry
+   1322 T aroundEntry
+   1322 F aroundEntry
+   1323 T aroundEntry
+   1323 F aroundEntry
+   1324 T rising is null
+   1324 F rising is null
+   1324 B search.ReservedApproaches.Add(points);
+   1325 T HasLabel(edge)
+   1325 F HasLabel(edge)
+   1325 B search.CandidateLabels[points] = new((start.X + x) / 2, y + CenterBaseline);
+   1319 B { var first = Js.MinOf(nodes.Values.Select(node => node.Y)); var y = aroundEntry ? first -
+   1375 T points.Count is not (4 or 6)
+   1378 T x != x2
+   1424 F !layout.AutomaticSpacing
+   1424 T layout.ColumnFrames is not null
+   1424 F layout.ColumnFrames is not null
+   1424 T !HasLabel(edge)
+   1424 F !HasLabel(edge)
+   1424 T points.Count != 4
+   1424 F points.Count != 4
+   1425 T !SameLane(from, to)
+   1425 F !SameLane(from, to)
+   1425 T fromSide != toSide
+   1425 F fromSide != toSide
+   1425 T fromSide is not ("top" or "bottom")
+   1425 F fromSide is not ("top" or "bottom")
+   1425 T !UnpinnedRoute(edge)
+   1425 F !UnpinnedRoute(edge)
+   1428 T fromSide == "top"
+   1428 F fromSide == "top"
+   1431 T label.Y < top
+   1431 F label.Y < top
+   1431 T label.Y >= top + InlineLabelInset
+   1431 F label.Y >= top + InlineLabelInset
+   1431 T fromSide == "top"
+   1431 F fromSide == "top"
+   1431 B return null;
+   1432 T start.Y != end.Y
+   1432 F start.Y != end.Y
+   1432 T Math.Abs(y - border) < label.Height / 2 + InlineLabelInset
+   1432 F Math.Abs(y - border) < label.Height / 2 + InlineLabelInset
+   1433 T Math.Abs(end.X - start.X) < label.Width + 2 * HardRouteRhythm.Interior
+   1433 F Math.Abs(end.X - start.X) < label.Width + 2 * HardRouteRhythm.Interior
+   1433 B return null;
+   1436 T ClearAlternative(edge, arch, from, to, fromSide, toSide, InlineLabelInset)
+   1436 F ClearAlternative(edge, arch, from, to, fromSide, toSide, InlineLabelInset)
+   1467 F !edge["labelAt"].Truthy()
+   1467 F level
+   1474 T !HasLabel(edge)
+   1474 T !level
+   1485 T !RouteClearsSceneLabelObstacles(points, rect)
+   1523 T points.Count == 3
+   1523 F points.Count == 3
+   1523 T points[0].Y == points[1].Y
+   1523 F points[0].Y == points[1].Y
+   1527 T !StrictEquals(next["id"], Lane(to))
+   1527 F !StrictEquals(next["id"], Lane(to))
+   1527 T HasStraightExit(edge, from, to)
+   1527 F HasStraightExit(edge, from, to)
+   1528 B return new(points[1].X, GapYBetween(Lane(from), next["id"]) + CenterBaseline);
+   1524 B { var from = NodeOf(edge["from"])!; var to = NodeOf(edge["to"])!; if (LaneAt(Row(Lane(from
+   1530 F !HasLabelOffset(edge)
+   1543 F double.IsFinite(cx)
+   1563 T layout.AutomaticSpacing
+   1563 T layout.ColumnFrames is null
+   1563 F layout.ColumnFrames is null
+   1563 T SameLane(NodeOf(edge["from"])!, NodeOf(edge["to"])!)
+   1563 F SameLane(NodeOf(edge["from"])!, NodeOf(edge["to"])!)
+   1569 T inset > 0
+   1569 F inset > 0
+   1569 T rect.Y + rect.Height + inset <= points[labelSegment].Y - 4
+   1569 F rect.Y + rect.Height + inset <= points[labelSegment].Y - 4
+   1569 B point = point with { Y = point.Y + inset };
+   1564 B { // On a skip above the row, leave room for both the frame and // pill strokes while keep
+   1595 T !HasLabel(edge)
+   1633 T !HasLabel(other)
+   1656 T HasLabelOffset(edge)
+## WorkflowCompilation.Pins 1 of 34
+   732 B json["leading"] = leading;
+## WorkflowCompilation.Routing 198 of 715
+   376 T HasAny(edge, "labelSegment", "bias")
+   376 T HasAny(other, "labelSegment", "bias")
+   389 T extent / 2 - Math.Abs(offset) < 16
+   389 B return null;
+   390 T !AutomaticPortClearance(relation, node, side)(points[index])
+   390 B return null;
+   395 T cost.Collides
+   395 T WorkflowModel.Truthy(cost.LabelRouteClearanceDeficit)
+   395 T WorkflowModel.Truthy(cost.LaterArrivalBlockCount)
+   396 T WorkflowModel.Truthy(cost.ParallelTrackDeficit)
+   396 B return null;
+   415 T edge.ContainsKey("labelSegment")
+   415 B return null;
+   461 T Col(from) == Col(to)
+   461 F Col(from) == Col(to)
+   461 B continue;
+   463 T path?.Points.Count == 2
+   463 F path?.Points.Count == 2
+   463 T SameLane(from, to)
+   463 F SameLane(from, to)
+   463 T Col(from) > Col(to)
+   463 F Col(from) > Col(to)
+   463 B backward.Set(from, to);
+   464 T path is not null
+   464 F path is not null
+   464 T SameLane(from, to)
+   464 F SameLane(from, to)
+   464 T !IndependentAutomaticRoute(edge)
+   464 F !IndependentAutomaticRoute(edge)
+   464 B continue;
+   465 T !inputs.Has(to.Id)
+   465 F !inputs.Has(to.Id)
+   465 B inputs.Set(to.Id, []);
+   460 B { if (NodeOf(edge["from"]) is not { } from || NodeOf(edge["to"]) is not { } to || Col(from
+   473 T Col(start) > Col(end)
+   473 F Col(start) > Col(end)
+   473 T ReferenceEquals(backward.Get(end), start)
+   473 F ReferenceEquals(backward.Get(end), start)
+   472 T SameLane(start, end)
+   472 F SameLane(start, end)
+   476 B PathFor(edge);
+   492 T StrictEquals(track.To, edge["to"])
+   492 F StrictEquals(track.To, edge["to"])
+   492 B PathFor(edge);
+   492 B if (branchTracks.Get(IdKey(edge["from"])) is { } track && StrictEquals(track.To, edge["to"
+   492 B foreach (var edge in workflow.Edges) if (branchTracks.Get(IdKey(edge["from"])) is { } trac
+   495 T StrictEquals(inner, edge["to"])
+   495 F StrictEquals(inner, edge["to"])
+   495 B PathFor(edge);
+   495 B if (innerArrivals.Get(IdKey(edge["from"])) is { } inner && StrictEquals(inner, edge["to"])
+   495 B foreach (var edge in workflow.Edges) if (innerArrivals.Get(IdKey(edge["from"])) is { } inn
+   500 T StrictEquals(join, e["to"])
+   500 F StrictEquals(join, e["to"])
+   500 T exits.Contains(IdKey(e["from"]))
+   500 F exits.Contains(IdKey(e["from"]))
+   501 T !returns.Any(e => RoutedPoints(e)?.Count == 2)
+   501 F !returns.Any(e => RoutedPoints(e)?.Count == 2)
+   501 B continue;
+   502 B PathFor(edge);
+   512 B PathFor(edge);
+   517 T joins.Has(IdKey(e["to"]))
+   517 F joins.Has(IdKey(e["to"]))
+   517 T drops.Has(IdKey(e["from"]))
+   517 F drops.Has(IdKey(e["from"]))
+   519 B PathFor(edge);
+   523 T StrictEquals(bypass.To, e["from"])
+   523 F StrictEquals(bypass.To, e["from"])
+   523 T StrictEquals(outerJoin, e["to"])
+   523 F StrictEquals(outerJoin, e["to"])
+   523 B PathFor(turn);
+   516 B { var returns = workflow.Edges.Where(e => joins.Has(IdKey(e["to"])) && drops.Has(IdKey(e["
+   507 B { // Reserve the deepest drops first, then the rising arrivals from // below. The short tu
+   530 T StrictEquals(drop.Sources[^1], e["to"])
+   530 F StrictEquals(drop.Sources[^1], e["to"])
+   530 T drop.Branches.Contains(IdKey(e["from"]))
+   530 F drop.Branches.Contains(IdKey(e["from"]))
+   532 B PathFor(edge);
+   535 B PathFor(edge);
+   538 T StrictEquals(target, edge["from"])
+   538 F StrictEquals(target, edge["from"])
+   538 B PathFor(edge);
+   538 B if (StrictEquals(target, edge["from"])) PathFor(edge);
+   538 T Truthy(drop.Local)
+   538 F Truthy(drop.Local)
+   538 B foreach (var edge in workflow.Edges) if (StrictEquals(target, edge["from"])) PathFor(edge)
+   570 T from is null
+   570 T to is null
+   570 T from is null
+   570 F from is null
+   570 T to is null
+   570 F to is null
+   575 T !Has(edge["from"])
+   575 T !Has(edge["to"])
+   598 F sourceEdges.Has(candidate)
+   604 B PathFor(edge!);
+   605 B ReserveJoinTracks(joinProbe);
+   606 T layout.InsetBottomTracks
+   606 T !hasLabelAtOrSegment
+   606 F !hasLabelAtOrSegment
+   606 B ReserveReturnTurns();
+   637 T last.Str("variant") != "exception"
+   637 F last.Str("variant") != "exception"
+   637 T StrictEquals(Lane(NodeOf(edge["to"])!), last["id"])
+   637 F StrictEquals(Lane(NodeOf(edge["to"])!), last["id"])
+   637 T layout.InsetBottomTracks
+   644 T InsetBottomTrack(edge)
+   656 T workflow.Auto
+   662 T CandidateLabelRect(edge, shifted)!.Value.Y < clearTop
+   671 T after.UnrelatedBendContactCount > before.UnrelatedBendContactCount
+   810 T layout.AutomaticSpacing
+   810 T StrictEquals(node.Id, edge["from"])
+   810 F StrictEquals(node.Id, edge["from"])
+   841 T layout.AutomaticSpacing
+   841 T StrictEquals(node.Id, edge["from"])
+   841 F StrictEquals(node.Id, edge["from"])
+   842 T layoutFeedback.JoinProbe?.RecoveryJoins is not null
+   842 T layoutFeedback.JoinProbe?.SharedDrops is not null
+   846 F !departs
+   846 T !verticalSide
+   846 F !verticalSide
+   846 T recovery
+   846 F recovery
+   846 T drop
+   846 F drop
+   866 T departs
+   866 T limit > TrackPitch
+   866 F limit > TrackPitch
+   866 T verticalSide
+   866 F verticalSide
+   866 B TryOffset(Math.Min(limit, verticalSide ? HardRouteRhythm.Interior : 3 * TrackPitch));
+   871 T layout.AutomaticSpacing
+   871 T independent
+   871 F independent
+   871 T verticalSide
+   871 F verticalSide
+   872 T StrictEquals(node.Id, edge["to"])
+   872 F StrictEquals(node.Id, edge["to"])
+   872 T extent / 2 >= HardRouteRhythm.Interior + HardRouteRhythm.Endpoint
+   872 F extent / 2 >= HardRouteRhythm.Interior + HardRouteRhythm.Endpoint
+   875 T StrictEquals(node.Id, entry.Key["to"])
+   875 F StrictEquals(node.Id, entry.Key["to"])
+   875 T entry.Value.Points.Count == 2
+   875 F entry.Value.Points.Count == 2
+   875 T SameLane(NodeOf(entry.Key["from"])!, node)
+   875 F SameLane(NodeOf(entry.Key["from"])!, node)
+   876 T edge.Str("role") == "error"
+   876 F edge.Str("role") == "error"
+   876 T straightArrival
+   876 F straightArrival
+   876 B TryOffset(HardRouteRhythm.Interior);
+   873 B { var straightArrival = (nodeRoutes.Get(node.Id)?.Entries ?? []).Any(entry => StrictEquals
+   879 F limit > 0
+   880 F independent
+   910 T mid == lo
+   910 T mid == hi
+   910 B break;
+   929 T workflow.Auto
+   1058 T layout.AutomaticSpacing
+   1058 T !SameLane(from, to)
+   1058 F !SameLane(from, to)
+   1121 F !(track < 0)
+   1237 T !sourceEdges.Has(edge)
+   1261 F sourceEdges.Has(edge)
+   1303 F !Geometry.HasAuthoredLabelPlacement(edge)
+   1323 F ports.From is null
+   1325 F CompareCost(cost.WithoutPortDisplacement(), centered.Cost) <= 0
+   1507 T !Has(edge["from"])
+   1507 T !Has(edge["to"])
+   1528 T end.X != last.X
+   1530 T !WorkflowModel.Truthy(dy)
+   1574 T automatic
+   1596 T MasksTurn(rect)
+   1596 F MasksTurn(rect)
+   1596 T components.Any(node => Geometry.RectsOverlap(rect, node, InlineLabelInset - 0.0001))
+   1596 F components.Any(node => Geometry.RectsOverlap(rect, node, InlineLabelInset - 0.0001))
+   1595 T automatic
+   1607 T layout.ColumnFrames is not null
+   1607 T automatic
+   1607 F automatic
+   1607 T points.Count > 2
+   1607 F points.Count > 2
+   1614 T x == startX
+   1614 F x == startX
+   1614 T Math.Abs(y - startY) >= height + 2 * gap
+   1614 F Math.Abs(y - startY) >= height + 2 * gap
+   1614 B positions.Add(new(x, (y + startY) / 2 + ascent - height / 2));
+   1608 B { // In column layouts the long section between lanes is vertical. var positions = new Lis
+   1618 T automatic
+   1618 F layout.ColumnFrames is null
+   1618 F points.Count != 2
+   1618 T points[0].Y != points[1].Y
+   1618 F points[0].Y != points[1].Y
+   1640 T Math.Abs(endX - x) >= width + 16
+   1640 T Math.Abs(middle - y) <= height + gap
+   1640 F Math.Abs(middle - y) <= height + gap
+   1640 B inline.Add(new((x + endX) / 2, middle + ascent - height / 2));
+   1667 T marker is null
+   1677 F !Geometry.HasAuthoredLabelPlacement(label.Relation)
+## WorkflowCompilation.Svg 22 of 200
+   19 T layout.AutomaticSpacing
+   129 T layoutFeedback.Rescue
+   129 F layoutFeedback.Rescue
+   128 F hasAbsolutePins
+   157 T workflow.Auto
+   157 T layout.InsetBottomTracks
+   167 T InsetBottomTrack(edge)
+   167 B needsFooter = true;
+   180 F legend.Count > 0
+   173 T needsFooter
+   174 B { var last = workflow.Lanes.Count - 1; var extra = Math.Ceiling(lowest + WorkflowLaneInset
+   200 T layout.ColumnFrames is not null
+   299 F !placed.Any(other => Geometry.RectsOverlap(candidate, other, 6))
+   436 T candidate["citations"] is JsonArray { Count: > 0 }
+   506 F (layout.LaneHeights ?? []).Any(height => height > 104)
+   512 T layout.AutomaticSpacing
+   514 T layout.AutomaticSpacing
+   514 T layout.Channels is null
+   514 F layout.Channels is null
+   637 T problems.Count == 0
+   637 T WorkflowScene.MeasureWorkflowNodeText(node.Source, automaticWidth!.Value, node.Brand, node
+   637 B continue;
+## WorkflowCompilation.Validation 12 of 191
+   261 T length > bestLength
+   261 B (bestLength, bestIndex) = (length, index);
+   270 T route != "auto"
+   270 F route != "auto"
+   315 T obstacle.Id is null
+   437 T layout.ColumnFrames?.Has(IdKey(source["lane"])) == true
+   514 F offsets.Has(IdKey(edge["from"]))
+   579 T workflow.Auto
+   581 F !workflow.Auto
+   581 T profile != "showcase"
+   581 F profile != "showcase"
+   586 F !workflow.Auto
+## WorkflowCompiler 49 of 421
+   173 T proposal.Changes.Count == 0
+   173 B continue;
+   164 F options.VerifyRenderedSvg is not null
+   364 F EffectiveCaption(edge) is { Length: > 0 }
+   468 T width > measuredWidth
+   468 F width > measuredWidth
+   468 T width <= WorkflowCards.MaximumAutomaticNodeWidth
+   468 F width <= WorkflowCards.MaximumAutomaticNodeWidth
+   523 F diagnostic.Subject["from"].Truthy()
+   572 F WorkflowReturnFan.ShorterWorkflowPlan(ReceiptEdges(original).Select(edge => edge.Points), 
+   576 T CanRepairAutomaticSublabels(candidate, options)
+   580 T RoutesResolved(retry)
+   580 T CanRepairAutomaticSublabels(retry, options)
+   580 B return retry;
+   611 T minimums.Has(key)
+   623 F laneMinimum > (layoutFeedback.LaneGapMin ?? double.NegativeInfinity) + 0.0001
+   654 T !StrictEquals(chain.Nodes[0]["lane"], workflow.Lanes[0]["id"])
+   654 T row.Any(node => !StrictEquals(node["lane"], row[0]["lane"]))
+   654 B return null;
+   658 F stages.Has(IdKey(workflow.Edges[index]["from"]))
+   672 F result.Ok
+   672 F result.Diagnostics.Count == 0
+   679 F !edge.ContainsKey("bias")
+   689 T workflow.Auto
+   704 T workflow.Auto
+   707 F axis < box.Count
+   716 T TooWide(candidate) != TooWide(best)
+   716 B return !TooWide(candidate);
+   717 F Size(candidate, 0) != Size(best, 0)
+   721 F options.VerifyRenderedSvg is not null
+   723 T !double.IsFinite(viewBoxWidth)
+   723 F !double.IsFinite(viewBoxWidth)
+   723 B return false;
+   724 T candidate.Receipt["labels"] is JsonArray { Count: > 0 }
+   724 F candidate.Receipt["labels"] is JsonArray { Count: > 0 }
+   724 T workflow.Nodes.Any(node => node["sublabel"].Truthy())
+   724 F workflow.Nodes.Any(node => node["sublabel"].Truthy())
+   724 B return false;
+   726 T labelFonts.Count > 0
+   726 F labelFonts.Count > 0
+   731 T !MeetsFallbackReadability(candidate)
+   807 T Size(candidate, 1) > Size(original, 1)
+   809 T !PreservesRepairGeometry(candidate.MeasureRepairGeometry!(), original.MeasureRepairGeometr
+   858 F !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
+   861 F balanced.Ok
+   864 T chain.Exits.Count < 2
+   865 T WorkflowCompilation.HasAuthoredRouteAssertions(edge)
+   866 T edge.ContainsKey("labelAt")
+   866 T edge.ContainsKey("labelSegment")
+## WorkflowMigrationGeometry 1 of 14
+   17 F !w.Auto
+## WorkflowModel 18 of 150
+   92 F w.SchemaVersion == 2
+   94 F w.Layout is null
+   99 T node["tone"].Truthy()
+   146 F double.IsFinite(height)
+   162 F layout.PhaseLabelX is null
+   242 T edge.ContainsKey("bias")
+   242 T edge.ContainsKey("labelSegment")
+   246 T exits.Count == 0
+   251 F ordered.Count < stages.Count
+   252 F ordered.Count == stages.Count
+   252 F id is null
+   407 F !group["change"].Truthy()
+   411 T first.Contains(IdKey(e["to"]))
+   412 T inside.Contains(IdKey(e["from"])) != inside.Contains(IdKey(e["to"]))
+   412 F inside.Contains(IdKey(e["from"])) != inside.Contains(IdKey(e["to"]))
+   411 T w.Edges.Any(e => first.Contains(IdKey(e["from"])) && first.Contains(IdKey(e["to"])) && ins
+   412 B captionXs.Set(group, limit - width);
+   467 T w.Auto
+## WorkflowModel.Layout 505 of 993
+   108 F node is not null
+   138 T phase is null
+   138 F phase is null
+   138 T !(phase.Num("fromCol") > 0)
+   138 F !(phase.Num("fromCol") > 0)
+   138 T phase.Num("toCol") != colXs.Length - 1
+   138 F phase.Num("toCol") != colXs.Length - 1
+   139 T w.Groups is { Count: > 0 }
+   139 F w.Groups is { Count: > 0 }
+   139 T w.MainPath is not { Count: > 0 }
+   139 F w.MainPath is not { Count: > 0 }
+   139 B return null;
+   144 T !StrictEquals(node["lane"], lane)
+   144 F !StrictEquals(node["lane"], lane)
+   144 T mainPathIds.Contains(IdKey(node["id"]))
+   144 F mainPathIds.Contains(IdKey(node["id"]))
+   144 T !lane.Truthy()
+   144 F !lane.Truthy()
+   144 T branch.Any(node => !StrictEquals(node["lane"], lane) || mainPathIds.Contains(IdKey(node["i
+   144 F branch.Any(node => !StrictEquals(node["lane"], lane) || mainPathIds.Contains(IdKey(node["i
+   144 B return null;
+   146 T index < 0
+   146 F index < 0
+   146 B return null;
+   152 T shift <= 0
+   152 F shift <= 0
+   152 T left < heading
+   152 F left < heading
+   152 T left < Right(prior.Where(node => StrictEquals(node["lane"], lane))) + clearance
+   152 F left < Right(prior.Where(node => StrictEquals(node["lane"], lane))) + clearance
+   152 B return null;
+   162 B return null;
+   169 T before is null
+   169 F before is null
+   169 T step is null
+   169 F step is null
+   169 T after is null
+   169 F after is null
+   169 T lower.Has(IdKey(step["lane"]))
+   169 F lower.Has(IdKey(step["lane"]))
+   169 B continue;
+   171 T StrictEquals(before["lane"], step["lane"])
+   171 F StrictEquals(before["lane"], step["lane"])
+   171 T Row(after) > row
+   171 F Row(after) > row
+   171 T Col(step) < Col(after)
+   171 F Col(step) < Col(after)
+   172 T StrictEquals(e["from"], before["id"])
+   172 F StrictEquals(e["from"], before["id"])
+   172 T StrictEquals(e["to"], after["id"])
+   172 F StrictEquals(e["to"], after["id"])
+   172 T w.Edges.Any(e => StrictEquals(e["from"], before["id"]) && StrictEquals(e["to"], after["id"
+   172 F w.Edges.Any(e => StrictEquals(e["from"], before["id"]) && StrictEquals(e["to"], after["id"
+   173 T StrictEquals(e["from"], step["id"])
+   173 F StrictEquals(e["from"], step["id"])
+   173 T Col(target) == Col(step)
+   173 F Col(target) == Col(step)
+   173 T Row(target) > row
+   173 F Row(target) > row
+   178 T Row(before) < row
+   178 F Row(before) < row
+   178 T Row(after) < row
+   178 F Row(after) < row
+   181 T StrictEquals(a["lane"], step["lane"])
+   181 F StrictEquals(a["lane"], step["lane"])
+   182 T StrictEquals(b["lane"], step["lane"])
+   182 F StrictEquals(b["lane"], step["lane"])
+   182 T Col(a) < Col(step)
+   182 F Col(a) < Col(step)
+   182 T Col(step) < Col(b)
+   182 F Col(step) < Col(b)
+   183 T span is not null
+   183 F span is not null
+   183 B lower.Set(IdKey(step["lane"]), [IdKey(span["from"]), IdKey(span["to"])]);
+   179 B { // Keep an upward return above a branch spanning its column. var span = w.Edges.Find(e =
+   174 B { // Leave the direct exit above the decision and its downward branch. lower.Set(IdKey(ste
+   186 T lower.Count == 0
+   186 F lower.Count == 0
+   186 B return null;
+   189 B { // A horizontal shaft passes the other row at card-centre height. var pitch = AuthoredNo
+   198 T ids.Has(IdKey(node["id"]))
+   198 F ids.Has(IdKey(node["id"]))
+   198 B offsets.Set(IdKey(node["id"]), ids.Has(IdKey(node["id"])) ? halfPitch.Get(lane) : -halfPit
+   196 B { var lane = IdKey(node["lane"]); if (lower.Get(lane) is { } ids) offsets.Set(IdKey(node["
+   219 T StrictEquals(from["lane"], to["lane"])
+   219 F StrictEquals(from["lane"], to["lane"])
+   219 B continue;
+   222 T Col(from) == Col(to)
+   222 F Col(from) == Col(to)
+   222 B occupied.Add(to);
+   221 T a > b
+   221 F a > b
+   221 B occupied.Add(from);
+   225 T Col(from) < lastCol
+   225 F Col(from) < lastCol
+   225 T b > a + 1
+   225 F b > a + 1
+   225 T a > b + 1
+   225 F a > b + 1
+   225 T Col(to) == lastCol
+   225 F Col(to) == lastCol
+   226 T Row(node) > Math.Min(a!.Value, b!.Value)
+   226 F Row(node) > Math.Min(a!.Value, b!.Value)
+   226 T Row(node) < Math.Max(a.Value, b.Value)
+   226 F Row(node) < Math.Max(a.Value, b.Value)
+   226 T last.Any(node => Row(node) > Math.Min(a!.Value, b!.Value) && Row(node) < Math.Max(a.Value,
+   226 F last.Any(node => Row(node) > Math.Min(a!.Value, b!.Value) && Row(node) < Math.Max(a.Value,
+   226 B right = true;
+   227 T Col(from) == lastCol
+   227 F Col(from) == lastCol
+   227 T Col(to) == lastCol
+   227 F Col(to) == lastCol
+   227 T b > a + 1
+   227 F b > a + 1
+   230 T Row(node) > a
+   230 F Row(node) > a
+   230 T Row(node) < b
+   230 F Row(node) < b
+   230 B bypassed.Add(IdKey(node["id"]));
+   230 B if (Row(node) > a && Row(node) < b) bypassed.Add(IdKey(node["id"]));
+   228 B { foreach (var node in last) if (Row(node) > a && Row(node) < b) bypassed.Add(IdKey(node["
+   218 B { if (nodesById.Get(IdKey(edge["from"])) is not { } from || nodesById.Get(IdKey(edge["to"]
+   235 B continue;
+   237 T bypassed.Has(IdKey(to["id"]))
+   237 F bypassed.Has(IdKey(to["id"]))
+   237 T Col(from) < Col(to)
+   237 F Col(from) < Col(to)
+   237 B drop = true;
+   238 T !StrictEquals(from["lane"], to["lane"])
+   238 F !StrictEquals(from["lane"], to["lane"])
+   238 B continue;
+   239 T Math.Abs(Col(from) - Col(to)) < 2
+   239 F Math.Abs(Col(from) - Col(to)) < 2
+   239 B continue;
+   241 T Col(from) < Col(to)
+   241 F Col(from) < Col(to)
+   242 T arrivals.Has(to)
+   242 F arrivals.Has(to)
+   242 B bottom.Add(IdKey(to["lane"]));
+   246 T StrictEquals(node["lane"], from["lane"])
+   246 F StrictEquals(node["lane"], from["lane"])
+   246 T (Col(node) - Col(from)) * (Col(node) - Col(to)) < 0
+   246 F (Col(node) - Col(from)) * (Col(node) - Col(to)) < 0
+   246 B bottom.Add(IdKey(node["lane"]));
+   246 B if (StrictEquals(node["lane"], from["lane"]) && (Col(node) - Col(from)) * (Col(node) - Col
+   248 T !skips.Has(lane)
+   248 F !skips.Has(lane)
+   248 B skips.Set(lane, []);
+   234 B { if (nodesById.Get(IdKey(edge["from"])) is not { } from || nodesById.Get(IdKey(edge["to"]
+   255 T bottom.Has(lane)
+   255 F bottom.Has(lane)
+   255 T spans.Count < 2
+   255 F spans.Count < 2
+   255 B continue;
+   260 T ends.Count > 0
+   260 F ends.Count > 0
+   260 T ends.Peek() <= spanLeft
+   260 F ends.Peek() <= spanLeft
+   261 T ends.Count > 0
+   261 F ends.Count > 0
+   261 T spanRight > ends.Peek()
+   261 F spanRight > ends.Peek()
+   262 B { bottom.Add(lane); break; }
+   276 T edge!["label"].Truthy()
+   276 F edge!["label"].Truthy()
+   276 B pitch = Math.Max(pitch, WrappedLines.EdgeCaptionBox(edge, new(0, 0)).Rect.Height + LaneLab
+   276 B if (edge!["label"].Truthy()) pitch = Math.Max(pitch, WrappedLines.EdgeCaptionBox(edge, new
+   292 T !centers.Has(col)
+   292 F !centers.Has(col)
+   292 B centers.Set(col, x);
+   293 T x != centers.Get(col)
+   293 F x != centers.Get(col)
+   293 B layout.SpineOffsets.Set(IdKey(card["id"]), x - centers.Get(col));
+   289 B { var col = Col(card); var x = ColAt(layout.ColXs, col) + shift; if (!centers.Has(col)) ce
+   296 T centers.Has(rank)
+   296 F centers.Has(rank)
+   307 T overflow <= 0
+   307 F overflow <= 0
+   307 T layout.LaneLabelWidth > canvasLimit - laneX - LaneRightMargin
+   307 F layout.LaneLabelWidth > canvasLimit - laneX - LaneRightMargin
+   307 B return;
+   318 T row < lastRow
+   318 F row < lastRow
+   318 B return;
+   319 T row == lastRow
+   319 F row == lastRow
+   319 B continue;
+   322 T runs == 1
+   322 F runs == 1
+   322 B continue;
+   316 B { var entry = nodesById.Get(IdKey(id)); if (RowOf(laneOrder, entry) is not { } row || row 
+   326 T runs < 3
+   326 F runs < 3
+   326 B return;
+   329 B continue;
+   328 B { if (RowOf(laneOrder, node) is not { } row) continue; var x = ColAt(colXs, Col(node)); ca
+   339 T right[row] - shift > canvasLimit
+   339 F right[row] - shift > canvasLimit
+   339 B shift = Math.Min(overflow, Math.Floor(room[row]));
+   340 T shift < 0
+   340 F shift < 0
+   340 T shift > room[row]
+   340 F shift > room[row]
+   340 T right[row] - shift > canvasLimit
+   340 F right[row] - shift > canvasLimit
+   340 B return;
+   363 T feedback.RankPitch is not null
+   363 F feedback.RankPitch is not null
+   363 T feedback.Wrap is not (null or 0)
+   363 F feedback.Wrap is not (null or 0)
+   363 T feedback.Grid is not null
+   363 F feedback.Grid is not null
+   363 T semantic
+   364 T semantic
+   365 T automatic
+   365 T feedback.RankPitch == 0
+   365 F feedback.RankPitch == 0
+   367 T pack
+   367 T hasPhases
+   367 F hasPhases
+   368 T automatic
+   368 T !feedback.TightMargins
+   368 F !feedback.TightMargins
+   369 T semantic
+   386 F group.Num("fromCol") == 0
+   386 F group.Num("toCol") == 0
+   386 F (w.Groups ?? []).All(group => group.Num("fromCol") == 0 && group.Num("toCol") == 0)
+   400 T automatic
+   400 T chain is null
+   400 F chain is null
+   400 T feedback.Grid is null
+   400 F feedback.Grid is null
+   400 T feedback.Wrap is null or 0
+   400 F feedback.Wrap is null or 0
+   401 T !hasGroups
+   401 F !hasGroups
+   401 T !hasPhases
+   401 F !hasPhases
+   401 T !keepsAbsoluteGeometry
+   401 F !keepsAbsoluteGeometry
+   402 T feedback.CardGrid
+   402 T !keepsAbsoluteGeometry
+   402 F !keepsAbsoluteGeometry
+   402 T nodeOffsets is null
+   402 F nodeOffsets is null
+   402 T rowOffsets is null
+   402 F rowOffsets is null
+   416 B { var card = nodesById.Get(id)!; constraints.Add(new(Col(card), Col(join), (W(card) - W(jo
+   410 T finalJoin is not null
+   411 B { var join = nodesById.Get(finalJoin.Id)!; var count = recoveryJoins!.Get(finalJoin.Id)!.C
+   421 T rising?.Entry is not null
+   428 T risingNode is not null
+   428 F risingNode is not null
+   428 T entry is not null
+   428 F entry is not null
+   428 T Col(risingNode) < Col(entry)
+   428 F Col(risingNode) < Col(entry)
+   429 B constraints.Add(new(Col(risingNode), Col(entry), W(entry) / 2 + HardRouteRhythm.Direct + e
+   422 T rising is not null
+   423 B { // Only a shaft runs beside the first main-path card. Its center // column needs clearan
+   439 T Col(branch) + 1 != Col(last)
+   439 F Col(branch) + 1 != Col(last)
+   439 B continue;
+   440 T IdKey(e["from"]) == id
+   440 F IdKey(e["from"]) == id
+   440 T StrictEquals(e["to"], last["id"])
+   440 F StrictEquals(e["to"], last["id"])
+   437 B { var branch = nodesById.Get(id)!; if (Col(branch) + 1 != Col(last)) continue; var edge = 
+   432 B { var last = nodesById.Get(drop.Sources[^1])!; // A rising branch and the drop around the 
+   451 F IsInteger(node.Num("col"))
+   495 T feedback.Compact
+   498 T pack
+   498 T Col(fromNode) < Col(toNode)
+   498 F Col(fromNode) < Col(toNode)
+   498 T !sameLane
+   498 F !sameLane
+   499 B { var spacing = RecoveryPortSpacing(W(fromNode), returns.Count, feedback.Compact); constra
+   507 T topBypass is not null
+   507 T topBypass.Turns.Get(toId) == fromId
+   507 F topBypass.Turns.Get(toId) == fromId
+   508 T sharedDrops?.Has(fromId) == true
+   508 T Col(fromNode) < Col(toNode)
+   508 F Col(fromNode) < Col(toNode)
+   509 F !recoveryReturn
+   509 F !topTurn
+   509 F !recoveryExit
+   524 T recoveryReturn
+   524 T recoveryExit
+   524 T labeled
+   524 F labeled
+   524 T recoveryExit
+   524 F recoveryExit
+   525 F placeable
+   525 F Col(later) - Col(earlier) == 1
+   532 T automatic
+   533 T fork.Join == toId
+   533 F fork.Join == toId
+   534 B { var side = nodesById.Get(fork.Side)!; // Split the shortcut span evenly. Each lower elbo
+   548 T skip.Left <= Col(earlier)
+   548 F skip.Left <= Col(earlier)
+   548 T Col(later) <= skip.Right
+   548 F Col(later) <= skip.Right
+   548 T skip.Left < Col(earlier)
+   548 F skip.Left < Col(earlier)
+   548 T Col(later) < skip.Right
+   548 F Col(later) < skip.Right
+   547 T tracks?.Skips.Get(IdKey(earlier["lane"]))?.Any(skip => skip.Left <= Col(earlier) && Col(la
+   547 F !(feedback.CompactLabels && tracks?.Skips.Get(IdKey(earlier["lane"]))?.Any(skip => skip.Le
+   576 T !IsInteger(fromCol)
+   576 T !IsInteger(toCol)
+   576 T fromCol < 0
+   576 T fromCol > toCol
+   576 T toCol >= columnCount
+   576 B continue;
+   598 F IsInteger(c.From)
+   598 F IsInteger(c.To)
+   599 F c.From >= 0
+   599 F c.From < c.To
+   599 F c.To < columnCount
+   599 F double.IsFinite(c.Minimum)
+   629 T lane.Str("variant") == "exception"
+   629 F lane.Str("variant") == "exception"
+   629 B dashedInsets.Set(IdKey(lane["id"]), WorkflowLaneInset(lane) - laneInset);
+   629 B if (lane.Str("variant") == "exception") dashedInsets.Set(IdKey(lane["id"]), WorkflowLaneIn
+   626 T semantic
+   627 B { foreach (var lane in w.Lanes) if (lane.Str("variant") == "exception") dashedInsets.Set(I
+   638 F Col(NodeOf(edge["from"])!) == 0
+   679 T position >= w.Lanes.Count
+   679 B return;
+   697 T node is null
+   697 T !IsInteger(col)
+   697 T col < 0
+   697 T col >= columnCount
+   697 B continue;
+   702 T automatic
+   702 T feedback.CardGrid
+   702 F feedback.CardGrid
+   702 T !keepsAbsoluteGeometry
+   702 F !keepsAbsoluteGeometry
+   707 T Col(to) != 0
+   707 F Col(to) != 0
+   707 B continue;
+   708 B continue;
+   709 T Col(from) == 0
+   709 F Col(from) == 0
+   709 T b > a + 1
+   709 F b > a + 1
+   709 T a < Row(node)
+   709 F a < Row(node)
+   709 T Row(node) < b
+   709 F Row(node) < b
+   709 T firstRankNodes.Any(node => a < Row(node) && Row(node) < b)
+   709 F firstRankNodes.Any(node => a < Row(node) && Row(node) < b)
+   710 T edge.Str("role") == "return"
+   710 F edge.Str("role") == "return"
+   710 T a > b
+   710 F a > b
+   711 T !blocked
+   711 F !blocked
+   711 T !retry
+   711 F !retry
+   711 B continue;
+   706 B { if (NodeOf(edge["from"]) is not { } from || NodeOf(edge["to"]) is not { } to || Col(to) 
+   703 B { var routeX = colXs[0] - firstExtent - HardRouteRhythm.Interior; foreach (var edge in w.E
+   719 F Row(node) >= first
+   725 B { var node = nodesById.Get(id)!; ClearLaneHeader(Row(node), ColAt(colXs, Col(node)), HardR
+   731 T drop.Local is null
+   731 F drop.Local is null
+   731 B continue;
+   734 T rising is not null
+   735 B { var branch = nodesById.Get(rising.From)!; for (var i = 0; i <= Row(branch); i++) ClearLa
+   740 T feedback.AlignHandoffs
+   740 F feedback.AlignHandoffs
+   740 T finalJoin is not null
+   740 F finalJoin is not null
+   740 T branchTracks is not null
+   740 F branchTracks is not null
+   740 T automatic
+   740 T pack
+   746 T StrictEquals(from["lane"], to["lane"])
+   746 F StrictEquals(from["lane"], to["lane"])
+   747 T ColAt(colXs, Col(from)) != ColAt(colXs, Col(to))
+   747 F ColAt(colXs, Col(from)) != ColAt(colXs, Col(to))
+   747 B continue;
+   745 B { if (NodeOf(edge["from"]) is not { } from || NodeOf(edge["to"]) is not { } to || StrictEq
+   741 B { // Collapsing unused inter-rank space can put an entire handoff on // the first column. 
+   763 B continue;
+   772 T !IsInteger(fromCol)
+   772 T !IsInteger(toCol)
+   772 B continue;
+   781 T !IsInteger(group.Num("fromCol"))
+   781 T !IsInteger(group.Num("toCol"))
+   781 B continue;
+   787 T pack
+   794 T !IsInteger(col)
+   794 T col < 0
+   794 T col >= columnCount
+   794 B continue;
+   811 T !IsInteger(fromCol)
+   811 T !IsInteger(toCol)
+   811 B continue;
+   837 T tracks is { Drop: true }
+   837 T tracks is { Right: true }
+   854 F widestLane is not null
+   848 F laneW > MinimumReadableLaneWidth
+   866 F lane.ContainsKey("id")
+   886 T tracks is not null
+   886 T joinProbe?.Drops is { Count: > 0 }
+   886 F joinProbe?.Drops is { Count: > 0 }
+   887 T automatic
+   887 T w.Lanes.Count >= denseLaneCount
+   887 F w.Lanes.Count >= denseLaneCount
+   887 T !hasGroups
+   887 F !hasGroups
+   887 T !hasPhases
+   887 F !hasPhases
+   887 T !keepsAbsoluteGeometry
+   887 F !keepsAbsoluteGeometry
+   888 T automatic
+   888 T feedback.Compact
+   888 F feedback.Compact
+   888 T w.Lanes.Count >= 5
+   888 F w.Lanes.Count >= 5
+   888 T !hasGroups
+   888 F !hasGroups
+   890 T semantic
+   890 T compactLanes
+   890 T dense
+   891 T semantic
+   891 T dense
+   893 T dense
+   895 T semantic
+   895 T rowOffsets is not null
+   918 T IdKey(e["from"]) == topBypass.Entry
+   918 F IdKey(e["from"]) == topBypass.Entry
+   918 T IdKey(e["to"]) == topBypass.Side
+   918 F IdKey(e["to"]) == topBypass.Side
+   919 T IdKey(e["from"]) == topBypass.From
+   919 F IdKey(e["from"]) == topBypass.From
+   919 T IdKey(e["to"]) == topBypass.To
+   919 F IdKey(e["to"]) == topBypass.To
+   917 F topBypass is null
+   921 F topBypass is null
+   924 F recoveryJoins is null
+   924 F bottomBypass is null
+   926 T bottomBypass is not null
+   926 F bottomBypass is not null
+   926 T bottomBypass.From == IdKey(e["from"])
+   926 F bottomBypass.From == IdKey(e["from"])
+   926 T bottomBypass.To == IdKey(e["to"])
+   926 F bottomBypass.To == IdKey(e["to"])
+   925 T recoveryJoins?.Get(IdKey(e["to"]))?.Contains(IdKey(e["from"])) == true
+   925 F recoveryJoins?.Get(IdKey(e["to"]))?.Contains(IdKey(e["from"])) == true
+   928 T entry.Key == bottomBypass?.OuterJoin
+   928 F entry.Key == bottomBypass?.OuterJoin
+   929 F bottomBypass is null
+   938 T dense
+   938 T tracks?.Skips.Has(laneKey) == true
+   938 F tracks?.Skips.Has(laneKey) == true
+   938 B header += HardRouteRhythm.Interior;
+   950 T !IsInteger(col)
+   950 T col < 0
+   950 T col >= colXs.Length
+   954 F nodeRight > labelLeft
+   965 T semantic
+   966 T tracks?.Bottom.Has(laneKey) == true
+   967 T Truthy(returnSpace)
+   967 T dense
+   967 F dense
+   972 T compactLanes
+   972 F compactLanes
+   972 T automatic
+   988 F !keepsAbsoluteGeometry
+   998 T craftCompact
+   998 T automatic
+   998 T !hasPhases
+   998 F !hasPhases
+   998 T dense
+   1006 T automatic
+   1006 T tracks is not null
+   1006 F tracks is not null
+   1006 T feedback.Grid is null
+   1006 F feedback.Grid is null
+   1006 T feedback.Wrap is null or 0
+   1006 F feedback.Wrap is null or 0
+   1006 T !feedback.Channels
+   1006 F !feedback.Channels
+   1006 T !hasViewBox
+   1006 F !hasViewBox
+   1006 T !hasGroups
+   1006 F !hasGroups
+   1017 F foldedPhase is null
+   1022 T feedback.FoldAtHandoffs
+   1022 T !keepsAbsoluteGeometry
+   1022 F !keepsAbsoluteGeometry
+   1022 T nodeOffsets is null
+   1022 F nodeOffsets is null
+   1022 T rowOffsets is null
+   1022 F rowOffsets is null
+   1023 B FoldLaneRuns(w, layout, laneOrder, nodesById, SideExtent, rightInset);
+   1030 B offsets.Set(below, offsets.Get(id) + W(nodesById.Get(id)!) / 2 + HardRouteRhythm.Interior)
+   1024 T branchTracks is not null
+   1025 B { // Keep the planned vertical handoffs aligned when stepping ranks. // Stagger only the l
+   1035 T compact
+   1035 F compact
+## WorkflowPlacementRepair 26 of 110
+   25 F laneIndex.Has(IdKey(node["lane"]))
+   54 T measured is null
+   55 T input.Phases is { Count: > 0 }
+   59 T main.Count != mainPath.Count
+   59 T mainPath.Any(id => !measured.Has(id))
+   61 T input.Edges.Any(edge => !main.Contains(IdKey(edge["from"])))
+   66 T PlaceMainPath(mainPath, moved, LaneOrder(input), 0, lastColumn) > lastColumn
+   66 B return null;
+   73 T outcomes.Count > lastColumn + 1
+   73 B return null;
+   80 T parents.Count == 0
+   80 B return null;
+   88 T !StrictEquals(source["lane"], lane["id"])
+   88 T incoming.Any(edge => !StrictEquals(edge["from"], source["id"]))
+   88 B return null;
+   118 T input.Nodes.Count > 40
+   118 T input.Edges.Count > 64
+   128 T input.Nodes.Count > 64
+   137 T SingleColumnChain(proposed) is not { Exits.Count: > 0 }
+   137 B yield break;
+   153 F IsInteger(index)
+   153 F index >= 0
+   153 F index < input.Edges.Count
+   167 T !StrictEquals(left["lane"], right["lane"])
+   167 T StrictEquals(left["col"], right["col"])
+   167 B continue;
+## WorkflowRescue 7 of 63
+   105 T w.Auto
+   130 F !first.Has(Col(node))
+   140 T first is null
+   140 B continue;
+   141 F !groupStarts.Has(first)
+   177 T !bottoms.Has(col)
+   177 B continue;
+## WorkflowReturnFan 8 of 125
+   40 T exit.Edge.ContainsKey("bias")
+   75 F after.MaxBends < before.MaxBends
+   75 F after.Length <= before.Length
+   86 T value < 0
+   86 T value >= w.Edges.Count
+   126 F edge.Str("toSide") != "auto"
+   132 T height > 68
+   137 T !Resizable(node)
+## WorkflowScene 12 of 105
+   31 T layout.AutomaticSpacing
+   31 F layout.ColumnFrames is null
+   31 F layout.Channels is null
+   41 F layout.Craft
+   52 T layout.AutomaticSpacing
+   90 T layout.ColumnFrames is not null
+   92 T layout.ColumnFrames is not null
+   211 T feedback is null
+   242 F centers.Has(id)
+   298 T brandRail is not null
+   298 B problems.Add(brandRail.Message);
+   307 T row is null

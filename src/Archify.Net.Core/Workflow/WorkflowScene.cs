@@ -19,14 +19,40 @@ internal sealed class WorkflowLaneGeometry
     readonly WorkflowDoc w;
     readonly ReadableLayout layout;
     readonly double legendExtraHeight;
+    readonly double[] tops;
+    readonly double legendGap;
 
-    public WorkflowLaneGeometry(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, double legendExtraHeight, double autoHeight, double[] initialViewBox)
+    public WorkflowLaneGeometry(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, double legendExtraHeight, double minimumCanvasWidth)
     {
         (this.ctx, this.w, this.layout, this.legendExtraHeight) = (ctx, w, layout, legendExtraHeight);
-        AutoHeight = autoHeight;
-        InitialViewBox = initialViewBox;
         LaneIndex = Lookup(w, (_, index) => index);
         LaneLabels = Lookup(w, (lane, _) => lane["label"]);
+        var gaps = Enumerable.Repeat(layout.LaneGap, Math.Max(0, LaneIndex.Count - 1)).ToArray();
+        if ((layout.AutomaticSpacing || layout.Craft) && layout.ColumnFrames is null && layout.Channels is null)
+        {
+            // Only the crossed gutter needs to grow for a multi-line condition.
+            var nodes = ById(w.Nodes);
+            foreach (var edge in w.Edges)
+            {
+                if (!edge["label"].Truthy() || nodes.Get(IdKey(edge["from"])) is not { } source || nodes.Get(IdKey(edge["to"])) is not { } target
+                    || IndexOf(source["lane"]) is not { } from || IndexOf(target["lane"]) is not { } to || Math.Abs(from - to) != 1) continue;
+                var index = Math.Min(from, to);
+                var pill = WorkflowEdgeCaptionBox(edge, new(0, 0), craft: layout.Craft).Rect;
+                gaps[index] = Math.Max(gaps[index], pill.Height + (layout.Craft ? 12 : 2 * LaneLabelGap));
+            }
+        }
+        tops = new double[gaps.Length + 1];
+        tops[0] = layout.LaneY;
+        for (var index = 0; index < gaps.Length; index++) tops[index + 1] = tops[index] + LaneHeight(index) + gaps[index];
+        // Keep the original space for pinned tracks above an automatic legend.
+        // Its checked heading starts 14px above the baseline (previously 10px).
+        legendGap = !layout.Craft && w.SchemaVersion == 2 && !w.Meta["viewBox"].Truthy() && HasAbsoluteWorkflowPins(w) ? 48 : 44;
+        // The automatic legend baseline sits 44px below the last lane. Match
+        // the top margin below it and let the measured bounds expand as needed.
+        AutoHeight = LastLaneBottom() + (layout.Craft ? 60 : layout.AutomaticSpacing ? 68 : 124) + legendExtraHeight;
+        InitialViewBox = w.Meta["viewBox"].Truthy() && w.Meta["viewBox"] is JsonArray viewBox
+            ? [.. viewBox.Select(value => value?.D() ?? double.NaN)]
+            : [minimumCanvasWidth, AutoHeight];
     }
 
     public double AutoHeight { get; }
@@ -45,8 +71,7 @@ internal sealed class WorkflowLaneGeometry
     public string NodeContext(JsonObject node)
     {
         var col = node.Num("col");
-        var group = (w.Groups ?? []).FirstOrDefault(candidate => StrictEquals(candidate["lane"], node["lane"])
-            && col >= candidate.Num("fromCol") && col <= candidate.Num("toCol"));
+        var group = WorkflowScene.ResolvedNodeGroup(w, node);
         var phase = (w.Phases ?? []).FirstOrDefault(candidate => col >= candidate.Num("fromCol") && col <= candidate.Num("toCol"));
         var parts = new[] { LaneLabels.Get(IdKey(node["lane"])), group?["label"], phase?["label"] }.Where(part => part.Truthy()).Select(Js.PrimitiveString);
         var context = string.Join(" › ", parts);
@@ -61,23 +86,12 @@ internal sealed class WorkflowLaneGeometry
     public double LaneGroupHeaderH(JsonNode? laneId) => IndexOf(laneId) is { } i && layout.GroupHeaderHeights is { } heights && i < heights.Count ? heights[i] : 0;
     public double LaneGroupFooterH(JsonNode? laneId) => IndexOf(laneId) is { } i && layout.GroupFooterHeights is { } heights && i < heights.Count ? heights[i] : 0;
 
-    // An unknown lane gives `undefined * laneGap`: NaN geometry, not an exception (:950-955).
-    public double LaneTop(JsonNode? laneId)
-    {
-        if (IndexOf(laneId) is not { } index) return double.NaN;
-        double precedingHeight = 0;
-        for (var lanePosition = 0; lanePosition < Math.Min(index, w.Lanes.Count); lanePosition++) precedingHeight += LaneHeight(lanePosition);
-        return layout.LaneY + precedingHeight + index * layout.LaneGap;
-    }
+    // An unknown lane gives `tops[undefined]`: NaN geometry, not an exception.
+    public double LaneTop(JsonNode? laneId) => layout.ColumnFrames is not null ? layout.LaneY : IndexOf(laneId) is { } index && index < tops.Length ? tops[index] : double.NaN;
 
-    public double LastLaneBottom()
-    {
-        double total = 0;
-        for (var index = 0; index < w.Lanes.Count; index++) total += LaneHeight(index);
-        return layout.LaneY + total + (w.Lanes.Count - 1) * layout.LaneGap;
-    }
+    public double LastLaneBottom() => layout.ColumnFrames is not null ? layout.LaneY + LaneHeight(0) : tops[^1] + LaneHeight(tops.Length - 1);
 
-    public double LegendY() => LastLaneBottom() + 44 + legendExtraHeight;
+    public double LegendY() => LastLaneBottom() + legendGap + legendExtraHeight + layout.ReturnGap;
 }
 
 // The step indexes (:1045-1059): where each edge and node sits on the main path.
@@ -125,12 +139,6 @@ internal sealed class WorkflowStepIndexes
 // workflow-compiler.mjs cluster D (:860-1059): the scene-setup phases lifted out of compileWorkflowInternal.
 internal static class WorkflowScene
 {
-    // nodeTextFit (:1007-1014): font sizes for this renderer's node text; the fitting geometry is shared.
-    public static class TextFitSizes
-    {
-        public const double LabelPreferred = 11, LabelMinimum = 9, SublabelPreferred = 8, SublabelMinimum = 6, TagPreferred = 7, TagMinimum = 6;
-    }
-
     static readonly string[] LegendKinds = ["frontend", "backend", "security", "messagebus", "database", "cloud", "external"];
 
     // laneFrame / groupFrame (workflow-layout.mjs:858-867): `{ ...frame, members }`, a clone so the document keeps its keys.
@@ -150,6 +158,9 @@ internal static class WorkflowScene
         return frame;
     }
 
+    public static JsonObject? ResolvedNodeGroup(WorkflowDoc w, JsonObject node) => (w.Groups ?? []).FirstOrDefault(group =>
+        WorkflowModel.StrictEquals(group["lane"], node["lane"]) && node.Num("col") >= group.Num("fromCol") && node.Num("col") <= group.Num("toCol"));
+
     // workflowChangeReview (workflow-layout.mjs:869-878)
     public static ChangeReview WorkflowChangeReview(WorkflowDoc w) => ChangeMarks.ChangeReviewFor(w.Nodes, w.Edges,
         [.. w.Lanes.Select(lane => LaneFrame(w, lane)), .. (w.Groups ?? []).Select(group => GroupFrame(w, group))]);
@@ -159,15 +170,14 @@ internal static class WorkflowScene
     {
         var locale = w.Meta.Str("locale");
         var catalog = LegendKinds.Select(kind => new LegendEntry(kind, ctx.Locale.Translate(locale, $"legend.workflow.{kind}"))).ToList();
-        var presentLegendKinds = new JsSet<string>();
-        foreach (var node in w.Nodes) if (node.Str("type") is { } type) presentLegendKinds.Add(type);   // a node without a type matches no kind
+        var entries = Legend.ResolveVisualLegend(w.Meta.Obj("legend"), catalog, w.Nodes, Geometry.NodeVisualKind);
         List<LegendEntry> workflowLegendEntries =
         [
-            .. ChangeMarks.ReviewLegendEntries(changeReview, Legend.ResolveLegend(w.Meta.Obj("legend"), catalog, presentLegendKinds), w.Meta.Obj("legend"), LegendKinds),
+            .. ChangeMarks.ReviewLegendEntries(changeReview, entries, w.Meta.Obj("legend"), LegendKinds),
             .. ChangeMarks.ChangeLegendEntries(changeReview, w.Meta.Obj("legend"), ctx.Locale, locale),
         ];
-        const double fontSize = 7, itemGap = 7;
-        var oneRowLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, 9007199254740991, fontSize, itemGap);
+        var (fontSize, itemGap, inlineTitleWidth) = layout.Craft ? (9.5, 14.0, 62.0) : (7.0, 7.0, 0.0);
+        var oneRowLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, 9007199254740991, fontSize, itemGap, inlineTitleWidth: inlineTitleWidth);
         var naturalCanvasWidth = w.SchemaVersion == 2
             ? Math.Max(layout.DefaultViewBoxWidth, oneRowLegendFootprint.MinWidth + 40)
             : layout.DefaultViewBoxWidth;
@@ -187,45 +197,62 @@ internal static class WorkflowScene
             }
         }
         var minimumCanvasWidth = layout.CompactFirstColumn ? layout.DefaultViewBoxWidth : naturalCanvasWidth;
-        var legendPackingWidth = Math.Max(1, layout.CompactFirstColumn ? layout.LaneW : (w.SchemaVersion == 2
+        var legendPackingWidth = Math.Max(1, layout.CompactFirstColumn || layout.Craft ? layout.LaneW : (w.SchemaVersion == 2
             ? minimumCanvasWidth
             : (w.Meta["viewBox"] is JsonArray { Count: > 0 } viewBox && viewBox[0] is { } width ? width.D() : minimumCanvasWidth)) - 40);
-        var packedLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, legendPackingWidth, fontSize, itemGap);
+        var packedLegendFootprint = Legend.LegendFootprint(workflowLegendEntries, legendPackingWidth, fontSize, itemGap, inlineTitleWidth: inlineTitleWidth);
         var legendExtraHeight = w.SchemaVersion == 2 ? packedLegendFootprint.ExtraHeight : 0;
         return new(workflowLegendEntries, legendPackingWidth, legendExtraHeight, minimumCanvasWidth);
     }
 
-    public static WorkflowLaneGeometry CreateWorkflowLaneGeometry(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, double legendExtraHeight, double minimumCanvasWidth)
+    // foldedCardMeasure over the nodes: the rail and the side channels work with cards of one width.
+    public static WorkflowDoc MeasureFoldedCards(RenderContext ctx, WorkflowDoc w, WorkflowFeedback? feedback, WorkflowWidths widths)
     {
-        // Content is 680px wide (laneX + laneW); auto height fits the lanes plus legend.
-        var laneCount = w.Lanes.Count > 0 ? w.Lanes.Count : 1;   // `workflow.lanes?.length || 1`
-        double lanesHeight = 0;
-        if (layout.LaneHeights is { } heights) foreach (var height in heights) lanesHeight += height;
-        else lanesHeight = laneCount * layout.LaneH;
-        var autoHeight = layout.LaneY + lanesHeight + (laneCount - 1) * layout.LaneGap + 124 + legendExtraHeight;
-        double[] initialViewBox = w.Meta["viewBox"].Truthy() && w.Meta["viewBox"] is JsonArray viewBox
-            ? [.. viewBox.Select(value => value?.D() ?? double.NaN)]
-            : [minimumCanvasWidth, autoHeight];
-        return new(ctx, w, layout, legendExtraHeight, autoHeight, initialViewBox);
+        if (feedback is null || LaneChannels.FoldedCardMeasure(feedback, widths) is not { } measure) return w;
+        var measured = w.Spread();
+        measured.Nodes = [.. w.Nodes.Select(node =>
+        {
+            var card = measure(node);
+            ctx.Brands.CopyMark(node, card);
+            return card;
+        })];
+        return measured;
     }
 
-    // measureNode (:986-1004) over the nodes; a duplicate id keeps its first position and its last measurement. `cx` is the
-    // column centre and `cy` the row centre, stored (R2) rather than re-derived from x/y.
+    // `w` is canonical.
+    public static ReadableLayout CreateLayout(WorkflowDoc w, WorkflowFeedback feedback, WorkflowWidths widths)
+    {
+        WorkflowCards.FitWorkflowCards(w, feedback.CardProbe, widths);
+        var layout = feedback.Rescue ? WorkflowRescue.RescueLayout(w) : w.SchemaVersion == 2 ? CreateReadableLayout(w, feedback, widths) : CreateLegacyLayout();
+        if (feedback.Channels) LaneChannels.Apply(w, layout);
+        return layout;
+    }
+
+    public static CardFonts NodeFonts(ReadableLayout layout) => layout.Craft ? WorkflowCards.CraftFonts : WorkflowCards.NodeFonts;
+
+    // measureNode over the nodes; a duplicate id keeps its first position and its last measurement. `cx` is the column centre
+    // and `cy` the row centre, stored (R2) rather than re-derived from x/y.
     public static JsMap<string, Box> MeasureWorkflowNodes(RenderContext ctx, WorkflowDoc w, ReadableLayout layout, WorkflowLaneGeometry lanes, WorkflowWidths widths)
     {
         Box MeasureNode(JsonObject node)
         {
+            var id = IdKey(node["id"]);
             var width = Js.Or(node.Num("width"), Js.Or(w.SchemaVersion == 2 ? widths.Get(node) : null, layout.NodeW));
-            var height = Js.Or(node.Num("height"), node["tag"].Truthy() ? 68 : layout.NodeH);
-            var cx = ColAt(layout.ColXs, node.Num("col"));
+            var height = AuthoredNodeHeight(node, layout.Craft);
+            Pt? center = layout.GridCenters is { } centers && centers.Has(id) ? centers.Get(id) : null;
+            var cx = center?.X ?? ColAt(layout.ColXs, node.Num("col")) + (layout.SpineOffsets?.Get(id) ?? 0);
             var groupHeaderH = lanes.LaneGroupHeaderH(node["lane"]);
             var contentH = lanes.LaneHeight(node["lane"]) - layout.LaneTitleH - groupHeaderH - lanes.LaneGroupFooterH(node["lane"]);
-            // workflow-layout.mjs:1023-1024: `layout.nodeOffsets?.get(node.id) ?? node.yOffset ?? 0`.
-            var y = lanes.LaneTop(node["lane"]) + layout.LaneTitleH + groupHeaderH + (contentH - height) / 2 + NodeOffset(layout.NodeOffsets, node);
+            var offsets = layout.NodeOffsets ?? layout.RowOffsets;
+            var y = center is { } grid
+                ? lanes.LaneTop(node["lane"]) + grid.Y - height / 2
+                : lanes.LaneTop(node["lane"]) + layout.LaneTitleH + groupHeaderH + (contentH - height) / 2
+                    + (offsets is not null && offsets.Has(id) ? offsets.Get(id) : node.Num("yOffset") ?? 0);
             return new Box
             {
                 Id = node.Str("id") ?? "undefined", Source = node, Brand = ctx.Brands.BrandMarkFor(node),
                 Width = width, Height = height, X = cx - width / 2, Y = y, Cx = cx, Cy = y + height / 2,
+                Card = layout.Craft ? WorkflowCards.CraftCardRows(node, width, height) : widths.Card(node),
             };
         }
         var nodes = new JsMap<string, Box>();
@@ -233,43 +260,68 @@ internal static class WorkflowScene
         return nodes;
     }
 
-    // workflow-layout.mjs:1051-1083 (replaces v3.2.0 workflowNodeTextProblems). `node` is the authored node; `width` the measured
-    // (or a candidate) width; `brand` its resolved mark. A brand top-rail failure replaces the label overflow and suppresses the
-    // typed overflows.
-    public static WorkflowNodeText MeasureWorkflowNodeText(JsonObject node, double width, ResolvedBrand? brand)
+    // workflowTextLines: the painted lines of one row.
+    public static IReadOnlyList<string> TextLines(CardRow? row, string? text) => row?.Parts ?? [text ?? ""];
+
+    // measureWorkflowNodeText. `node` is the authored node; `width` the measured (or a candidate) width; `brand` its resolved
+    // mark; `card` its measured rows. A brand top-rail failure replaces the label overflow and suppresses the typed overflows.
+    public static WorkflowNodeText MeasureWorkflowNodeText(JsonObject node, double width, ResolvedBrand? brand, WorkflowCard? card, CardFonts fonts)
     {
         var problems = new List<string>();
         var secondaryProblems = new List<string>();
         var overflows = new List<WorkflowNodeTextOverflow>();
         var id = Tpl(node, "id");
-        var estLabelW = Utils.TextUnits(node.Str("label")) * 6.8;
-        var ordinaryRequiredWidthPx = estLabelW - 6;
-        var brandRail = BrandMarks.MeasureBrandTopRailProblem(brand, id, node.Str("label"), width, TextFitSizes.LabelMinimum);
-        if (brandRail is not null)
+        var rows = card?.Layout.Rows;
+        var brandRail = BrandMarks.MeasureBrandTopRailProblem(brand, id, node.Str("label"), width, fonts.LabelMinimum);
+        double ordinaryRequiredWidthPx = 0;
+        void LabelProblem(double need, double required)
         {
-            problems.Add(brandRail.Message);
-        }
-        else if (estLabelW > width + 6)
-        {
-            var message = $"Label \"{Tpl(node, "label")}\" (~{Js.Num(Js.Round(estLabelW))}px) is wider than component \"{id}\" ({Js.Num(width)}px) — shorten the label or increase node.width.";
+            var message = $"Label \"{Tpl(node, "label")}\" (~{Js.Num(need)}px) is wider than component \"{id}\" ({Js.Num(width)}px) — shorten the label or increase node.width.";
             problems.Add(message);
-            overflows.Add(new("label", message, Math.Ceiling(estLabelW - 6)));
+            overflows.Add(new("label", message, required));
         }
+        void RowProblem(string field, string value, double need, double minimum, double available, double requiredWidth)
+        {
+            ordinaryRequiredWidthPx = Math.Max(ordinaryRequiredWidthPx, requiredWidth);
+            var key = field.ToLowerInvariant();
+            var message = $"{field} \"{value}\" needs ~{Js.Num(Math.Ceiling(need))}px at the {Js.Num(minimum)}px legible minimum, but node \"{id}\" provides {Js.Num(available)}px — shorten the {key} or increase node.width.";
+            problems.Add(message);
+            secondaryProblems.Add(message);
+            if (brandRail is null) overflows.Add(new(key, message, Math.Ceiling(requiredWidth)));
+        }
+        (string Field, string? Value, double Minimum, CardRow? Row)[] secondary =
+            [("Sublabel", node.Str("sublabel"), fonts.SublabelMinimum, rows?.Sublabel), ("Tag", node.Str("tag"), fonts.TagMinimum, rows?.Tag)];
+        if (card is { Craft: true })
+        {
+            ordinaryRequiredWidthPx = width;
+            var title = rows!.Title;
+            if (brandRail is not null) problems.Add(brandRail.Message);
+            else if (Truthy(title.Length ?? 0))
+            {
+                var need = Math.Ceiling(TextFit.CardTextWidth(node.Str("label") ?? "", fonts.LabelMinimum) + (width - title.Limit));
+                ordinaryRequiredWidthPx = Math.Max(ordinaryRequiredWidthPx, need);
+                LabelProblem(need, need);
+            }
+            foreach (var (field, value, minimum, row) in secondary)
+            {
+                if (string.IsNullOrEmpty(value) || row is null || !Truthy(row.Length ?? 0)) continue;
+                var longestLine = Js.MaxOf(TextLines(row, value).Select(line => TextFit.CardTextWidth(line, minimum)));
+                RowProblem(field, value, longestLine, minimum, Math.Floor(row.Limit), Math.Ceiling(longestLine + (width - row.Limit)));
+            }
+            return new(problems, secondaryProblems, overflows, brandRail, Math.Ceiling(ordinaryRequiredWidthPx));
+        }
+        var estLabelW = Js.MaxOf(TextLines(rows?.Title, node.Str("label")).Select(line => Utils.TextUnits(line) * 6.8),
+            rows is null ? 0 : rows.Title.PreferredWidth + width - rows.Title.Limit + 6);
+        ordinaryRequiredWidthPx = estLabelW - 6;
+        if (brandRail is not null) problems.Add(brandRail.Message);
+        else if (estLabelW > width + 6) LabelProblem(Js.Round(estLabelW), Math.Ceiling(estLabelW - 6));
         var availableTextW = TextFit.AvailableNodeTextWidth(width);
-        foreach (var (field, value, minimum) in new[] { ("Sublabel", node.Str("sublabel"), TextFitSizes.SublabelMinimum), ("Tag", node.Str("tag"), TextFitSizes.TagMinimum) })
+        foreach (var (field, value, minimum, row) in secondary)
         {
             if (string.IsNullOrEmpty(value)) continue;
-            var minimumW = TextFit.MinimumNodeTextWidth(value, minimum);
-            if (minimumW > availableTextW)
-            {
-                var requiredWidth = minimumW + (width - availableTextW);
-                ordinaryRequiredWidthPx = Math.Max(ordinaryRequiredWidthPx, requiredWidth);
-                var key = field.ToLowerInvariant();
-                var message = $"{field} \"{value}\" needs ~{Js.Num(Math.Ceiling(minimumW))}px at the {Js.Num(minimum)}px legible minimum, but node \"{id}\" provides {Js.Num(availableTextW)}px — shorten the {key} or increase node.width.";
-                problems.Add(message);
-                secondaryProblems.Add(message);
-                if (brandRail is null) overflows.Add(new(key, message, Math.Ceiling(requiredWidth)));
-            }
+            var minimumW = Js.MaxOf(TextLines(row, value).Select(line => TextFit.MinimumNodeTextWidth(line, minimum)),
+                row is null ? 0 : row.PreferredWidth + availableTextW - row.Limit);
+            if (minimumW > availableTextW) RowProblem(field, value, minimumW, minimum, availableTextW, minimumW + (width - availableTextW));
         }
         return new(problems, secondaryProblems, overflows, brandRail, Math.Ceiling(ordinaryRequiredWidthPx));
     }

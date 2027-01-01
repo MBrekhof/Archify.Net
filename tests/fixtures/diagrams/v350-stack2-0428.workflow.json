@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Finance"
+    },
+    {
+      "id": "l1",
+      "label": "Customer"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Test",
+      "sublabel": "人工处理"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 0,
+      "type": "external",
+      "label": "Sync CRM",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "col": 0,
+      "type": "external",
+      "label": "Archive",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 1,
+      "type": "security",
+      "label": "审批",
+      "sublabel": "within 2 days"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "variant": "default"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "role": "main",
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1"
+  ]
+}

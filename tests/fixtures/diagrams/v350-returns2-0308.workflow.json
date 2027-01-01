@@ -1,0 +1,92 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "all"
+    }
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Finance"
+    },
+    {
+      "id": "l1",
+      "label": "客服"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "cloud",
+      "label": "Manual check"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 1,
+      "type": "security",
+      "label": "Rollback",
+      "sublabel": "人工处理"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 2,
+      "type": "cloud",
+      "label": "Notify",
+      "height": 48
+    },
+    {
+      "id": "n3",
+      "lane": "l0",
+      "col": 3,
+      "type": "frontend",
+      "label": "Notify"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 1,
+      "type": "database",
+      "label": "Reject",
+      "tag": "v2"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1"
+    },
+    {
+      "from": "n1",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "retry",
+      "variant": "emphasis",
+      "role": "error"
+    },
+    {
+      "from": "n4",
+      "to": "n2",
+      "label": "invalid request",
+      "variant": "emphasis"
+    },
+    {
+      "from": "n4",
+      "to": "n0",
+      "label": "approved",
+      "role": "return",
+      "id": "e4"
+    }
+  ]
+}

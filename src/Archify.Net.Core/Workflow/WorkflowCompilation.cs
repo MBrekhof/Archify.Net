@@ -14,13 +14,16 @@ namespace Archify.Net;
 internal sealed partial class WorkflowCompilation
 {
     // `{ d, points }` (:5094, :5124). A class, not a record: LABEL_RECT_CACHE keys on the routed object (R9).
-    internal sealed class RoutedPath(string d, List<Pt> points)
+    internal sealed class RoutedPath(string d, List<Pt> points, ChannelLabel? label = null)
     {
         public string D { get; } = d;
         public List<Pt> Points { get; } = points;
+        // A side channel places its own caption.
+        public ChannelLabel? Label { get; } = label;
     }
     internal sealed record Sides(string FromSide, string ToSide);
-    internal sealed record Span(double X, double Width, double Cx);
+    // `Y` and `Height`: only where a folded layout places the frame itself.
+    internal sealed record Span(double X, double Width, double Cx, double? Y = null, double? Height = null);
     // The obstacle grid's items (:1493, :5065, :5077): nodes, routes and label rects.
     internal sealed class ObstacleItem
     {
@@ -28,7 +31,7 @@ internal sealed partial class WorkflowCompilation
         public Box? Node { get; init; }
         public JsonObject? Edge { get; init; }
         public RoutedPath? Routed { get; init; }
-        public LabelRect? Rect { get; init; }
+        public Rect? Rect { get; init; }
         public SceneObstacle? Obstacle { get; init; }
         public int Sequence { get; init; }
         public GridBox Bounds { get; init; }
@@ -41,13 +44,14 @@ internal sealed partial class WorkflowCompilation
     const double OBSTACLE_CELL = 160;
 
     readonly RenderContext ctx;
+    readonly WorkflowDoc inputWorkflow;
     readonly WorkflowDoc qualityResolvedWorkflow;
     readonly WorkflowDoc workflow;
     readonly string? resolvedQualityProfile;
     readonly string? authoredQualityProfile;
     readonly JsonObject? sourceEvidence;
     readonly bool discoverFixes;
-    readonly JsonObject layoutFeedback;
+    readonly WorkflowFeedback layoutFeedback;
     readonly WorkflowWidths widths;
     readonly JsMap<JsonObject, int> sourceLanes = new();
     readonly JsMap<JsonObject, int> sourceNodes = new();
@@ -66,8 +70,7 @@ internal sealed partial class WorkflowCompilation
     double renderedLaneWidth;
     bool measuredPlanReady;
     readonly JsMap<string, Box> nodes;
-    readonly SpatialGrid<ObstacleItem> obstacleGrid = SpatialGrid<ObstacleItem>.Create(OBSTACLE_CELL);
-    double rightmostNodeEdge;
+    readonly double rightmostNodeEdge;
     double rightmostRoutedEdge = double.NegativeInfinity;
     // Routed endpoints per node, so the port search reads only the routes that touch the node.
     readonly JsMap<string, JsMap<JsonObject, RoutedPath>> nodeRoutes = new();
@@ -77,6 +80,9 @@ internal sealed partial class WorkflowCompilation
     readonly JsMap<string, WorkflowRepairGeometry?> fixResults;
     readonly WorkflowSvgVerifier? verifyRenderedSvg;
     readonly WorkflowBaselineRouting? baselineRouting;
+    // The relationship whose label edit this compile probes, and the problems left if that label is clear.
+    readonly int? labelRepairIndex;
+    List<string>? labelRepairProblems;
     readonly JsMap<string, double>? widthOverrides;
     readonly JsMap<JsonObject, RoutedPath> pathCache = new();
     // Stores null entries (:1350): `has` and `get` both matter.
@@ -148,6 +154,8 @@ internal sealed partial class WorkflowCompilation
         }
         if (inputDiagnostics.Count > 0)
             return WorkflowCompiler.CompilerFailure(input.SchemaVersion == 2 ? "readable-v2" : "fixed-v1", inputDiagnostics);
+        // The source indexes are keyed by the relationships with their effective captions.
+        qualityResolvedWorkflow = WithWorkflowCaptions(WorkflowScene.MeasureFoldedCards(ctx, qualityResolvedWorkflow, options.LayoutFeedback, options.Widths));
         var workflow = CanonicalReadableWorkflow(qualityResolvedWorkflow, options.Widths, options.WidthOverrides);
         var semanticDiagnostics = SemanticContractDiagnostics(workflow);
         if (semanticDiagnostics.Count > 0)
@@ -160,13 +168,15 @@ internal sealed partial class WorkflowCompilation
         string? resolvedQualityProfile, string? authoredQualityProfile)
     {
         this.ctx = ctx;
+        inputWorkflow = options.Workflow;
+        labelRepairIndex = options.LabelRepairIndex;
         this.qualityResolvedWorkflow = qualityResolvedWorkflow;
         this.workflow = workflow;
         this.resolvedQualityProfile = resolvedQualityProfile;
         this.authoredQualityProfile = authoredQualityProfile;
         sourceEvidence = options.SourceEvidence;
         discoverFixes = options.DiscoverFixes;
-        layoutFeedback = options.LayoutFeedback ?? [];
+        layoutFeedback = options.LayoutFeedback ?? WorkflowFeedback.None;
         widths = options.Widths;
         fixResults = options.FixResults ?? new();
         verifyRenderedSvg = options.VerifyRenderedSvg;
@@ -175,7 +185,10 @@ internal sealed partial class WorkflowCompilation
         for (var index = 0; index < qualityResolvedWorkflow.Lanes.Count; index++) sourceLanes.Set(qualityResolvedWorkflow.Lanes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Nodes.Count; index++) sourceNodes.Set(qualityResolvedWorkflow.Nodes[index], index);
         for (var index = 0; index < qualityResolvedWorkflow.Edges.Count; index++) sourceEdges.Set(qualityResolvedWorkflow.Edges[index], index);
-        layout = workflow.SchemaVersion == 2 ? CreateReadableLayout(workflow, layoutFeedback, widths) : CreateLegacyLayout();
+        layout = WorkflowScene.CreateLayout(workflow, layoutFeedback, widths);
+        // Defer suggested edits until the compact pass. A relative label offset
+        // needs its original route and failure evidence even when it cannot fit.
+        if (layoutFeedback.CardProbe is { Used: true, LabelOffset: not true }) discoverFixes = false;
 
         changeReview = WorkflowScene.WorkflowChangeReview(workflow);
         var footprint = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, workflow, layout, changeReview);
@@ -183,12 +196,12 @@ internal sealed partial class WorkflowCompilation
         legendPackingWidth = footprint.LegendPackingWidth;
         minimumCanvasWidth = footprint.MinimumCanvasWidth;
         // `edge.labelSegment !== undefined` and its siblings test key presence.
-        groupCaptionXs = workflow.SchemaVersion == 2 && resolvedQualityProfile == "showcase"
+        groupCaptionXs = layout.GroupSpans is null && workflow.SchemaVersion == 2 && resolvedQualityProfile == "showcase"
             && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
             && !workflow.Edges.Any(edge => HasAuthoredRouteAssertions(edge)
                 || edge.ContainsKey("labelSegment") || edge.ContainsKey("labelDx") || edge.ContainsKey("labelDy"))
-            ? PlaceGroupCaptions(workflow, layout.ColXs, widths) : new();
-        lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, workflow, layout, footprint.LegendExtraHeight, minimumCanvasWidth);
+            ? PlaceGroupCaptions(workflow, layout.ColXs, widths, layoutFeedback.ReturnFan) : new();
+        lanes = new WorkflowLaneGeometry(ctx, workflow, layout, footprint.LegendExtraHeight, minimumCanvasWidth);
         viewBox = lanes.InitialViewBox;
         requiredViewBox = [.. viewBox];
         renderedLaneWidth = layout.LaneW;
@@ -196,10 +209,14 @@ internal sealed partial class WorkflowCompilation
 
         nodes = WorkflowScene.MeasureWorkflowNodes(ctx, workflow, layout, lanes, widths);
 
-        // Obstacles of the routing search are queried through a uniform grid instead of scanned.
+        // Leave the footer open during track selection. Only the settled routes
+        // contribute to the legend offset and intrinsic canvas in FinalizeReadableViewBox.
+        if (ParallelTracks) layout.ReturnGap = layoutFeedback.ParallelTracks!.Value * HardRouteRhythm.Interior;
+        fixedGeometry = WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow);
+        search = new(NodeGrid());
         foreach (var node in nodes.Values)
         {
-            obstacleGrid.Insert(RectToBounds(node), new ObstacleItem { Kind = "node", Node = node, Bounds = RectToBounds(node) });
+            leftmostNodeEdge = Math.Min(leftmostNodeEdge, node.X);
             rightmostNodeEdge = Math.Max(rightmostNodeEdge, node.X + node.Width);
         }
 
@@ -210,7 +227,7 @@ internal sealed partial class WorkflowCompilation
         // before any route exists). Drop is a relative family, not an absolute endpoint coordinate: on the fork retry
         // (layoutFeedback.reverseSourcePorts) its edges join port allocation as `{ ...edge, route: 'auto' }` copies, mapped back
         // to their source edge through `portOriginals` (identity keyed), without changing the authored edge.
-        var reverseSourcePorts = layoutFeedback["reverseSourcePorts"];
+        var reverseSourcePorts = layoutFeedback.ReverseSourcePorts;
         var portOriginals = new JsMap<JsonObject, JsonObject>();
         var portRelations = workflow.Edges.Select(edge =>
         {
@@ -223,8 +240,35 @@ internal sealed partial class WorkflowCompilation
         }).ToList();
         JsonObject Original(JsonObject relation) => portOriginals.Get(relation) ?? relation;
         var spread = Geometry.AutomaticPortSpread(portRelations, nodes,
-            spacingFor: (left, right) => portOriginals.Has(left) || portOriginals.Has(right)
-                ? Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label"), left) + WorkflowLabelWidth(right.Str("label"), right)) / 2 + 8) : 14,
+            // In a stack all sources share an x coordinate. Give the nearest stage
+            // the near end of the target's top edge so longer exits can pass outside.
+            orderFor: (edge, endpoint, side) =>
+            {
+                // Reverse the two departures so the near path turns inside the far one.
+                if (endpoint == "source" && ReturnRank(edge) >= 0) return -NodeOf(edge["to"])!.Cx;
+                if (!layoutFeedback.NestStackExits || endpoint != "target" || side != "top") return null;
+                Box from = NodeOf(edge["from"])!, to = NodeOf(edge["to"])!;
+                if (SameLane(from, to) || from.Cx == to.Cx) return null;
+                return Math.Sign(to.Cx - from.Cx) * (to.Cy - from.Cy);
+            },
+            // When a return and an exit face the same column, leave the outer
+            // slot for the reserved arrival before allocating the local exit.
+            compareTies: (left, right) =>
+            {
+                int Inner(JsonObject edge) => layoutFeedback.JoinProbe?.InnerArrivals?.Get(IdKey(edge["from"])) is { } to && StrictEquals(to, edge["to"]) ? 1 : 0;
+                return Inner(right) - Inner(left);
+            },
+            spacingFor: (left, right) =>
+            {
+                if (portOriginals.Has(left) || portOriginals.Has(right))
+                    return Math.Max(HardRouteRhythm.Interior, (WorkflowLabelWidth(left.Str("label"), left) + WorkflowLabelWidth(right.Str("label"), right)) / 2 + 8);
+                // A continuation that turns back along its input needs a full
+                // track between the incoming arrow and the departing shaft.
+                bool Main(JsonObject edge) => workflow.MainPath is { } path && steps.EdgeSteps.Has(edge) && steps.EdgeSteps.Get(edge) < path.Count;
+                if (layout.AutomaticSpacing && Main(left) && Main(right)) return HardRouteRhythm.Interior;
+                bool CrossesLanes(JsonObject edge) => !StrictEquals(NodeOf(edge["from"])?.Source["lane"], NodeOf(edge["to"])?.Source["lane"]);
+                return layout.Craft && (CrossesLanes(left) || CrossesLanes(right)) ? 28 : 14;
+            },
             sideFor: (edge, endpoint) => endpoint == "source" ? AllocatedPortSides(Original(edge)).FromSide : AllocatedPortSides(Original(edge)).ToSide);
         automaticPorts = new();
         foreach (var (edge, ports) in spread.Entries) automaticPorts.Set(Original(edge), ports);
@@ -254,7 +298,16 @@ internal sealed partial class WorkflowCompilation
 
     // ---------------------------------------------------------------- G: legend rects, frames, scene obstacles (:1454-1575)
     // workflowLegendLayout (workflow-compiler.mjs:356-369): a compact first column moves the legend to the lane's left edge.
-    LegendLayout WorkflowLegendLayout(IReadOnlyList<LegendObstacle>? obstacles = null) => new(
+    LegendLayout WorkflowLegendLayout(IReadOnlyList<LegendObstacle>? obstacles = null) => layout.Craft ? new(
+        X: layout.LaneX,
+        BaselineY: lanes.LegendY(),
+        Width: layout.LaneW,
+        FontSize: 9.5,
+        ItemGap: 14,
+        MinTitleY: lanes.LastLaneBottom() + 8,
+        Obstacles: obstacles ?? [],
+        Unfit: workflow.Meta.ContainsKey("legend") ? "error" : "hide",
+        DiagramType: "workflow") { InlineTitle = LegendTitle } : new(
         X: layout.CompactFirstColumn ? layout.LaneX : 20,
         BaselineY: lanes.LegendY(),
         Width: V2 ? legendPackingWidth : viewBox[0] - 40,
@@ -265,7 +318,20 @@ internal sealed partial class WorkflowCompilation
         Unfit: workflow.Meta.ContainsKey("legend") ? "error" : "hide",
         DiagramType: "workflow");
 
-    // workflowLegendRects (workflow-compiler.mjs:371-393), cached per legend layout for this compilation. Routing callers only
+    string LegendTitle => ctx.Locale.Translate(workflow.Meta.Str("locale"), "legend.title");
+
+    // The marker size of a relationship: its stroke, or the fixed scale of a change marker.
+    JsMap<string, double>? markerScales;
+    double MarkerScaleFor(JsonObject edge)
+    {
+        var stroke = WorkflowEdgeStrokeWidth(edge);
+        if (!changeReview.Active && !changeReview.FixedEmphasisMarkers) return stroke;
+        markerScales ??= Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
+        var (_, fallback) = ArrowClass(edge.Str("variant"));
+        return ChangeMarks.ChangeMarkerFor(edge, fallback, changeReview) is { } marker && markerScales.Has(marker) ? markerScales.Get(marker) : stroke;
+    }
+
+    // workflowLegendRects, cached per legend layout for this compilation. Routing callers only
     // read these rectangles; final legend placement uses its own obstacles.
     readonly JsMap<string, List<(string Kind, Rect Rect)>> legendRectsByLayout = new();
     List<(string Kind, Rect Rect)> WorkflowLegendRects()
@@ -275,7 +341,8 @@ internal sealed partial class WorkflowCompilation
         var key = $"{N(legendLayout.X)}:{N(legendLayout.BaselineY)}:{N(legendLayout.Width)}:{N(legendLayout.MinTitleY)}";
         if (legendRectsByLayout.Get(key) is { } cached) return cached;
         var measured = Legend.MeasureLegend(ctx.Diagnostics, workflowLegendEntries, legendLayout);
-        List<(string Kind, Rect Rect)> rects = measured is null ? [] : [("title", new Rect(legendLayout.X, measured.TitleY!.Value - 10, 48, 14)),
+        List<(string Kind, Rect Rect)> rects = measured is null ? [] : [("title", V2 ? Legend.LegendTitleRoutingRect(legendLayout.X, measured.TitleY!.Value, LegendTitle)
+                : new Rect(legendLayout.X, measured.TitleY!.Value - 10, 48, 14)),
             .. measured.Entries.Select(entry => (entry.Kind, new Rect(entry.X, entry.Baseline - 10, entry.Width, 14)))];
         legendRectsByLayout.Set(key, rects);
         return rects;
@@ -293,21 +360,29 @@ internal sealed partial class WorkflowCompilation
             var lane = workflow.Lanes[index];
             var y = lanes.LaneTop(lane["id"]);
             var height = lanes.LaneHeight(index);
-            frames.Add(new(layout.LaneX, y, layout.LaneW, height, Radius: 10, Kind: "lane", Label: lane.Str("label"), Id: $"lane-{N(index)}"));
-            if (lane.Str("variant") == "exception")
-                frames.Add(new(layout.LaneX + 6, y + 6, layout.LaneW - 12, height - 12, Radius: 8, Kind: "exception-lane",
+            var (x, width) = ColumnFrame(lane);
+            frames.Add(new(x, y, width, height, Radius: 10, Kind: "lane", Label: lane.Str("label"), Id: $"lane-{N(index)}"));
+            if (lane.Str("variant") == "exception" && !layout.Craft)
+            {
+                var bounds = ExceptionLaneBounds(x, y, width, height);
+                frames.Add(new(bounds.X, bounds.Y, bounds.Width, bounds.Height, Radius: 8, Kind: "exception-lane",
                     Label: $"{Tpl(lane, "label")} exception", Id: $"lane-{N(index)}-exception"));
+            }
         }
         var groups = workflow.Groups ?? [];
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
             var span = GroupSpan(group);
-            frames.Add(new(span.X, lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset, span.Width, GroupFrameHeight(group),
+            frames.Add(new(span.X, GroupTop(group, span), span.Width, span.Height ?? GroupFrameHeight(group),
                 Radius: 9, Kind: "group", Label: group.Str("label"), Id: $"group-{N(index)}"));
         }
         return frames;
     }
+
+    (double X, double Width) ColumnFrame(JsonObject lane) =>
+        layout.ColumnFrames is { } frames && frames.Has(IdKey(lane["id"])) ? frames.Get(IdKey(lane["id"])) : (layout.LaneX, layout.LaneW);
+    double GroupTop(JsonObject group, Span span) => span.Y ?? lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
 
     static bool ValidSpan(JsonObject span, int columnCount)
     {
@@ -322,21 +397,26 @@ internal sealed partial class WorkflowCompilation
         for (var index = 0; index < workflow.Lanes.Count; index++)
         {
             var lane = workflow.Lanes[index];
-            var prefix = lane.Str("variant") == "exception" ? "EX" : N(index + 1).PadLeft(2, '0');
-            var label = $"{prefix} / {Tpl(lane, "label")}";
-            obstacles.Add(new("lane-header", lane["id"], layout.LaneX + 14, lanes.LaneTop(lane["id"]) + 12, Utils.TextUnits(label) * 6.2, 14));
+            obstacles.Add(new("lane-header", lane["id"], ColumnFrame(lane).X + (layout.Craft ? 10 : 14), lanes.LaneTop(lane["id"]) + (layout.Craft ? 6 : 12),
+                LaneHeaderWidth(lane, index, layout.Craft), layout.Craft ? 20 : 14));
         }
         foreach (var phase in workflow.Phases ?? [])
         {
             if (!ValidSpan(phase, layout.ColXs.Length)) continue;
             var span = PhaseSpan(phase);
-            obstacles.Add(new("phase-header", phase["id"], span.X, 27, span.Width, 16));
+            obstacles.Add(new("phase-header", phase["id"], span.X, span.Y ?? 27, span.Width, 16));
+        }
+        if (layout.PhaseStarts is not null)
+        {
+            foreach (var node in nodes.Values)
+                if (PhaseRunLabel(layout, node) is { } label)
+                    obstacles.Add(new("phase-label", label.Phase["id"], label.Rect.X, label.Rect.Y, label.Rect.Width, label.Rect.Height));
         }
         foreach (var group in workflow.Groups ?? [])
         {
             if (!lanes.LaneIndex.Has(IdKey(group["lane"])) || !ValidSpan(group, layout.ColXs.Length)) continue;
-            var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-            var caption = GroupCaptionBox(group, GroupSpan(group), frameY + GroupLabelBaselineOffset);
+            var span = GroupSpan(group);
+            var caption = GroupCaptionBox(group, span, GroupTop(group, span) + GroupLabelBaselineOffset);
             obstacles.Add(new("group-label", group["id"], caption.X, caption.Y, caption.Width, caption.Height));
         }
         return obstacles;
@@ -370,7 +450,25 @@ internal sealed partial class WorkflowCompilation
         return WorkflowCompiler.PreservesRepairGeometry(fixResults.Get(key), MeasureBaselineRepairGeometry);
     }
 
-    // routedRepairGeometry (workflow-compiler.mjs:829-858): label masks over arrowheads and the pinned labels' route distances,
+    // Apply exactly the fields in the hint to the authored document. In
+    // particular, setting labelAt leaves any authored offsets in the JSON.
+    bool CompileLabelRepair(int edgeIndex, JsonObject edit, HashSet<string> preExistingProblems)
+    {
+        if (!discoverFixes) return false;
+        var candidate = WorkflowPlacementRepair.CloneWorkflowForRepair(ctx, inputWorkflow);
+        foreach (var (key, value) in edit) candidate.Edges[edgeIndex][key] = value?.DeepClone();
+        var result = ctx.Diagnostics.WithRecordingSuppressed(() => WorkflowCompiler.CompileWorkflowWithFeedback(ctx,
+            new WorkflowCompileOptions(candidate, resolvedQualityProfile, sourceEvidence, widths, DiscoverFixes: false, LabelRepairIndex: edgeIndex)));
+        // Only a completed validation can prove that the remaining errors
+        // predate this edit. Schema, pin and solver failures never qualify.
+        if (!result.Ok && (result.LabelRepairProblems is not { Count: > 0 } remaining || remaining.Any(problem => !preExistingProblems.Contains(problem)))) return false;
+        var geometry = result.Ok
+            ? WorkflowCompiler.VerifiedCandidateGeometry(result, verifyRenderedSvg is null ? null : svg => verifyRenderedSvg(svg, diagram: candidate.ToJson()))
+            : result.MeasureRepairGeometry!();
+        return WorkflowCompiler.PreservesRepairGeometry(geometry, MeasureBaselineRepairGeometry, edgeIndex);
+    }
+
+    // routedRepairGeometry: label masks over arrowheads and the pinned labels' route distances,
     // keyed by authored edge index.
     WorkflowRepairGeometry RoutedRepairGeometry()
     {
@@ -390,17 +488,13 @@ internal sealed partial class WorkflowCompilation
         }
         var geometry = new WorkflowRepairGeometry(pinnedLabels, paths);
         if (labels.Count == 0) return geometry;
-        var markerScales = Arrowhead.FixedArrowheadScales(ChangeMarks.ChangeMarkerDefinitions(changeReview));
         var arrowheads = pathCache.Entries.Select(entry =>
         {
             var (edge, routed) = entry;
             var index = sourceEdges.Get(edge);
-            var segments = Geometry.RoundedPathSegments(routed.Points, WorkflowCornerRadius(routed.Points));
+            var segments = Geometry.RoundedPathSegments(routed.Points, WorkflowCornerRadius(routed.Points), ConnectorStyle.CornerClamp);
             if (pinnedLabels.Count > 0) paths.Set(index, RouteCrossings.PrepareCrossingPath(segments));
-            var (_, fallback) = ArrowClass(edge.Str("variant"));
-            var marker = ChangeMarks.ChangeMarkerFor(edge, fallback, changeReview);
-            var scale = marker is not null && markerScales.Has(marker) ? markerScales.Get(marker) : WorkflowEdgeStrokeWidth(edge);
-            return (Arrowhead.ArrowheadForPath(segments, scale), index);
+            return (Arrowhead.ArrowheadForPath(segments, MarkerScaleFor(edge)), index);
         }).ToList();
         foreach (var (index, label) in pinnedLabels.Entries) label.Distance = RouteCrossings.DrawnPathRectClearance(paths.Get(index)!, label.Rect);
         geometry.ArrowheadMasks = new(Arrowhead.LabelArrowheadMaskPairs(labels, arrowheads), StringComparer.Ordinal);
@@ -555,8 +649,8 @@ internal sealed partial class WorkflowCompilation
         Box[] candidates = [from, to];
         var labelsFit = candidates.Select((node, index) =>
             Utils.TextUnits(node.Source.Str("label")) * 6.8 <= widths[index] + 6
-            && (!node.Source["sublabel"].Truthy() || TextFit.MinimumNodeTextWidth(node.Source.Str("sublabel"), WorkflowScene.TextFitSizes.SublabelMinimum) <= TextFit.AvailableNodeTextWidth(widths[index]))
-            && (!node.Source["tag"].Truthy() || TextFit.MinimumNodeTextWidth(node.Source.Str("tag"), WorkflowScene.TextFitSizes.TagMinimum) <= TextFit.AvailableNodeTextWidth(widths[index])))
+            && (!node.Source["sublabel"].Truthy() || TextFit.MinimumNodeTextWidth(node.Source.Str("sublabel"), WorkflowCards.NodeFonts.SublabelMinimum) <= TextFit.AvailableNodeTextWidth(widths[index]))
+            && (!node.Source["tag"].Truthy() || TextFit.MinimumNodeTextWidth(node.Source.Str("tag"), WorkflowCards.NodeFonts.TagMinimum) <= TextFit.AvailableNodeTextWidth(widths[index])))
             .All(fits => fits);
         if (!labelsFit) return null;
         var serializedWidths = widths.Select(width => Math.Floor((width + 1e-9) * 100) / 100).ToArray();
@@ -656,10 +750,19 @@ internal sealed partial class WorkflowCompilation
         return new(cx - width / 2, width, cx);
     }
 
-    Span PhaseSpan(JsonObject phase) => SpanForCols(phase.Num("fromCol"), phase.Num("toCol"), 46, V2 ? Utils.TextUnits(phase.Str("label")) * 5.6 + 8 : 0);
+    Span PhaseSpan(JsonObject phase)
+    {
+        if (layout.PhaseSpans?.Get(phase) is { } run) return new(run.X, run.Width, run.Cx);
+        var span = SpanForCols(phase.Num("fromCol"), phase.Num("toCol"), 46, V2 ? Utils.TextUnits(phase.Str("label")) * 5.6 + 8 : 0);
+        if (layout.FoldedPhase is not { } folded || !ReferenceEquals(folded.Phase, phase)) return span;
+        var width = Math.Min(span.Width, Utils.TextUnits(phase.Str("label")) * 5.6 + 48);
+        return new(span.Cx - width / 2, width, span.Cx, lanes.LaneTop(folded.Lane) + 14);
+    }
 
     Span GroupSpan(JsonObject group)
     {
+        if (layout.GroupSpans?.Get(group) is { } rail)
+            return new(rail.X, rail.Width, rail.X + rail.Width / 2, lanes.LaneTop(group["lane"]) + rail.Top, rail.Height);
         if (V2)
         {
             var (x, width, cx) = ReadableGroupBounds(workflow, group, layout.ColXs, widths);
@@ -669,8 +772,8 @@ internal sealed partial class WorkflowCompilation
     }
 
     // groupCaptionBox (workflow-compiler.mjs:641-648): the caption mask, at its packed x when the lane's captions were packed.
-    Rect GroupCaptionBox(JsonObject group, Span span, double baseline) => new(
-        groupCaptionXs.Has(group) ? groupCaptionXs.Get(group) : span.X + GroupLabelInset,
+    Rect GroupCaptionBox(JsonObject group, Span span, double baseline, double? x = null) => new(
+        x is { } at ? at : groupCaptionXs.Has(group) ? groupCaptionXs.Get(group) : span.X + GroupLabelInset,
         baseline - GroupLabelMaskAscent, Utils.TextUnits(group.Str("label")) * 5.6, GroupLabelMaskH);
 
     static List<Pt> SameLaneAutoVia(Pt start, Pt end)
@@ -804,97 +907,13 @@ internal sealed partial class WorkflowCompilation
         }
     }
 
-    // ---------------------------------------------------------------- K4: label point, edgeSides (:4366-4464)
-    // labelPoint({ ...edge, labelSegment }, points) (geometry.mjs:1869-1880) as its two callers reach it: no labelAt, three or
-    // more points, so only the segment branch applies. A C# Pt is a value, so the callers' `point[1] += 10` cannot alias.
-    static Pt LabelPointAt(JsonObject edge, IReadOnlyList<Pt> points, int labelSegment)
-    {
-        var segmentIndex = Math.Min(points.Count - 2, Math.Max(0, labelSegment));
-        var a = points[segmentIndex];
-        var b = points[segmentIndex + 1];
-        return new((a.X + b.X) / 2 + Js.Or(edge.Num("labelDx"), 0), (a.Y + b.Y) / 2 - 10 + Js.Or(edge.Num("labelDy"), 0));
-    }
-
-    Pt WorkflowEdgeLabelPoint(JsonObject edge, IReadOnlyList<Pt> points)
-    {
-        if (workflow.SchemaVersion == 1)
-        {
-            if (edge["labelAt"].Truthy() || IsInteger(edge.Num("labelSegment")) || points.Count != 3) return Geometry.LabelPoint(edge, points);
-            var segmentLengths = new[] { 0, 1 }.Select(index => Js.Hypot(points[index + 1].X - points[index].X, points[index + 1].Y - points[index].Y)).ToArray();
-            var labelSegment = segmentLengths[0] >= segmentLengths[1] ? 0 : 1;
-            var point = LabelPointAt(edge, points, labelSegment);
-            if (points[labelSegment].X == points[labelSegment + 1].X) point = point with { Y = point.Y + 10 };
-            return point;
-        }
-        if (!edge["labelAt"].Truthy() && !IsInteger(edge.Num("labelSegment"))
-            && !edge.ContainsKey("labelDx") && !edge.ContainsKey("labelDy")
-            && points.Count == 2 && points[0].X == points[1].X)
-        {
-            // Center implicit v2 vertical labels in the corridor. Authored offsets
-            // retain their existing source-relative anchor, including explicit zero.
-            var x = points[0].X;
-            var labelSide = 0;
-            if (layoutFeedback["fanInLabelClearance"].Truthy() && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow))
-            {
-                // On a failed-route retry, leave the shared arrival side open. The
-                // label stays beside its own straight edge, with an 8px mask gap;
-                // normal node, route, label and frame checks still decide feasibility.
-                var incoming = workflow.Edges.Where(other => !ReferenceEquals(other, edge) && StrictEquals(other["to"], edge["to"]))
-                    .Select(other => NodeOf(other.Str("from"))?.Cx)
-                    .Where(value => value is { } cx && double.IsFinite(cx) && Math.Abs(cx - x) > 4)
-                    .Select(value => value!.Value).ToList();
-                if (incoming.Count > 0 && incoming.All(value => value < x)) labelSide = 1;
-                else if (incoming.Count > 0 && incoming.All(value => value > x)) labelSide = -1;
-            }
-            return new(x + labelSide * (WorkflowLabelWidth(edge.Str("label"), edge) / 2 + 8), (points[0].Y + points[1].Y) / 2);
-        }
-        if (edge["labelAt"].Truthy() || IsInteger(edge.Num("labelSegment")) || points.Count <= 2) return Geometry.LabelPoint(edge, points);
-        var segments = Enumerable.Range(0, points.Count - 1).Select(index => (
-            Index: index,
-            Horizontal: Math.Abs(points[index + 1].Y - points[index].Y) <= 0.0001,
-            Length: Js.Hypot(points[index + 1].X - points[index].X, points[index + 1].Y - points[index].Y))).ToList();
-        Js.Sort(segments, (left, right) => Js.Or((right.Horizontal ? 1 : 0) - (left.Horizontal ? 1 : 0), Js.Or(right.Length - left.Length, left.Index - right.Index)));
-        Pt PointOn(int labelSegment)
-        {
-            var point = LabelPointAt(edge, points, labelSegment);
-            if (points[labelSegment].X == points[labelSegment + 1].X) point = point with { Y = point.Y + 10 };
-            return point;
-        }
-        // The longest horizontal run is the preferred home, but a run shorter than
-        // its label pushes the label onto a node, and the planner then detours the
-        // whole edge to manufacture a longer run. When the preferred run is that
-        // short, use the next run that keeps the label clear of every node and
-        // inside one lane, off the lane dividers, before giving up on it.
-        var width = WorkflowLabelWidth(edge.Str("label"), edge);
-        bool ClearOfNodes(Pt p)
-        {
-            var rect = new Rect(p.X - width / 2, p.Y - 10, width, 14);
-            return !nodes.Values.Any(node => Geometry.RectsOverlap(rect, node, -2));
-        }
-        bool InsideOneLane(Pt p) => p.X - width / 2 >= layout.LaneX + 4
-            && p.X + width / 2 <= layout.LaneX + layout.LaneW - 4
-            && workflow.Lanes.Select((lane, index) => (lane, index)).Any(entry =>
-            {
-                var top = lanes.LaneTop(entry.lane["id"]);
-                return p.Y - 10 >= top + 4 && p.Y + 4 <= top + lanes.LaneHeight(entry.index) - 4;
-            });
-        var preferred = PointOn(segments[0].Index);
-        if (!edge["label"].Truthy() || !segments[0].Horizontal || segments[0].Length >= width + 8 || ClearOfNodes(preferred)) return preferred;
-        foreach (var segment in segments.Skip(1))
-        {
-            if (segment.Length < 28) continue;
-            var point = PointOn(segment.Index);
-            if (ClearOfNodes(point) && InsideOneLane(point)) return point;
-        }
-        return preferred;
-    }
-
     Sides EdgeSides(JsonObject edge)
     {
         var from = NodeOf(edge.Str("from"));
         var to = NodeOf(edge.Str("to"));
         var resolved = V2 ? readableSideCache.Get(edge) : null;
         if (resolved is not null) return resolved;
+        if (ReturnRank(edge) >= 0) return new("bottom", layoutFeedback.ReturnFan!.Side);
         if (AutomaticOneBendSides(edge, from!, to!) is { } oneBendSides) return oneBendSides;
         if (V2 && layout.ChannelLabelEdgeKeys?.Has(StableValueKey(edge)) == true && !edge["fromSide"].Truthy() && !edge["toSide"].Truthy())
             return new("top", "top");
@@ -907,13 +926,30 @@ internal sealed partial class WorkflowCompilation
     bool IsReadableControlledRoute(JsonObject edge) => V2 && (edge["via"] is JsonArray || edge.ContainsKey("channelX") || edge.ContainsKey("channelY")
         || (edge["route"].Truthy() && edge.Str("route") != "auto"));
 
-    // Registering a routed path also publishes it (and its label box) to the grid.
+    SpatialGrid<ObstacleItem> NodeGrid()
+    {
+        var grid = SpatialGrid<ObstacleItem>.Create(OBSTACLE_CELL);
+        foreach (var node in nodes.Values) grid.Insert(RectToBounds(node), new ObstacleItem { Kind = "node", Node = node, Bounds = RectToBounds(node) });
+        return grid;
+    }
+
+    static void IndexRoute(SpatialGrid<ObstacleItem> grid, JsonObject edge, RoutedPath routed, int sequence, Rect? rect)
+    {
+        var bounds = RouteBounds(routed.Points);
+        grid.Insert(bounds, new ObstacleItem { Kind = "route", Edge = edge, Routed = routed, Sequence = sequence, Bounds = bounds });
+        if (rect is { } label) grid.Insert(RectToBounds(label), new ObstacleItem { Kind = "label", Edge = edge, Rect = label, Sequence = sequence });
+    }
+
+    // Registering a routed path also publishes it and the routing-measured label
+    // box to the grid.
     RoutedPath RegisterRouted(JsonObject edge, RoutedPath routed)
     {
         pathCache.Set(edge, routed);
-        var sequence = obstacleSequence++;
-        var routeExtent = RouteBounds(routed.Points);
-        obstacleGrid.Insert(routeExtent, new ObstacleItem { Kind = "route", Edge = edge, Routed = routed, Sequence = sequence, Bounds = routeExtent });
+        // Repair suggestions need the rendered label even on a partial plan.
+        // Publish only the offset-free box that routing measured.
+        var drawn = edgeIndexByEdge.Has(edge) ? LabelRectFor(edge, edgeIndexByEdge.Get(edge)) : null;
+        var published = drawn is null ? null : CandidateLabelRect(edge, routed.Points);
+        IndexRoute(obstacleGrid, edge, routed, obstacleSequence++, published);
         foreach (var point in routed.Points) rightmostRoutedEdge = Math.Max(rightmostRoutedEdge, point.X);
         foreach (var end in (string[])["from", "to"])
         {
@@ -923,13 +959,21 @@ internal sealed partial class WorkflowCompilation
             if (byEdge is null) { byEdge = new(); nodeRoutes.Set(IdKey(nodeId), byEdge); }
             byEdge.Set(edge, routed);
         }
-        var label = edgeIndexByEdge.Has(edge) ? LabelRectFor(edge, edgeIndexByEdge.Get(edge)) : null;
-        if (label is not null)
-        {
-            obstacleGrid.Insert(RectToBounds(label), new ObstacleItem { Kind = "label", Edge = edge, Rect = label, Sequence = sequence });
-            rightmostRoutedEdge = Math.Max(rightmostRoutedEdge, label.X + label.Width);
-        }
+        if (published is { } label) rightmostRoutedEdge = Math.Max(rightmostRoutedEdge, label.X + label.Width);
         return routed;
+    }
+
+    // A through route may cross an intervening exception lane. A turn
+    // beyond both endpoints, inside that lane, is an avoidable detour.
+    bool DetoursIntoException(JsonObject edge, Box from, Box to, List<Pt> points)
+    {
+        if (edge.Str("role") == "error" || points.Count < 3 || layout.ColumnFrames is not null) return false;
+        return workflow.Lanes.Where(lane => lane.Str("variant") == "exception").Any(lane =>
+        {
+            double top = lanes.LaneTop(lane["id"]), bottom = top + lanes.LaneHeight(lane["id"]);
+            if (Math.Max(from.Cy, to.Cy) >= top && Math.Min(from.Cy, to.Cy) <= bottom) return false;
+            return points.Any(point => point.Y > top && point.Y < bottom && point.X > layout.LaneX && point.X < LaneRight);
+        });
     }
 
     // pathFor(edge, automaticPlan = null): the readable branches (:5087-5114) take the controlled route (K7, .Pins.cs) and the
@@ -940,6 +984,12 @@ internal sealed partial class WorkflowCompilation
         if (pathCache.Get(edge) is { } cached) return cached;
         var from = NodeOf(edge.Str("from"));
         var to = NodeOf(edge.Str("to"));
+        if (layout.Channels is { } channels)
+        {
+            var channel = SideChannels.Route(channels.Get(edge)!, from!, to!);
+            readableSideCache.Set(edge, new(channel.FromSide!, channel.ToSide!));
+            return RegisterRouted(edge, new RoutedPath(Geometry.PolylinePath(channel.Points), channel.Points, channel.Label));
+        }
         if (IsReadableControlledRoute(edge) && ReadableControlledRoute(edge, from!, to!) is { } controlled)
         {
             readableSideCache.Set(edge, new(controlled.FromSide, controlled.ToSide));
@@ -950,6 +1000,9 @@ internal sealed partial class WorkflowCompilation
         if (IsReadableAutomaticRoute(edge))
         {
             var planned = automaticPlan ?? ReadableAutomaticRoute(edge, from!, to!, new(fromSide, toSide), ports);
+            // Only committed routes count, never a straight reservation preview.
+            if (layoutFeedback.TrackProbe is { } tracks && (planned.Crowded || DetoursIntoException(edge, from!, to!, planned.Points)))
+                tracks.Index ??= sourceEdges.Get(edge);
             readableSideCache.Set(edge, new(planned.FromSide, planned.ToSide));
             return RegisterRouted(edge, new RoutedPath(Geometry.PolylinePath(planned.Points), planned.Points));
         }
@@ -965,14 +1018,26 @@ internal sealed partial class WorkflowCompilation
     {
         if (!edge["label"].Truthy() || !Has(edge.Str("from")) || !Has(edge.Str("to"))) return null;
         var routed = PathFor(edge);
-        if (labelRectCache.Get(routed) is { } cached) return cached;
-        var (lx, ly) = WorkflowEdgeLabelPoint(edge, routed.Points);
-        var width = WorkflowLabelWidth(edge.Str("label"), edge);
-        var rect = new LabelRect
+        Pt? settled = settledSlides is { } slides && slides.Has(edge) ? slides.Get(edge) : null;
+        if (labelRectCache.Get(routed) is { } cached && (settled is not { } at || (cached.Lx == at.X && cached.Ly == at.Y))) return cached;
+        var point = settled ?? WorkflowEdgeLabelPoint(edge, routed.Points);
+        LabelRect rect;
+        if (routed.Label is { } own)
+            rect = new LabelRect
+            {
+                Relation = edge, RelationIndex = relationIndex, Label = edge.Str("label"), CaptionBox = true,
+                X = own.X, Y = own.Y, Width = own.Width, Height = own.Height, Lx = own.Lx, Ly = own.Ly, Lines = own.Parts,
+            };
+        else
         {
-            Relation = edge, RelationIndex = relationIndex, Label = edge.Str("label"),
-            X = lx - width / 2, Y = ly - 10, Width = width, Height = 14, Lx = lx, Ly = ly,
-        };
+            var caption = CaptionBox(edge, point);
+            rect = new LabelRect
+            {
+                Relation = edge, RelationIndex = relationIndex, Label = edge.Str("label"), CaptionBox = true,
+                X = caption.Rect.X, Y = caption.Rect.Y, Width = caption.Rect.Width, Height = caption.Rect.Height, Lx = caption.Lx, Ly = caption.Ly,
+                Lines = caption.Parts, Leading = caption.Leading,
+            };
+        }
         labelRectCache.Set(routed, rect);
         return rect;
     }

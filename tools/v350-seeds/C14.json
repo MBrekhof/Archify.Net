@@ -2993,5 +2993,2331 @@
     }
    ]
   }
+ },
+ {
+  "type": "workflow",
+  "name": "bb0fbe",
+  "source": "upstream test suite; 28 conditions that no older input notices, in Routing, WorkflowCompiler, WorkflowModel.Layout, WorkflowReturnFan",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Job routing",
+    "output": "jobs.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "jobs",
+     "label": "Processing"
+    },
+    {
+     "id": "route",
+     "label": "Routing"
+    },
+    {
+     "id": "history",
+     "label": "运行时调用与回写"
+    },
+    {
+     "id": "api",
+     "label": "Return"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "gate",
+     "lane": "jobs",
+     "col": 2,
+     "sublabel": "Access checks and publishing",
+     "type": "backend",
+     "label": "gate"
+    },
+    {
+     "id": "write",
+     "lane": "jobs",
+     "col": 3,
+     "type": "backend",
+     "label": "write"
+    },
+    {
+     "id": "hidden",
+     "lane": "route",
+     "col": 2,
+     "type": "backend",
+     "label": "hidden"
+    },
+    {
+     "id": "old",
+     "lane": "history",
+     "col": 3,
+     "type": "backend",
+     "label": "old"
+    },
+    {
+     "id": "client",
+     "lane": "api",
+     "col": 0,
+     "type": "backend",
+     "label": "client"
+    }
+   ],
+   "edges": [
+    {
+     "id": "hide",
+     "from": "gate",
+     "to": "hidden"
+    },
+    {
+     "id": "inner",
+     "from": "client",
+     "to": "gate",
+     "role": "return",
+     "variant": "emphasis"
+    },
+    {
+     "id": "outer",
+     "from": "client",
+     "to": "write",
+     "role": "return",
+     "variant": "emphasis"
+    },
+    {
+     "id": "backup",
+     "from": "old",
+     "to": "gate"
+    },
+    {
+     "id": "arrive",
+     "from": "write",
+     "to": "gate"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "mutate-0485",
+  "source": "random search; 23 conditions that no older input notices, in Candidates, WorkflowCompiler, WorkflowModel.Layout, WorkflowReturnFan",
+  "reach": "workflow/solver-budget-exhausted",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Adjacent ranks 2 to 3",
+    "output": "adjacent-workflow.html",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "A",
+     "width": 240
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 3,
+     "type": "backend",
+     "label": "B",
+     "width": 102
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "同步 ✅"
+    },
+    {
+     "from": "a",
+     "to": "a"
+    },
+    {
+     "from": "b",
+     "to": "a"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "bb0d8b",
+  "source": "upstream test suite; 22 conditions that no older input notices, in Candidates, Routing",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Templates",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "web",
+     "label": "Web"
+    },
+    {
+     "id": "library",
+     "label": "Library"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "visible",
+     "lane": "library",
+     "col": 1,
+     "type": "backend",
+     "label": "Visible"
+    },
+    {
+     "id": "detail",
+     "lane": "web",
+     "col": 1,
+     "type": "backend",
+     "label": "Detail"
+    },
+    {
+     "id": "link",
+     "lane": "web",
+     "col": 2,
+     "type": "backend",
+     "label": "Link"
+    },
+    {
+     "id": "copy",
+     "lane": "library",
+     "col": 2,
+     "type": "backend",
+     "label": "Copy"
+    }
+   ],
+   "edges": [
+    {
+     "id": "open",
+     "from": "visible",
+     "to": "detail",
+     "label": "Read or copy a template"
+    },
+    {
+     "id": "share",
+     "from": "detail",
+     "to": "link",
+     "label": "Share"
+    },
+    {
+     "id": "quick",
+     "from": "visible",
+     "to": "copy",
+     "label": "Quick"
+    },
+    {
+     "id": "fill",
+     "from": "detail",
+     "to": "copy",
+     "label": "Fill",
+     "labelDy": 2
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack2-0428",
+  "source": "random search; 21 conditions that no older input notices, in Candidates, Svg, WorkflowCards, WorkflowModel, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Finance"
+    },
+    {
+     "id": "l1",
+     "label": "Customer"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Test",
+     "sublabel": "人工处理"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 0,
+     "type": "external",
+     "label": "Sync CRM",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 0,
+     "type": "external",
+     "label": "Archive",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 1,
+     "type": "security",
+     "label": "审批",
+     "sublabel": "within 2 days"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "default"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "role": "main",
+     "variant": "emphasis"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "returns2-0308",
+  "source": "random search; 14 conditions that no older input notices, in Candidates, Routing, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase",
+    "legend": {
+     "mode": "all"
+    }
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Finance"
+    },
+    {
+     "id": "l1",
+     "label": "客服"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "cloud",
+     "label": "Manual check"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "security",
+     "label": "Rollback",
+     "sublabel": "人工处理"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "cloud",
+     "label": "Notify",
+     "height": 48
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "col": 3,
+     "type": "frontend",
+     "label": "Notify"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 1,
+     "type": "database",
+     "label": "Reject",
+     "tag": "v2"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1"
+    },
+    {
+     "from": "n1",
+     "to": "n2"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "retry",
+     "variant": "emphasis",
+     "role": "error"
+    },
+    {
+     "from": "n4",
+     "to": "n2",
+     "label": "invalid request",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n4",
+     "to": "n0",
+     "label": "approved",
+     "role": "return",
+     "id": "e4"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "a7970a",
+  "source": "upstream test suite; 13 conditions that no older input notices, in Candidates, Validation, WorkflowModel.Layout",
+  "reach": "composition/proper-crossing",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Shared crossing",
+    "output": "crossing.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "top",
+     "label": "Top"
+    },
+    {
+     "id": "bottom",
+     "label": "Bottom"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "top",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "top",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    },
+    {
+     "id": "c",
+     "lane": "bottom",
+     "col": 2,
+     "type": "backend",
+     "label": "C"
+    }
+   ],
+   "edges": [
+    {
+     "id": "z-ab",
+     "from": "a",
+     "to": "b",
+     "fromSide": "bottom",
+     "toSide": "left",
+     "via": [
+      [
+       94,
+       165
+      ],
+      [
+       260,
+       165
+      ],
+      [
+       260,
+       119
+      ]
+     ]
+    },
+    {
+     "id": "a-ac",
+     "from": "a",
+     "to": "c",
+     "fromSide": "right",
+     "toSide": "left",
+     "via": [
+      [
+       180,
+       119
+      ],
+      [
+       180,
+       243
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "daa47d",
+  "source": "upstream test suite; 12 conditions that no older input notices, in Candidates, WorkflowModel.Layout",
+  "reach": "composition/label-route-clearance",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Shifted label on another arrow",
+    "output": "shifted-route.html",
+    "quality_profile": "standard"
+   },
+   "lanes": [
+    {
+     "id": "upper",
+     "label": "Upper"
+    },
+    {
+     "id": "lower",
+     "label": "Lower"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "u0",
+     "lane": "upper",
+     "col": 0,
+     "type": "backend",
+     "label": "U0"
+    },
+    {
+     "id": "u1",
+     "lane": "upper",
+     "col": 1,
+     "type": "backend",
+     "label": "U1"
+    },
+    {
+     "id": "l0",
+     "lane": "lower",
+     "col": 0,
+     "type": "backend",
+     "label": "L0"
+    },
+    {
+     "id": "l1",
+     "lane": "lower",
+     "col": 1,
+     "type": "backend",
+     "label": "L1"
+    }
+   ],
+   "edges": [
+    {
+     "id": "upper",
+     "from": "u0",
+     "to": "u1",
+     "label": "next",
+     "labelDy": 138
+    },
+    {
+     "id": "lower",
+     "from": "l0",
+     "to": "l1"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "rescue-draws",
+  "source": "random search; 8 conditions that no older input notices, in WorkflowModel, WorkflowRescue",
+  "reach": "ordered-rail-rescue",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Narrow phase label",
+    "output": "narrow-phase.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "upper",
+     "label": "Upper"
+    },
+    {
+     "id": "lower",
+     "label": "Lower"
+    }
+   ],
+   "phases": [
+    {
+     "id": "go",
+     "label": "Go",
+     "fromCol": 0,
+     "toCol": 1
+    }
+   ],
+   "nodes": [
+    {
+     "id": "u0",
+     "lane": "upper",
+     "col": 0,
+     "type": "backend",
+     "label": "U0"
+    },
+    {
+     "id": "u2",
+     "lane": "upper",
+     "col": 1,
+     "type": "backend",
+     "label": "U2",
+     "sublabel": "x"
+    },
+    {
+     "id": "l0",
+     "lane": "lower",
+     "col": 0,
+     "type": "backend",
+     "label": "L0"
+    },
+    {
+     "id": "l2",
+     "lane": "lower",
+     "col": 1,
+     "type": "backend",
+     "label": "L2"
+    }
+   ],
+   "edges": [
+    {
+     "id": "bottom",
+     "from": "l0",
+     "to": "l2"
+    },
+    {
+     "from": "u0",
+     "to": "u0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack-0079",
+  "source": "random search; 8 conditions that no older input notices, in Candidates, Routing",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Exceptions"
+    },
+    {
+     "id": "l1",
+     "label": "Operations",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "backend",
+     "label": "Sync CRM",
+     "sublabel": "checks totals and owners",
+     "yOffset": -55
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 0,
+     "type": "frontend",
+     "label": "Collect evidence",
+     "sublabel": "人工处理",
+     "yOffset": 55
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 0,
+     "type": "backend",
+     "label": "Submit",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 1,
+     "type": "cloud",
+     "label": "Deploy",
+     "sublabel": "human in the loop"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "role": "async"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "label": "batch complete",
+     "role": "error"
+    },
+    {
+     "from": "n0",
+     "to": "n3",
+     "label": "yes",
+     "variant": "emphasis"
+    }
+   ],
+   "mainPath": [
+    "n0",
+    "n1"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "plain-0100",
+  "source": "random search; 7 conditions that no older input notices, in Candidates, WorkflowCards, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Operations"
+    },
+    {
+     "id": "l1",
+     "label": "Platform"
+    },
+    {
+     "id": "l2",
+     "label": "Exceptions",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 4,
+     "type": "external",
+     "label": "Plan",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "col": 0,
+     "type": "security",
+     "label": "Assign owner"
+    },
+    {
+     "id": "n2",
+     "lane": "l1",
+     "col": 1,
+     "type": "external",
+     "label": "Retry"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 3,
+     "type": "cloud",
+     "label": "Archive",
+     "sublabel": "policy engine"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n1",
+     "to": "n0",
+     "variant": "emphasis",
+     "role": "async"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "variant": "dashed"
+    },
+    {
+     "from": "n3",
+     "to": "n0",
+     "label": "no",
+     "role": "branch"
+    }
+   ],
+   "mainPath": [
+    "n1",
+    "n0"
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "c7b7dc",
+  "source": "upstream test suite; 7 conditions that no older input notices, in WorkflowCompiler, WorkflowModel.Layout, WorkflowReturnFan",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Notifications",
+    "output": "notify.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "processing",
+     "label": "Processing"
+    },
+    {
+     "id": "routing",
+     "label": "Routing"
+    },
+    {
+     "id": "report",
+     "label": "Report"
+    },
+    {
+     "id": "return",
+     "label": "Return"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "read",
+     "lane": "processing",
+     "col": 4,
+     "type": "backend",
+     "label": "read"
+    },
+    {
+     "id": "gate",
+     "lane": "processing",
+     "col": 2,
+     "width": 152,
+     "type": "backend",
+     "label": "gate"
+    },
+    {
+     "id": "write",
+     "lane": "processing",
+     "col": 1,
+     "type": "backend",
+     "label": "write"
+    },
+    {
+     "id": "log",
+     "lane": "report",
+     "col": 3,
+     "type": "backend",
+     "label": "log"
+    },
+    {
+     "id": "api",
+     "lane": "return",
+     "col": 4,
+     "type": "backend",
+     "label": "api"
+    },
+    {
+     "id": "hidden",
+     "lane": "routing",
+     "col": 2,
+     "type": "backend",
+     "label": "hidden"
+    },
+    {
+     "id": "share",
+     "lane": "routing",
+     "col": 3,
+     "type": "backend",
+     "label": "share"
+    }
+   ],
+   "edges": [
+    {
+     "from": "api",
+     "to": "gate"
+    },
+    {
+     "id": "report-read",
+     "from": "log",
+     "to": "read"
+    },
+    {
+     "from": "api",
+     "to": "write"
+    },
+    {
+     "id": "report-api",
+     "from": "log",
+     "to": "api"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "returns2-0235",
+  "source": "random search; 7 conditions that no older input notices, in Candidates",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Exceptions"
+    },
+    {
+     "id": "l1",
+     "label": "Finance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Plan",
+     "sublabel": "within 2 days",
+     "tag": "v2"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "security",
+     "label": "Assign owner"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "security",
+     "label": "Manual check"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 1,
+     "type": "security",
+     "label": "Retry",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 2,
+     "type": "messagebus",
+     "label": "Test"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "dashed",
+     "role": "async",
+     "change": "removed"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "escalate to owner"
+    },
+    {
+     "from": "n3",
+     "to": "n0",
+     "variant": "emphasis",
+     "id": "e2"
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "variant": "security",
+     "id": "e3",
+     "toSide": "left"
+    },
+    {
+     "from": "n4",
+     "to": "n2",
+     "label": "no",
+     "role": "branch"
+    },
+    {
+     "from": "n4",
+     "to": "n1",
+     "label": "timeout",
+     "id": "e5"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack2-0201",
+  "source": "random search; 7 conditions that no older input notices, in WorkflowPlacementRepair",
+  "reach": "composition/proper-crossing",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    },
+    {
+     "id": "l1",
+     "label": "Finance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "database",
+     "label": "Submit",
+     "tag": "beta"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Build"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Plan"
+    },
+    {
+     "id": "n3",
+     "lane": "l0",
+     "col": 0,
+     "type": "security",
+     "label": "Validate",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 0,
+     "type": "database",
+     "label": "Score"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "col": 1,
+     "type": "cloud",
+     "label": "Publish"
+    },
+    {
+     "id": "n6",
+     "lane": "l1",
+     "col": 2,
+     "type": "external",
+     "label": "审批",
+     "sublabel": "policy engine",
+     "tag": "SLA"
+    },
+    {
+     "id": "n7",
+     "lane": "l1",
+     "col": 3,
+     "type": "database",
+     "label": "Collect evidence"
+    },
+    {
+     "id": "n8",
+     "lane": "l1",
+     "col": 4,
+     "type": "cloud",
+     "label": "Sign contract",
+     "sublabel": "checks totals and owners"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "default"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "label": "retry",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "variant": "default",
+     "id": "e2"
+    },
+    {
+     "from": "n3",
+     "to": "n5",
+     "label": "ok",
+     "role": "async",
+     "variant": "emphasis"
+    },
+    {
+     "from": "n0",
+     "to": "n8",
+     "label": "needs more evidence",
+     "id": "e4"
+    },
+    {
+     "from": "n0",
+     "to": "n6",
+     "label": "invalid request",
+     "variant": "security"
+    },
+    {
+     "from": "n0",
+     "to": "n4",
+     "label": "retry",
+     "width": 4
+    },
+    {
+     "from": "n1",
+     "to": "n4",
+     "variant": "security"
+    },
+    {
+     "from": "n2",
+     "to": "n4",
+     "label": "rejected",
+     "role": "main"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "plain-0506",
+  "source": "random search; 6 conditions that no older input notices, in Candidates, Validation, WorkflowScene",
+  "reach": "workflow/node-label-overflow",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Risk and compliance"
+    },
+    {
+     "id": "l1",
+     "label": "Exceptions"
+    },
+    {
+     "id": "l2",
+     "label": "Finance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "database",
+     "label": "Collect evidence",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n1",
+     "lane": "l1",
+     "col": 2,
+     "type": "frontend",
+     "label": "Notify",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n2",
+     "lane": "l2",
+     "col": 0,
+     "type": "cloud",
+     "label": "Plan"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "security"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "role": "main"
+    },
+    {
+     "from": "n2",
+     "to": "n1",
+     "label": "ok",
+     "variant": "default",
+     "role": "main"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "4e1e00",
+  "source": "upstream test suite; 6 conditions that no older input notices, in WorkflowModel.Layout",
+  "reach": "workflow/route-preset-conflict",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Vertical handoff",
+    "output": "vertical.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "top",
+     "label": "Top"
+    },
+    {
+     "id": "bottom",
+     "label": "Bottom"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "top",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "bottom",
+     "col": 0,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "route": "straight",
+     "fromSide": "bottom",
+     "toSide": "top",
+     "label": "handoff",
+     "labelSegment": 0
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "stack2-0225",
+  "source": "random search; 6 conditions that no older input notices, in Candidates, Routing, WorkflowModel, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Operations"
+    },
+    {
+     "id": "l1",
+     "label": "Finance"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "backend",
+     "label": "Test",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 0,
+     "type": "database",
+     "label": "Reject",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 0,
+     "type": "cloud",
+     "label": "Sign contract"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 0,
+     "type": "frontend",
+     "label": "Plan",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 1,
+     "type": "backend",
+     "label": "Review draft",
+     "sublabel": "policy engine"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "variant": "emphasis",
+     "role": "main"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "role": "branch",
+     "width": 2
+    },
+    {
+     "from": "n1",
+     "to": "n3",
+     "label": "timeout",
+     "variant": "dashed",
+     "width": 3
+    },
+    {
+     "from": "n2",
+     "to": "n3",
+     "label": "batch complete",
+     "variant": "emphasis",
+     "role": "async"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "odd-0278",
+  "source": "random search; 6 conditions that no older input notices, in WorkflowRescue, WorkflowReturnFan",
+  "reach": "composition/proper-crossing",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Finance"
+    },
+    {
+     "id": "l1",
+     "label": "客服"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 1,
+     "type": "frontend",
+     "label": "Collect evidence",
+     "sublabel": "checks totals and owners"
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 2,
+     "type": "external",
+     "label": "Approve",
+     "sublabel": "人工处理"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 3,
+     "type": "messagebus",
+     "label": "Escalate"
+    },
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 0,
+     "type": "cloud",
+     "label": "Assign owner",
+     "tag": "v2"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 1,
+     "type": "external",
+     "label": "Escalate",
+     "tag": "SLA"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "col": 2,
+     "type": "backend",
+     "label": "Review draft"
+    },
+    {
+     "id": "n6",
+     "lane": "l1",
+     "col": 3,
+     "type": "backend",
+     "label": "Reject",
+     "sublabel": "checks totals and owners"
+    }
+   ],
+   "edges": [
+    {
+     "from": "n3",
+     "to": "n0",
+     "label": "ok",
+     "variant": "default"
+    },
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "timeout"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "variant": "dashed",
+     "id": "e2"
+    },
+    {
+     "from": "n5",
+     "to": "n2",
+     "label": "needs more evidence"
+    },
+    {
+     "from": "n3",
+     "to": "n1",
+     "variant": "emphasis",
+     "role": "branch",
+     "id": "e4"
+    },
+    {
+     "from": "n4",
+     "to": "n5",
+     "label": "approved",
+     "variant": "emphasis",
+     "role": "main"
+    },
+    {
+     "from": "n6",
+     "to": "n5",
+     "label": "yes",
+     "role": "return",
+     "id": "e6"
+    },
+    {
+     "from": "n0",
+     "to": "n0",
+     "id": "e7"
+    },
+    {
+     "from": "n0",
+     "to": "n2",
+     "variant": "dashed"
+    }
+   ],
+   "phases": [
+    {
+     "id": "p0",
+     "label": "Ship",
+     "fromCol": 0,
+     "toCol": 2
+    },
+    {
+     "id": "p1",
+     "label": "Ship",
+     "fromCol": 3,
+     "toCol": 3
+    }
+   ],
+   "groups": [
+    {
+     "id": "g0",
+     "label": "Automated checks",
+     "lane": "l0",
+     "fromCol": 2,
+     "toCol": 3
+    },
+    {
+     "id": "g1",
+     "label": "Automated checks",
+     "lane": "l1",
+     "fromCol": 1,
+     "toCol": 1
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "mutate-0531",
+  "source": "random search; 4 conditions that no older input notices, in Validation, WorkflowCompilation",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "must-not-write.html",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "M"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "a",
+     "lane": "main",
+     "col": 0,
+     "type": "backend",
+     "label": "A"
+    },
+    {
+     "id": "b",
+     "lane": "main",
+     "col": 2,
+     "type": "backend",
+     "label": "B"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "send",
+     "labelAt": [
+      88,
+      119
+     ]
+    },
+    {
+     "from": "a",
+     "to": "b",
+     "label": "通过"
+    },
+    {
+     "from": "a",
+     "to": "b"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "71f056",
+  "source": "upstream test suite; 4 conditions that no older input notices, in Candidates, WorkflowModel.Layout",
+  "reach": "workflow/sublabel-readability",
+  "fails": true,
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Workflow compiler hard-contract fixture",
+    "output": "workflow-hard-contract.html",
+    "legend": {
+     "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "undo",
+     "label": "Undo"
+    },
+    {
+     "id": "return",
+     "label": "Follow-up"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "receipt",
+     "lane": "undo",
+     "col": 5,
+     "type": "database",
+     "label": "Receipt",
+     "width": 132,
+     "sublabel": "chain / debate / synthesis 调度"
+    },
+    {
+     "id": "rescan",
+     "lane": "return",
+     "col": 5,
+     "type": "backend",
+     "label": "Rescan"
+    },
+    {
+     "id": "wide-0",
+     "lane": "undo",
+     "col": 0,
+     "type": "backend",
+     "label": "Step 0",
+     "width": 200
+    },
+    {
+     "id": "wide-1",
+     "lane": "undo",
+     "col": 1,
+     "type": "backend",
+     "label": "Step 1",
+     "width": 200
+    },
+    {
+     "id": "wide-2",
+     "lane": "undo",
+     "col": 2,
+     "type": "backend",
+     "label": "Step 2",
+     "width": 200
+    },
+    {
+     "id": "wide-3",
+     "lane": "undo",
+     "col": 3,
+     "type": "backend",
+     "label": "Step 3",
+     "width": 200
+    },
+    {
+     "id": "wide-4",
+     "lane": "undo",
+     "col": 4,
+     "type": "backend",
+     "label": "Step 4",
+     "width": 200
+    }
+   ],
+   "edges": [
+    {
+     "id": "follow-up",
+     "from": "receipt",
+     "to": "rescan",
+     "label": "成功后按需另行 Scan",
+     "role": "branch",
+     "variant": "dashed",
+     "route": "outside-right",
+     "fromSide": "right",
+     "toSide": "right",
+     "labelSegment": 1
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "b0df01",
+  "source": "upstream test suite; 4 conditions that no older input notices, in WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Release gates",
+    "output": "release.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "release",
+     "label": "Release pipeline"
+    }
+   ],
+   "groups": [],
+   "nodes": [
+    {
+     "id": "a",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 1"
+    },
+    {
+     "id": "b",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 2"
+    },
+    {
+     "id": "c",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 3"
+    },
+    {
+     "id": "d",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 4"
+    },
+    {
+     "id": "e",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 5"
+    },
+    {
+     "id": "f",
+     "type": "backend",
+     "lane": "release",
+     "col": 0,
+     "label": "Stage 6"
+    }
+   ],
+   "edges": [
+    {
+     "id": "ab",
+     "from": "a",
+     "to": "b",
+     "label": "Review requested",
+     "labelDy": 0
+    },
+    {
+     "id": "bc",
+     "from": "b",
+     "to": "c",
+     "variant": "emphasis",
+     "label": "Approved"
+    },
+    {
+     "id": "cd",
+     "from": "c",
+     "to": "d",
+     "variant": "dashed",
+     "label": "Signed"
+    },
+    {
+     "id": "de",
+     "from": "d",
+     "to": "e",
+     "width": 4
+    },
+    {
+     "id": "ef",
+     "from": "e",
+     "to": "f",
+     "variant": "security",
+     "width": 3,
+     "label": "Protected"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "returns2-0529",
+  "source": "random search; 4 conditions that no older input notices, in Routing",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "l0",
+     "label": "Platform"
+    },
+    {
+     "id": "l1",
+     "label": "Operations"
+    },
+    {
+     "id": "l2",
+     "label": "Finance",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n3",
+     "lane": "l1",
+     "col": 0,
+     "type": "frontend",
+     "label": "Retry",
+     "sublabel": "policy engine"
+    },
+    {
+     "id": "n4",
+     "lane": "l1",
+     "col": 1,
+     "type": "security",
+     "label": "Plan",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n6",
+     "lane": "l2",
+     "col": 1,
+     "type": "database",
+     "label": "Submit"
+    },
+    {
+     "id": "n5",
+     "lane": "l1",
+     "col": 2,
+     "type": "messagebus",
+     "label": "Retry",
+     "sublabel": "human in the loop",
+     "height": 72
+    },
+    {
+     "id": "n1",
+     "lane": "l0",
+     "col": 1,
+     "type": "backend",
+     "label": "Test",
+     "sublabel": "human in the loop"
+    },
+    {
+     "id": "n0",
+     "lane": "l0",
+     "col": 0,
+     "type": "messagebus",
+     "label": "Test",
+     "sublabel": "within 2 days"
+    },
+    {
+     "id": "n2",
+     "lane": "l0",
+     "col": 2,
+     "type": "backend",
+     "label": "Collect evidence",
+     "sublabel": "policy engine",
+     "height": 72
+    }
+   ],
+   "edges": [
+    {
+     "from": "n0",
+     "to": "n1",
+     "label": "batch complete",
+     "variant": "emphasis",
+     "role": "branch"
+    },
+    {
+     "from": "n1",
+     "to": "n2",
+     "role": "error"
+    },
+    {
+     "from": "n6",
+     "to": "n1",
+     "label": "ok",
+     "variant": "default"
+    },
+    {
+     "from": "n6",
+     "to": "n0",
+     "label": "approved",
+     "variant": "default"
+    },
+    {
+     "from": "n4",
+     "to": "n0",
+     "label": "ok",
+     "variant": "default"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "fdace5",
+  "source": "upstream test suite; 4 conditions that no older input notices, in Candidates, WorkflowModel.Layout",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Library lending",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "library-lending.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "Desk"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "desk",
+     "col": 0,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Entry",
+     "width": 168
+    },
+    {
+     "id": "n1",
+     "lane": "desk",
+     "col": 1,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Entry",
+     "width": 168
+    },
+    {
+     "id": "n2",
+     "lane": "desk",
+     "col": 2,
+     "type": "backend",
+     "label": "Step",
+     "width": 168,
+     "sublabel": "Entry"
+    },
+    {
+     "id": "n3",
+     "lane": "desk",
+     "col": 3,
+     "type": "backend",
+     "label": "Step",
+     "width": 168,
+     "sublabel": "Entry"
+    },
+    {
+     "id": "n4",
+     "lane": "desk",
+     "col": 4,
+     "type": "backend",
+     "label": "Step",
+     "width": 168,
+     "sublabel": "Entry"
+    },
+    {
+     "id": "n5",
+     "lane": "desk",
+     "col": 5,
+     "type": "backend",
+     "label": "Step",
+     "width": 168,
+     "sublabel": "Entry"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1",
+     "label": "next"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n2",
+     "label": "next"
+    },
+    {
+     "id": "e2",
+     "from": "n2",
+     "to": "n3",
+     "label": "checked"
+    },
+    {
+     "id": "e3",
+     "from": "n3",
+     "to": "n4",
+     "label": "next"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n5",
+     "label": "next"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "82f682",
+  "source": "upstream test suite; 4 conditions that no older input notices, in Candidates",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Work queue",
+    "output": "jobs.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "app",
+     "label": "app"
+    },
+    {
+     "id": "ops",
+     "label": "ops"
+    },
+    {
+     "id": "worker",
+     "label": "worker"
+    },
+    {
+     "id": "terminal",
+     "label": "terminal"
+    },
+    {
+     "id": "error",
+     "label": "error",
+     "variant": "exception"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "review",
+     "lane": "app",
+     "col": 1,
+     "label": "review",
+     "type": "backend"
+    },
+    {
+     "id": "check",
+     "lane": "ops",
+     "col": 1,
+     "label": "check",
+     "type": "backend"
+    },
+    {
+     "id": "work",
+     "lane": "worker",
+     "col": 0,
+     "label": "work",
+     "type": "backend"
+    },
+    {
+     "id": "terminal",
+     "lane": "terminal",
+     "col": 0,
+     "label": "terminal",
+     "type": "backend"
+    },
+    {
+     "id": "abort",
+     "lane": "error",
+     "col": 0,
+     "label": "abort",
+     "type": "backend"
+    }
+   ],
+   "edges": [
+    {
+     "id": "work-check",
+     "from": "work",
+     "to": "check",
+     "role": "main"
+    },
+    {
+     "id": "check-review",
+     "from": "check",
+     "to": "review",
+     "role": "main"
+    },
+    {
+     "id": "abort-review",
+     "from": "abort",
+     "to": "review",
+     "role": "branch"
+    },
+    {
+     "id": "work-terminal",
+     "from": "work",
+     "to": "terminal",
+     "role": "branch",
+     "label": "Log"
+    },
+    {
+     "id": "work-abort",
+     "from": "work",
+     "to": "abort",
+     "role": "error",
+     "label": "Failed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "700f56",
+  "source": "upstream test suite; 4 conditions that no older input notices, in WorkflowCompiler",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 2,
+   "diagram_type": "workflow",
+   "meta": {
+    "title": "Library lending",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": "library-lending.html",
+    "legend": {
+     "mode": "hidden"
+    }
+   },
+   "lanes": [
+    {
+     "id": "desk",
+     "label": "Desk"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "n0",
+     "lane": "desk",
+     "col": 0,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    },
+    {
+     "id": "n1",
+     "lane": "desk",
+     "col": 1,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    },
+    {
+     "id": "n2",
+     "lane": "desk",
+     "col": 2,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    },
+    {
+     "id": "n3",
+     "lane": "desk",
+     "col": 3,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    },
+    {
+     "id": "n4",
+     "lane": "desk",
+     "col": 4,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    },
+    {
+     "id": "n5",
+     "lane": "desk",
+     "col": 5,
+     "type": "backend",
+     "label": "Step",
+     "sublabel": "Check borrower account balance"
+    }
+   ],
+   "edges": [
+    {
+     "id": "e0",
+     "from": "n0",
+     "to": "n1",
+     "label": "replace"
+    },
+    {
+     "id": "e1",
+     "from": "n1",
+     "to": "n2",
+     "label": "replace"
+    },
+    {
+     "id": "e2",
+     "from": "n2",
+     "to": "n3",
+     "label": "replace"
+    },
+    {
+     "id": "e3",
+     "from": "n3",
+     "to": "n4",
+     "label": "replace"
+    },
+    {
+     "id": "e4",
+     "from": "n4",
+     "to": "n5",
+     "label": "replace"
+    }
+   ]
+  }
+ },
+ {
+  "type": "workflow",
+  "name": "b9948f",
+  "source": "upstream test suite; 2 conditions that no older input notices, in WorkflowCompiler, WorkflowModel.Layout",
+  "reach": "ordered-rail-rescue",
+  "doc": {
+   "diagram_type": "workflow",
+   "schema_version": 2,
+   "meta": {
+    "title": "Retry",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+   },
+   "lanes": [
+    {
+     "id": "main",
+     "label": "Main"
+    }
+   ],
+   "nodes": [
+    {
+     "id": "one",
+     "col": 0,
+     "label": "Only",
+     "type": "backend",
+     "lane": "main"
+    }
+   ],
+   "edges": [
+    {
+     "id": "loop",
+     "from": "one",
+     "to": "one",
+     "label": "try again"
+    }
+   ]
+  }
  }
 ]

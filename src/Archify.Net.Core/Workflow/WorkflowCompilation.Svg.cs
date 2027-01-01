@@ -3,21 +3,20 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// workflow-compiler.mjs clusters L (canvas measurement, :5154-5311), M (SVG emit, :5313-5517) and N (receipt and driver,
-// :5520-5644).
+// workflow-compiler.mjs clusters L (canvas measurement) and N (receipt and driver), and M, workflow-svg.mjs (SVG emit).
 internal sealed partial class WorkflowCompilation
 {
     internal sealed record ContentBounds(double Left, double Top, double Right, double Bottom, List<string> Contributors);
 
     // ---------------------------------------------------------------- L
-    // measuredContentBounds (workflow-compiler.mjs:650-731). `fitOccupiedRanks` measures from the lane's left edge and, without
-    // a legend, from the last lane's bottom.
+    // measuredContentBounds. `fitOccupiedRanks` measures from the lane's left edge and, without a legend, from the last lane's
+    // bottom. The automatic grid includes the measured legend boxes below, so it reserves the outer margin once.
     ContentBounds MeasuredContentBounds(bool fitOccupiedRanks = false)
     {
         var left = layout.LaneX;
         double top = 27;
         var right = fitOccupiedRanks ? layout.LaneX : layout.LaneX + layout.LaneW;
-        var bottom = fitOccupiedRanks && workflowLegendEntries.Count == 0 ? lanes.LastLaneBottom() + 18 : lanes.LegendY() + 18;
+        var bottom = layout.AutomaticSpacing || (fitOccupiedRanks && workflowLegendEntries.Count == 0) ? lanes.LastLaneBottom() + 18 : lanes.LegendY() + 18;
         // `owners` keeps its insertion order (left, top, right, bottom) for the contributor list.
         var owners = new JsMap<string, string>();
         owners.Set("left", "workflow lanes");
@@ -51,18 +50,15 @@ internal sealed partial class WorkflowCompilation
         {
             if (!ValidSpan(phase, layout.ColXs.Length)) continue;
             var span = PhaseSpan(phase);
-            IncludeRect(new(span.X, 27, span.Width, 16), $"phase {Tpl(phase, "id")}");
+            IncludeRect(new(span.X, span.Y ?? 27, span.Width, 16), $"phase {Tpl(phase, "id")}");
         }
         foreach (var group in workflow.Groups ?? [])
         {
             if (!lanes.LaneIndex.Has(IdKey(group["lane"])) || !ValidSpan(group, layout.ColXs.Length)) continue;
             var span = GroupSpan(group);
-            IncludeRect(new(span.X, lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset, span.Width, GroupFrameHeight(group)), $"group {Tpl(group, "id")}");
-            if (V2)
-            {
-                var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-                IncludeRect(GroupCaptionBox(group, span, frameY + GroupLabelBaselineOffset), $"group {Tpl(group, "id")} label");
-            }
+            var frameY = GroupTop(group, span);
+            IncludeRect(new(span.X, frameY, span.Width, span.Height ?? GroupFrameHeight(group)), $"group {Tpl(group, "id")}");
+            if (V2) IncludeRect(GroupCaptionBox(group, span, frameY + GroupLabelBaselineOffset), $"group {Tpl(group, "id")} label");
         }
         if (workflowLegendEntries.Count > 0)
         {
@@ -78,7 +74,7 @@ internal sealed partial class WorkflowCompilation
     // canFitOccupiedRanks (workflow-compiler.mjs:733-741)
     bool CanFitOccupiedRanks()
     {
-        if (workflow.SchemaVersion != 2 || workflow.Lanes.Count < 2 || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
+        if (layout.GridCenters is not null || workflow.SchemaVersion != 2 || workflow.Lanes.Count < 2 || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)
             || HasVerticalStack(workflow)) return false;
         double lastRank = layout.ColXs.Length - 1;
         // ponytail: `new Set(nodes.map(col))`; the schema makes every col an integer, so an absent col (undefined) is not kept apart from NaN.
@@ -118,19 +114,19 @@ internal sealed partial class WorkflowCompilation
             requiredViewBox = [.. viewBox];
             return;
         }
+        FitFooterToTracks();
         var (bounds, required, fittedLaneWidth) = MeasuredPlanFootprint();
         requiredViewBox = required;
         var outsideOrigin = bounds.Left < 0 || bounds.Top < 0;
-        // Only the explicit-pin-conflict arm is reachable (t4-viewbox-origin: a relative labelDy on a pinned edge, which the pinned checks
-        // :2424-2458 skip). The solver-budget-exhausted arm (workflow-compiler.mjs:5266) was not found: automatic and preset candidates
-        // must pass routeFitsCanvasOrigin (:3681) on points and label rect, |yOffset| grows the lanes (:557-558), phases sit at y=27.
-        // Not proven; an unpinned labelDy -1000 fails in the router instead.
+        // The solver-budget-exhausted arm was not found at v3.3.5: automatic and preset candidates must pass RouteFitsCanvasOrigin on
+        // points and label rect, |yOffset| grows the lanes, phases sit at y=27. Not proven.
         if (outsideOrigin)
         {
             var hasAbsolutePins = HasAbsoluteWorkflowPins(workflow);
             var message = $"Workflow geometry extends above or left of the viewBox origin ({N(Js.Round(bounds.Left))}, {N(Js.Round(bounds.Top))}).";
             throw ctx.Diagnostics.ThrowDiagnosticError(message, [new Diagnostic(
-                hasAbsolutePins ? "workflow/explicit-pin-conflict" : "workflow/solver-budget-exhausted", Severity.Error, message,
+                hasAbsolutePins ? "workflow/explicit-pin-conflict"
+                    : layoutFeedback.Rescue ? "composition/label-canvas-containment" : "workflow/solver-budget-exhausted", Severity.Error, message,
                 new JsonObject { ["diagramType"] = "workflow", ["path"] = "/meta/viewBox" },
                 ViewBoxEvidence(bounds), [], null)]);
         }
@@ -153,6 +149,42 @@ internal sealed partial class WorkflowCompilation
             new JsonObject { ["diagramType"] = "workflow", ["path"] = "/meta/viewBox" }, ViewBoxEvidence(bounds), supportedFixes, null)]);
     }
 
+    // A bottom bypass can miss every individual swatch while sharing
+    // the legend row. Reserve the whole row below the settled tracks.
+    void FitFooterToTracks()
+    {
+        if (ParallelTracks) layout.ReturnGap = 0;
+        if (!(workflow.Auto || ParallelTracks || layout.Craft) || !(layout.InsetBottomTracks || workflowLegendEntries.Count > 0)) return;
+        var bottom = lanes.LastLaneBottom();
+        var lowest = bottom;
+        var needsFooter = false;
+        foreach (var (edge, path) in pathCache.Entries)
+        {
+            var extent = labelRectCache.Get(path) is { } label ? label.Y + label.Height : bottom;
+            foreach (var point in path.Points) extent = Math.Max(extent, point.Y);
+            // An outside return fan can use the legend gap on its own. If
+            // a drop also needs the footer, enclose all tracks together.
+            if (extent > bottom && InsetBottomTrack(edge)) needsFooter = true;
+            lowest = Math.Max(lowest, extent);
+        }
+        // Grow only the footer, including any inset dashed outline. The
+        // card centers and all routed ports stay fixed.
+        var legend = WorkflowLegendRects();
+        if (needsFooter)
+        {
+            var last = workflow.Lanes.Count - 1;
+            var extra = Math.Ceiling(lowest + WorkflowLaneInset(workflow.Lanes[last]) - bottom);
+            layout.LaneHeights![last] += extra;
+            layout.GroupFooterHeights![last] += extra;
+        }
+        else if (legend.Count > 0 && lowest > bottom)
+        {
+            var ruleTop = layout.Craft ? lanes.LegendY() - 28 : legend[0].Rect.Y;
+            double gap = layout.Craft ? 12 : HardRouteRhythm.Interior;
+            layout.ReturnGap += Math.Max(0, Math.Ceiling(lowest + gap - ruleTop));
+        }
+    }
+
     JsonObject ViewBoxEvidence(ContentBounds bounds) => new()
     {
         ["actualViewBox"] = new JsonArray([.. viewBox.Select(v => (JsonNode?)v)]),
@@ -162,54 +194,78 @@ internal sealed partial class WorkflowCompilation
     };
 
     // ---------------------------------------------------------------- M
-    // renderLane (workflow-svg.mjs:80-97): the frames take the rendered (occupied-rank) width; the frame and obstacle checks keep
-    // layout.LaneW.
+    // The frames take the rendered (occupied-rank) width; the frame and obstacle checks keep layout.LaneW.
     string RenderLane(JsonObject lane, int index)
     {
+        var (laneX, renderedWidth) = layout.ColumnFrames is not null ? ColumnFrame(lane) : (layout.LaneX, renderedLaneWidth);
         var y = lanes.LaneTop(lane["id"]);
         var height = lanes.LaneHeight(index);
-        var exception = lane.Str("variant") == "exception"
-            ? $"\n        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"exception-lane\" data-composition-frame-id=\"lane-{N(index)}-exception\" x=\"{N(layout.LaneX + 6)}\" y=\"{N(y + 6)}\" width=\"{N(renderedLaneWidth - 12)}\" height=\"{N(height - 12)}\" rx=\"8\" class=\"c-security-group\" stroke-width=\"1\"/>"
-            : "";
-        var labelClass = lane.Str("variant") == "exception" ? "t-security" : "t-muted";
-        var prefix = lane.Str("variant") == "exception" ? "EX" : N(index + 1).PadLeft(2, '0');
+        var isException = lane.Str("variant") == "exception";
+        var headerText = LaneHeaderText(lane, index);
         var changeAttrs = ChangeMarks.ChangeFrameAttrs(changeReview, WorkflowScene.LaneFrame(workflow, lane));
-        var laneRect = new Rect(layout.LaneX, y, renderedLaneWidth, height);
-        var badgePos = ChangeMarks.FrameChangeBadgePos(
-            ChangeMarks.FrameTitleBox(layout.LaneX + 14, y + 22, 10, $"{prefix} / {Tpl(lane, "label")}"),
-            maxRight: laneRect.X + laneRect.Width - 8, fallback: ChangeMarks.NodeChangeBadgePos(laneRect, rx: 10));
-        var badge = ChangeMarks.RenderChangeBadge(lane, badgePos.X, badgePos.Y);
-        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\"{changeAttrs} x=\"{N(layout.LaneX)}\" y=\"{N(y)}\" width=\"{N(renderedLaneWidth)}\" height=\"{N(height)}\" rx=\"10\" class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
-            + $"        <text{changeAttrs} x=\"{N(layout.LaneX + 14)}\" y=\"{N(y + 22)}\" class=\"{labelClass}\" font-size=\"10\" font-weight=\"600\">{prefix} / {Utils.Esc(lane.Str("label"))}</text>{(badge.Length > 0 ? $"\n        {badge}" : "")}";
+        var laneRect = new Rect(laneX, y, renderedWidth, height);
+        string Badge(double x, double baseline, double fontSize)
+        {
+            var position = ChangeMarks.FrameChangeBadgePos(ChangeMarks.FrameTitleBox(x, baseline, fontSize, headerText),
+                maxRight: laneRect.X + laneRect.Width - 8, fallback: ChangeMarks.NodeChangeBadgePos(laneRect, rx: 10));
+            var badge = ChangeMarks.RenderChangeBadge(lane, position.X, position.Y);
+            return badge.Length > 0 ? $"\n        {badge}" : "";
+        }
+        var bounds = $"x=\"{N(laneX)}\" y=\"{N(y)}\" width=\"{N(renderedWidth)}\" height=\"{N(height)}\" rx=\"10\"";
+        if (layout.Craft)
+        {
+            var laneClass = isException ? "c-lane c-lane-exception" : "c-lane";
+            var pillClass = isException ? "wf-lane-pill wf-lane-pill-exception" : "wf-lane-pill";
+            var titleClass = isException ? "t-security wf-lane-title-exception" : "t-heading wf-lane-title";
+            var (pillX, pillY) = (laneX + 10, y + 6);
+            var (titleX, titleY) = (pillX + CraftLaneTitleInset, pillY + 14);
+            return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\"{(isException ? " data-lane-variant=\"exception\"" : "")}{changeAttrs} {bounds} class=\"{laneClass}\" stroke-width=\"1\"/>\n"
+                + $"        <rect x=\"{N(pillX)}\" y=\"{N(pillY)}\" width=\"{N(LaneHeaderWidth(lane, index, true))}\" height=\"20\" rx=\"6\" class=\"{pillClass}\"/>\n"
+                + $"        <text{changeAttrs} x=\"{N(titleX)}\" y=\"{N(titleY)}\" class=\"{titleClass}\" font-size=\"{N(CraftLaneTitleFont)}\" font-weight=\"650\">{Utils.Esc(headerText)}</text>{Badge(titleX, titleY, CraftLaneTitleFont)}";
+        }
+        var exception = "";
+        if (isException)
+        {
+            var inner = ExceptionLaneBounds(laneX, y, renderedWidth, height);
+            exception = $"\n        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"exception-lane\" data-composition-frame-id=\"lane-{N(index)}-exception\" x=\"{N(inner.X)}\" y=\"{N(inner.Y)}\" width=\"{N(inner.Width)}\" height=\"{N(inner.Height)}\" rx=\"8\" class=\"c-security-group\" stroke-width=\"1\"/>";
+        }
+        return $"        <rect data-graph-role=\"structural-frame\" data-composition-frame-kind=\"lane\" data-composition-frame-id=\"lane-{N(index)}\"{changeAttrs} {bounds} class=\"c-lane\" stroke-width=\"1\"/>{exception}\n"
+            + $"        <text{changeAttrs} x=\"{N(laneX + 14)}\" y=\"{N(y + 22)}\" class=\"{(isException ? "t-security" : "t-heading")}\" font-size=\"10\" font-weight=\"600\">{Utils.Esc(headerText)}</text>{Badge(laneX + 14, y + 22, 10)}";
     }
 
     static (string Path, string Marker) ArrowClass(string? variant) =>
         Geometry.ArrowClassMap.TryGetValue(Truthy(variant) ? variant! : "default", out var entry) ? entry : Geometry.ArrowClassMap["default"];
 
-    string RenderPhase(JsonObject phase)
+    // The painted phase title is the chip. The rule is the hairline under it.
+    // Clearance uses these boxes, not the full column span reserved while routing.
+    (double X1, double X2, double Cx, SceneObstacle Chip, SceneObstacle Rule) PhasePaint(JsonObject phase)
     {
         var span = PhaseSpan(phase);
+        var labelW = Math.Min(span.Width - 12, WorkflowLabelWidth(phase.Str("label")) + 10);
+        var (x1, x2, y) = (span.X + 8, span.X + span.Width - 8, span.Y ?? 27);
+        return (x1, x2, span.Cx, new("phase-header", phase["id"], span.Cx - labelW / 2, y, labelW, 16), new("phase-rule", phase["id"], x1, y + 7.5, x2 - x1, 1));
+    }
+
+    string RenderPhase(JsonObject phase)
+    {
+        var (x1, x2, cx, chip, _) = PhasePaint(phase);
         var accent = Geometry.VariantAccent(phase.Str("variant"));
         var (lineClass, _) = ArrowClass(phase.Str("variant"));
         // A hairline spans the phase's columns; only the label is masked, so the span itself stays visible.
-        var labelW = Math.Min(span.Width - 12, WorkflowLabelWidth(phase.Str("label")) + 10);
-        var x1 = span.X + 8;
-        var x2 = span.X + span.Width - 8;
-        return $"        <path d=\"M {N(x1)} 35 H {N(x2)}\" class=\"{lineClass} phase-rule\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\"/>\n"
-            + $"        <rect x=\"{N(span.Cx - labelW / 2)}\" y=\"27\" width=\"{N(labelW)}\" height=\"16\" rx=\"8\" class=\"c-mask phase-chip\"/>\n"
-            + $"        <text x=\"{N(span.Cx)}\" y=\"38.5\" class=\"{accent}\" font-size=\"8\" font-weight=\"600\" text-anchor=\"middle\" letter-spacing=\".04em\">{Utils.Esc(phase.Str("label"))}</text>";
+        return $"        <path d=\"M {N(x1)} {N(chip.Y + 8)} H {N(x2)}\" class=\"{lineClass} phase-rule\" stroke-width=\"1\" stroke-linecap=\"round\" fill=\"none\"/>\n"
+            + $"        <rect x=\"{N(chip.X)}\" y=\"{N(chip.Y)}\" width=\"{N(chip.Width)}\" height=\"{N(chip.Height)}\" rx=\"8\" class=\"c-mask phase-chip\"/>\n"
+            + $"        <text x=\"{N(cx)}\" y=\"{N(chip.Y + 11.5)}\" class=\"{accent}\" font-size=\"8\" font-weight=\"600\" text-anchor=\"middle\" letter-spacing=\".04em\">{Utils.Esc(phase.Str("label"))}</text>";
     }
 
-    // workflow-svg.mjs:113-131: the caption sits at its packed x.
-    string RenderGroup(JsonObject group, int index)
+    string RenderGroup(JsonObject group, int index, IReadOnlyList<Rect> captions)
     {
         var span = GroupSpan(group);
-        var y = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-        var height = GroupFrameHeight(group);
+        var y = GroupTop(group, span);
+        var height = span.Height ?? GroupFrameHeight(group);
         var cls = group.Str("variant") == "security" ? "c-security-group" : "c-lane";
         var textClass = Geometry.VariantAccent(group.Str("variant"));
-        var labelY = V2 ? y + GroupLabelBaselineOffset : y + 14;
-        var labelX = GroupCaptionBox(group, span, labelY).X;
+        var labelX = captions[index].X;
+        var labelY = captions[index].Y + GroupLabelMaskAscent;
         var changeAttrs = ChangeMarks.ChangeFrameAttrs(changeReview, WorkflowScene.GroupFrame(workflow, group));
         var badgePos = ChangeMarks.FrameChangeBadgePos(ChangeMarks.FrameTitleBox(labelX, labelY, 7, group.Str("label")),
             maxRight: span.X + span.Width - 6, fallback: ChangeMarks.NodeChangeBadgePos(new Rect(span.X, y, span.Width, height), rx: 9));
@@ -218,9 +274,38 @@ internal sealed partial class WorkflowCompilation
             + $"        <text{changeAttrs} x=\"{N(labelX)}\" y=\"{N(labelY)}\" class=\"{textClass}\" font-size=\"7\" font-weight=\"600\">{Utils.Esc(group.Str("label"))}</text>{(badge.Length > 0 ? $"\n        {badge}" : "")}";
     }
 
-    // groupCaptionAdvisories (workflow-svg.mjs:40-70): node cards are painted after group captions, so a caption they cover
-    // is a warning on the receipt.
-    List<Diagnostic> GroupCaptionAdvisories()
+    // Fixed v1 frames can start underneath a card or an existing connector.
+    // Try free space in the lane header without moving the card or its routes.
+    List<Rect> LayoutGroupCaptions()
+    {
+        var placed = new List<Rect>();
+        bool Obstructed(Rect box) => nodes.Values.Any(node => Geometry.RectsOverlap(box, node, 2)) || workflow.Edges.Select((edge, i) =>
+            (LabelRectFor(edge, i) is { } label && Geometry.RectsOverlap(box, label, 3))
+                || Geometry.PolylineSegments(PathFor(edge).Points).Any(segment => Geometry.SegmentRectClearanceWithin(segment, box, 6) < 6)).Any(hit => hit);
+        Rect Caption(JsonObject group)
+        {
+            var span = GroupSpan(group);
+            var original = GroupCaptionBox(group, span, GroupTop(group, span) + (V2 ? GroupLabelBaselineOffset : 14));
+            if (V2 || !Obstructed(original)) return original;
+            var baseline = lanes.LaneTop(group["lane"]) + 22;
+            var lane = workflow.Lanes.First(candidate => StrictEquals(candidate["id"], group["lane"]));
+            var title = ChangeMarks.FrameTitleBox(layout.LaneX + 14, baseline, 10, $"00 / {Tpl(lane, "label")}");
+            title = title with { Width = title.Width + ChangeMarks.ChangeFrameBadgeWidth(lane) };
+            var width = original.Width + ChangeMarks.ChangeFrameBadgeWidth(group);
+            if (width + 2 * GroupLabelInset > span.Width) return original;
+            foreach (var x in (double[])[span.Cx - width / 2, span.X + span.Width - width - GroupLabelInset, original.X])
+            {
+                var candidate = GroupCaptionBox(group, span, baseline, x) with { Width = width };
+                if (!Geometry.RectsOverlap(candidate, title, 6) && !placed.Any(other => Geometry.RectsOverlap(candidate, other, 6)) && !Obstructed(candidate)) return candidate;
+            }
+            return original;
+        }
+        foreach (var group in workflow.Groups ?? []) placed.Add(Caption(group));
+        return placed;
+    }
+
+    // groupCaptionAdvisories: node cards are painted after group captions, so a caption they cover is a warning on the receipt.
+    List<Diagnostic> GroupCaptionAdvisories(IReadOnlyList<Rect> captions)
     {
         var groups = qualityResolvedWorkflow.Groups ?? [];
         if (groups.Count == 0) return [];
@@ -230,8 +315,8 @@ internal sealed partial class WorkflowCompilation
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
-            var frameY = lanes.LaneTop(group["lane"]) + layout.LaneTitleH + GroupFrameTopInset;
-            var caption = GroupCaptionBox(group, GroupSpan(group), frameY + (V2 ? GroupLabelBaselineOffset : 14));
+            // The captions follow the canonical group order, the advisories the authored one.
+            var caption = captions[workflow.Groups!.FindIndex(candidate => ReferenceEquals(candidate, group))];
             var obscuringNodes = new List<JsonObject>();
             var ids = new List<string>();
             foreach (var node in nodes.Values)
@@ -269,7 +354,7 @@ internal sealed partial class WorkflowCompilation
     // the preferred font remains the maximum supported by the fixed text rows.
     double ReadableSublabelMinimum()
     {
-        var minimum = WorkflowScene.TextFitSizes.SublabelMinimum;
+        var minimum = WorkflowScene.NodeFonts(layout).SublabelMinimum;
         if (workflow.SchemaVersion != 2 || resolvedQualityProfile != "showcase" || workflow.Meta["viewBox"].Truthy()) return minimum;
         return Math.Max(minimum, Math.Ceiling(DesktopReadability.MinimumReadableSourceTextPx(viewBox[0]) * 10) / 10);
     }
@@ -278,23 +363,25 @@ internal sealed partial class WorkflowCompilation
     {
         var diagnostics = new List<Diagnostic>();
         var minimum = ReadableSublabelMinimum();
+        var preferred = WorkflowScene.NodeFonts(layout).SublabelPreferred;
+        var maximumCanvasWidth = layout.Craft
+            ? Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * preferred / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX) : WorkflowCards.SublabelCanvasLimit;
         foreach (var node in nodes.Values)
         {
             var sublabel = node.Source.Str("sublabel");
             if (!node.Source["sublabel"].Truthy()) continue;
-            var maximumCanvasWidth = Math.Floor(DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * WorkflowScene.TextFitSizes.SublabelPreferred / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX);
-            var fontBudgetExceeded = minimum > WorkflowScene.TextFitSizes.SublabelPreferred;
-            var minimumW = TextFit.MinimumNodeTextWidth(sublabel, minimum);
+            var fontBudgetExceeded = minimum > preferred;
+            var minimumW = Js.MaxOf(WorkflowScene.TextLines(node.Card?.Layout.Rows.Sublabel, sublabel).Select(line => TextFit.MinimumNodeTextWidth(line, minimum)));
             if (!fontBudgetExceeded && minimumW <= TextFit.AvailableNodeTextWidth(node.Width)) continue;
             var message = fontBudgetExceeded
-                ? $"Sublabel \"{sublabel}\" needs a {N(minimum)}px minimum that stays readable on this {N(viewBox[0])}px canvas, above the supported {N(WorkflowScene.TextFitSizes.SublabelPreferred)}px text row — compact the column spacing or node widths so the canvas is at most {N(maximumCanvasWidth)}px wide; preserve the sublabel's role or protocol."
+                ? $"Sublabel \"{sublabel}\" needs a {N(minimum)}px minimum that stays readable on this {N(viewBox[0])}px canvas, above the supported {N(preferred)}px text row — compact the column spacing or node widths so the canvas is at most {N(maximumCanvasWidth)}px wide; preserve the sublabel's role or protocol."
                 : $"Sublabel \"{sublabel}\" needs ~{N(Math.Ceiling(minimumW))}px at the {N(minimum)}px minimum that stays readable on this {N(viewBox[0])}px canvas, but node \"{node.Id}\" provides {N(TextFit.AvailableNodeTextWidth(node.Width))}px — shorten the sublabel while preserving its role or protocol.";
             var authoredNode = workflow.Nodes.First(authored => authored.Str("id") == node.Id);
             diagnostics.Add(new("workflow/sublabel-readability", Severity.Error, message,
                 new JsonObject { ["diagramType"] = "workflow", ["node"] = node.Id, ["path"] = $"/nodes/{N(sourceNodes.Get(authoredNode))}/sublabel" },
                 new JsonObject
                 {
-                    ["requiredFontPx"] = minimum, ["maximumSlotFontPx"] = WorkflowScene.TextFitSizes.SublabelPreferred, ["canvasWidthPx"] = viewBox[0],
+                    ["requiredFontPx"] = minimum, ["maximumSlotFontPx"] = preferred, ["canvasWidthPx"] = viewBox[0],
                     ["maximumCanvasWidthPx"] = maximumCanvasWidth, ["requiredTextWidthPx"] = minimumW, ["availableTextWidthPx"] = TextFit.AvailableNodeTextWidth(node.Width),
                     ["widthPx"] = node.Width,   // workflow-validation.mjs:916
                 },
@@ -309,64 +396,27 @@ internal sealed partial class WorkflowCompilation
     string RenderNode(Box node)
     {
         var source = node.Source;
-        var type = source.Str("type") ?? "";
-        var fill = Geometry.ComponentFill.GetValueOrDefault(type) ?? "c-external";
-        var accent = Geometry.ComponentText.GetValueOrDefault(type) ?? "t-muted";
-        var sublabel = source.Str("sublabel");
-        var tag = source.Str("tag");
-        var label = source.Str("label") ?? "";
-        var hasSub = source["sublabel"] is not null && !(source["sublabel"] is JsonValue v && v.TryGetValue<string>(out var s) && s.Length == 0);
-        var labelFontSize = TextFit.FittedNodeFontSize(label, BrandMarks.BrandLabelFitWidth(node.Brand, node.Width), WorkflowScene.TextFitSizes.LabelPreferred, WorkflowScene.TextFitSizes.LabelMinimum);
-        var sublabelMinimum = Math.Min(WorkflowScene.TextFitSizes.SublabelPreferred, ReadableSublabelMinimum());
-        var sublabelFontSize = TextFit.FittedNodeFontSize(sublabel, node.Width, WorkflowScene.TextFitSizes.SublabelPreferred, sublabelMinimum);
-        var tagFontSize = TextFit.FittedNodeFontSize(tag, node.Width, WorkflowScene.TextFitSizes.TagPreferred, WorkflowScene.TextFitSizes.TagMinimum);
-        var textRows = new List<LabelRow> { new(label, labelFontSize, 21) };
-        if (hasSub) textRows.Add(new(sublabel ?? "", sublabelFontSize, 38));
-        if (source["tag"].Truthy()) textRows.Add(new(tag ?? "", tagFontSize, node.Height - 12));
-        var labelLayout = TextFit.NodeLabelLayout(node.Width, node.Height, textRows,
-            brand: node.Brand is not null, source: sourceEvidence.Obj("nodes").Arr(node.Id) is { Count: > 0 });
-        var sub = hasSub
-            ? $"\n          <text data-detail=\"context\" x=\"{N(node.Cx)}\" y=\"{N(node.Y + labelLayout.Ys[1])}\" class=\"t-muted\" font-size=\"{N(sublabelFontSize)}\" text-anchor=\"middle\">{Utils.Esc(sublabel)}</text>"
+        var fonts = WorkflowScene.NodeFonts(layout);
+        var sublabelMinimum = TextFit.FittedNodeFontSize(source.Str("sublabel"), node.Width, fonts.SublabelPreferred, Math.Min(fonts.SublabelPreferred, ReadableSublabelMinimum()));
+        var rows = WorkflowCards.UsesAutomaticCards(workflow)
+            ? WorkflowCards.WorkflowCardRows(source, node.Width, node.Height, node.Card, fonts with { SublabelMinimum = sublabelMinimum }).Layout
+            : TextFit.NodeLabelLayout(source, node.Width, node.Height, fonts with
+            {
+                LabelMinimum = TextFit.FittedNodeFontSize(source.Str("label"), BrandMarks.BrandLabelFitWidth(node.Brand, node.Width), fonts.LabelPreferred, fonts.LabelMinimum),
+                SublabelMinimum = sublabelMinimum,
+            });
+        var heading = PhaseRunLabel(layout, node) is { } phase
+            ? $"<text data-workflow-phase=\"{Utils.Esc(phase.Phase.Str("id"))}\" x=\"{N(phase.Cx)}\" y=\"{N(phase.Baseline)}\" class=\"t-heading\" text-anchor=\"middle\" font-size=\"9\">{Utils.Esc(phase.Phase.Str("label"))}</text>"
             : "";
-        var tagText = source["tag"].Truthy()
-            ? $"\n        <text data-detail=\"fine\" x=\"{N(node.Cx)}\" y=\"{N(node.Y + labelLayout.Ys[hasSub ? 2 : 1])}\" class=\"{accent}\" font-size=\"{N(tagFontSize)}\" text-anchor=\"middle\">{Utils.Esc(tag)}</text>"
-            : "";
-        var brand = node.Brand is { } mark ? BrandMarks.RenderBrandMark(mark, node.X + node.Width - 22, node.Y + 6) : "";
-        var passport = new JsonObject();
-        if (source["type"] is { } kind) passport["kind"] = kind.DeepClone();
-        if (source["sublabel"] is { } sublabelNode) passport["sublabel"] = sublabelNode.DeepClone();
-        if (source["tag"] is { } tagNode) passport["tag"] = tagNode.DeepClone();
-        passport["context"] = lanes.NodeContext(source);
-        // drilldowns / href 简写一并解析：单目标会包 <a> + 角标，多目标只写 Passport 属性
-        var drilldowns = SvgAttrs.ResolveNodeDrilldowns(source["drilldowns"], source["href"], source["label"]);
-        passport["drilldowns"] = drilldowns.DeepClone();
-        if (source["href"] is { } href) passport["href"] = href.DeepClone();
-        foreach (var (key, value) in BrandMarks.BrandMetadataFor(node.Brand) ?? []) passport[key] = value?.DeepClone();
-        var drilldownMark = drilldowns.Count > 0 ? $"\n          {SvgAttrs.RenderDrilldownMark(node.X, node.Y, node.Width, node.Height)}" : "";
-        Rect?[] textBoxes =
-        [
-            ChangeMarks.CentredTextBox(node.X + labelLayout.X, node.Y + labelLayout.Ys[0], labelFontSize, label),
-            hasSub ? (Rect?)ChangeMarks.CentredTextBox(node.Cx, node.Y + labelLayout.Ys[1], sublabelFontSize, sublabel) : null,
-            source["tag"].Truthy() ? (Rect?)ChangeMarks.CentredTextBox(node.Cx, node.Y + labelLayout.Ys[hasSub ? 2 : 1], tagFontSize, tag) : null,
-        ];
-        var badgePos = ChangeMarks.NodeChangeBadgePos(new Rect(node.X, node.Y, node.Width, node.Height), rx: 8, rightInset: brand.Length > 0 ? 26 : 0, avoid: textBoxes);
-        var changeBadge = ChangeMarks.RenderChangeBadge(source, badgePos.X, badgePos.Y);
-        var badge = changeBadge.Length > 0 ? $"\n          {changeBadge}" : "";
-        var locale = workflow.Meta.Str("locale");
-        return SvgAttrs.WrapSingleChildAnchor($"        <g {SvgAttrs.FocusNodeAttrs(node.Id, label, passport, locale, ctx)}{ChangeMarks.ChangeNodeAttrs(changeReview, source)}>\n"
-            + $"          {SvgAttrs.FocusNodeTitle(label, passport)}\n"
-            + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"8\" class=\"c-mask\"/>\n"
-            + $"          <rect x=\"{N(node.X)}\" y=\"{N(node.Y)}\" width=\"{N(node.Width)}\" height=\"{N(node.Height)}\" rx=\"8\" class=\"{fill}\"{SvgAttrs.AnimateAttr(workflow.Meta, "node", steps.NodeStep(source))} stroke-width=\"1.5\"/>\n"
-            + $"          {Utils.RenderSemanticSigil(type, node.X + 6, node.Y + labelLayout.SigilY, labelLayout.SigilSize, source.Str("icon"))}{(brand.Length > 0 ? $"\n          {brand}" : "")}\n"
-            + $"          <text data-node-label=\"\"{(hasSub ? " data-detail-anchor=\"\"" : "")} x=\"{N(node.X + labelLayout.X)}\" y=\"{N(node.Y + labelLayout.Ys[0])}\" class=\"t-primary\" font-size=\"{N(labelFontSize)}\" font-weight=\"600\" text-anchor=\"middle\">{Utils.Esc(label)}</text>{sub}{tagText}{drilldownMark}{badge}\n"
-            + "        </g>", drilldowns);
+        return heading + NodeCard.Render(ctx, source, new Rect(node.X, node.Y, node.Width, node.Height), rows, changeReview, lanes.NodeContext(source), steps.NodeStep(source),
+            node.Brand, rx: layout.Craft ? 10 : NodeCard.Radius);
     }
 
-    // workflowCornerRadius (workflow-svg.mjs:30-38): rounded corners must leave every visible straight segment above the artifact
-    // check's 8px floor, including short stubs.
+    // workflowCornerRadius: rounded corners must leave every visible straight segment above the artifact check's 8px floor,
+    // including short stubs.
     static double WorkflowCornerRadius(IReadOnlyList<Pt> points)
     {
-        double radius = 8;
+        var radius = ConnectorStyle.CornerRadius;
         for (var index = 1; index < points.Count; index++)
         {
             var length = Js.Hypot(points[index].X - points[index - 1].X, points[index].Y - points[index - 1].Y);
@@ -376,30 +426,62 @@ internal sealed partial class WorkflowCompilation
         return radius;
     }
 
-    static string RoundedWorkflowPath(IReadOnlyList<Pt> points) => Geometry.RoundedPath(points, WorkflowCornerRadius(points));
-
-    string RenderEdgePath(JsonObject edge, int index)
+    // Keep canonical render keys for routing and selection. Only workflows with
+    // claims need the authored order, including on uncited arrows whose render
+    // key might otherwise select a different arrow's claim.
+    string EdgeAttrs(JsonObject edge, int index)
     {
-        var (cls, marker) = ArrowClass(edge.Str("variant"));
-        var routed = PathFor(edge);
-        var strokeWidth = Js.Or(edge.Num("width"), edge.Str("variant") == "emphasis" ? 1.8 : 1.4);
+        var attrs = SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"));
+        var authored = sourceEdges.Get(edge);
+        return authored != index && workflow.Edges.Any(candidate => candidate["detail"].Truthy() || candidate["citations"] is JsonArray { Count: > 0 })
+            ? $"{attrs} data-edge-authored-index=\"{N(authored)}\"" : attrs;
+    }
+
+    string? EdgeMarker(JsonObject edge) => ChangeMarks.ChangeMarkerFor(edge, ArrowClass(edge.Str("variant")).Marker, changeReview);
+
+    string RenderEdgePath(JsonObject edge, int index, IReadOnlySet<int> ports)
+    {
+        var points = PathFor(edge).Points;
+        var marker = EdgeMarker(edge);
         var routing = IndependentAutomaticRoute(edge) ? " data-composition-routing=\"workflow-v2-auto\"" : "";
         var role = V2 ? $" data-edge-role=\"{Utils.Esc(edge["role"].Truthy() ? Js.PrimitiveString(edge["role"]) : "")}\"" : "";
         double? step = steps.EdgeSteps.Has(edge) ? steps.EdgeSteps.Get(edge) : null;
-        return $"        <path {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}{routing}{role} data-composition-points=\"{Geometry.RoutePointsValue(routed.Points)}\" d=\"{RoundedWorkflowPath(routed.Points)}\" class=\"{cls}\"{SvgAttrs.AnimateAttr(workflow.Meta, "edge", step)} stroke-width=\"{N(strokeWidth)}\" marker-end=\"url(#{ChangeMarks.ChangeMarkerFor(edge, marker, changeReview)})\"/>";
+        var path = Geometry.RoundedPath(points, WorkflowCornerRadius(points), ConnectorStyle.CornerClamp, ConnectorStyle.CornerApproach);
+        return $"        <path {EdgeAttrs(edge, index)}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}{routing}{role} data-composition-points=\"{Geometry.RoutePointsValue(points)}\" d=\"{path}\" class=\"{ArrowClass(edge.Str("variant")).Path}\"{SvgAttrs.AnimateAttr(workflow.Meta, "edge", step)} stroke-width=\"{N(WorkflowEdgeStrokeWidth(edge))}\"{ConnectorStyle.PortMarkerAttr(ports, index, marker)} marker-end=\"url(#{marker})\"/>";
+    }
+
+    string RenderEdgePaths()
+    {
+        var routes = workflow.Edges.Select(PathPoints).ToList();
+        var ports = layout.Craft ? [] : ConnectorStyle.PortDotRoutes(routes);
+        var junctions = ConnectorStyle.RenderConnectorJunctions(ConnectorStyle.ConnectorJunctions(workflow.Edges.Select((edge, index) =>
+            new ConnectorRoute(routes[index], ConnectorStyle.MarkerTone(EdgeMarker(edge)), N(index), WorkflowCornerRadius(routes[index])))));
+        return string.Join("\n", workflow.Edges.Select((edge, index) => RenderEdgePath(edge, index, ports))) + (junctions.Length > 0 ? $"\n{junctions}" : "");
     }
 
     string RenderEdgeLabel(JsonObject edge, int index)
     {
-        if (!edge["label"].Truthy()) return "";
-        var routed = PathFor(edge);
-        var (lx, ly) = WorkflowEdgeLabelPoint(edge, routed.Points);
-        var labelW = WorkflowLabelWidth(edge.Str("label"), edge);
+        if (!edge["label"].Truthy() || LabelRectFor(edge, index) is not { } rect) return "";
+        double lx = rect.Lx!.Value, ly = rect.Ly!.Value;
+        var caption = new EdgeCaption(rect, lx, ly, rect.Lines, rect.Leading);
+        var multiline = rect.Lines?.Count > 1;
         var variant = edge.Str("variant");
-        var cls = !edge["variant"].Truthy() || variant == "default" ? "t-muted" : Geometry.EdgeLabelAccent(variant);
-        return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(Tpl(edge, "from"), Tpl(edge, "to"), edge.Str("label"), N(index), edge.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}>\n"
-            + $"          <rect x=\"{N(lx - labelW / 2)}\" y=\"{N(ly - 10)}\" width=\"{N(labelW)}\" height=\"14\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"{cls}\" font-size=\"8\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(edge)}{Utils.Esc(edge.Str("label"))}</text>\n"
+        var (rx, pillClass) = ConnectorStyle.EdgeLabelPillAttrs(layout.Craft && multiline ? 16 : rect.Height, variant);
+        string text;
+        if (layout.Craft)
+        {
+            var fontSize = multiline ? 10.5 : 11;
+            var textY = multiline ? ly : rect.Y + rect.Height / 2 + fontSize * 0.35;
+            text = $"<text x=\"{N(lx)}\" y=\"{N(textY)}\" class=\"{Geometry.EdgeLabelAccent(variant)}\" font-size=\"{N(fontSize)}\" font-weight=\"500\" text-anchor=\"middle\">{WrappedLines.EdgeCaptionText(edge, caption, rect.Leading ?? 15)}</text>";
+        }
+        else
+        {
+            var cls = !edge["variant"].Truthy() || variant == "default" ? "t-muted" : Geometry.EdgeLabelAccent(variant);
+            text = $"<text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"{cls}\" font-size=\"8\" text-anchor=\"middle\">{WrappedLines.EdgeCaptionText(edge, caption)}</text>";
+        }
+        return $"        <g data-detail=\"context\" {EdgeAttrs(edge, index)}{ChangeMarks.ChangeEdgeAttrs(changeReview, edge)}>\n"
+            + $"          <rect x=\"{N(lx - rect.Width / 2)}\" y=\"{N(rect.Y)}\" width=\"{N(rect.Width)}\" height=\"{N(rect.Height)}\" rx=\"{N(rx)}\" class=\"{pillClass}\"{(multiline ? " data-pill-multiline=\"\"" : "")}/>\n"
+            + $"          {text}\n"
             + "        </g>";
     }
 
@@ -408,27 +490,41 @@ internal sealed partial class WorkflowCompilation
         var obstacles = V2
             ? Legend.RelationshipLegendObstacles(workflow.Edges, (edge, _) => PathFor(edge).Points, (edge, index) => LabelRectFor(edge, index) is { } rect ? (Rect?)(Rect)rect : null)
             : [];
-        return Legend.RenderLegend(ctx, workflowLegendEntries, WorkflowLegendLayout(obstacles),
-            entry => ChangeMarks.RenderChangeLegendSwatch(entry) ?? $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 8)}\" width=\"14\" height=\"9\" rx=\"2\" class=\"{Geometry.ComponentFill.GetValueOrDefault(entry.Kind) ?? "c-external"}\" stroke-width=\"1\"/>",
-            workflow.Meta.Str("locale"));
+        return Legend.RenderLegend(ctx, workflowLegendEntries, WorkflowLegendLayout(obstacles), entry =>
+        {
+            if (ChangeMarks.RenderChangeLegendSwatch(entry) is { } swatch) return swatch;
+            var fill = Geometry.ComponentFill.GetValueOrDefault(entry.Kind) ?? "c-external";
+            return layout.Craft
+                ? $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 9)}\" width=\"16\" height=\"10\" rx=\"2.5\" class=\"{fill}\" stroke-width=\"1\"/>"
+                : $"<rect x=\"{N(entry.X)}\" y=\"{N(entry.Baseline - 8)}\" width=\"14\" height=\"9\" rx=\"2\" class=\"{fill}\" stroke-width=\"1\"/>";
+        }, workflow.Meta.Str("locale"));
     }
 
-    string RenderSvg()
+    string ReaderFit()
     {
-        // A renderer-sized canvas that would overflow the desktop page at full width reads at page width with vertical scroll.
-        var readerFit = V2
-            && !workflow.Meta["viewBox"].Truthy()
-            && (((layout.NodeOffsets is not null || HasVerticalStack(workflow)) && (layout.LaneHeights ?? []).Any(height => height > 104))
-                || DesktopReadability.PredictedFixedWidthOverflow(viewBox[0], viewBox[1], diagramType: "workflow") is not null)
-            ? " data-reader-fit=\"width-first\""
-            : "";
+        if (!V2 || workflow.Meta["viewBox"].Truthy()) return "";
+        var stacked = (layout.NodeOffsets is not null || HasVerticalStack(workflow)) && (layout.LaneHeights ?? []).Any(height => height > 104);
+        if (layout.Craft && !stacked) return " data-reader-fit=\"intrinsic-height\" data-reader-min-text=\"8.5\" data-reader-primary-text=\"13.5\"";
+        if (!stacked && DesktopReadability.PredictedFixedWidthOverflow(viewBox[0], viewBox[1], diagramType: "workflow") is null) return "";
+        // A landscape workflow can spill below the fold only because the
+        // reader enlarged it. Give up enlargement before hiding the last
+        // lane. Tall stacks and narrow chains still read at page width.
+        var landscape = viewBox[0] >= viewBox[1] && (layout.AutomaticSpacing || viewBox[0] >= DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH);
+        if (stacked || !WorkflowCards.UsesAutomaticCards(workflow) || !landscape) return " data-reader-fit=\"width-first\"";
+        var (minimum, primary) = layout.AutomaticSpacing && layout.Channels is null
+            ? (WorkflowCards.GridFonts.SublabelMinimum, WorkflowCards.GridFonts.LabelPreferred) : (7.5, 10);
+        return $" data-reader-fit=\"intrinsic-height\" data-reader-min-text=\"{N(minimum)}\" data-reader-primary-text=\"{N(primary)}\"";
+    }
+
+    string RenderSvg(IReadOnlyList<Rect> captions)
+    {
+        var rescue = layoutFeedback.Rescue ? " data-degradation-rung=\"3\" data-layout-mode=\"ordered-rail-rescue\"" : "";
         var contract = V2 ? " data-layout-contract=\"readable-v2\"" : "";
-        // svgRootAttrs(workflow.meta, resolvedQualityProfile, process.env.ARCHIFY_QUALITY_PROFILE) (workflow-svg.mjs:219): the
-        // effective profile, RenderOptions.Quality or meta.quality_profile (decision 6); nested compiles' SVG is discarded.
-        return $"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\"{readerFit}{contract} {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}>\n"
+        // SvgRootAttrs: the effective profile, RenderOptions.Quality or meta.quality_profile; nested compiles' SVG is discarded.
+        return $"      <svg viewBox=\"0 0 {N(viewBox[0])} {N(viewBox[1])}\"{ReaderFit()}{contract}{rescue} {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}{(layout.Craft ? $" {NodeCardStyle.WORKFLOW_CRAFT_ATTR}" : "")}>\n"
             + $"{SvgAttrs.SvgAccessibleText(ctx, "workflow")}\n"
-            + $"{Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview))}\n"
-            + $"{NodeCardStyle.Style()}\n"
+            + $"{Utils.RenderDefinitions(ChangeMarks.ChangeMarkerDefinitions(changeReview, connector: true), connector: true)}\n"
+            + $"{NodeCardStyle.Style()}{(layout.Craft ? $"\n{NodeCardStyle.WorkflowCraftStyle()}" : "")}\n"
             + "\n"
             + "        <!-- Background Grid -->\n"
             + "        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n"
@@ -440,10 +536,10 @@ internal sealed partial class WorkflowCompilation
             + $"{string.Join("\n", (workflow.Phases ?? []).Select(RenderPhase))}\n"
             + "\n"
             + "        <!-- Workflow groups -->\n"
-            + $"{string.Join("\n", (workflow.Groups ?? []).Select(RenderGroup))}\n"
+            + $"{string.Join("\n", (workflow.Groups ?? []).Select((group, index) => RenderGroup(group, index, captions)))}\n"
             + "\n"
             + "        <!-- Edge paths -->\n"
-            + $"{string.Join("\n", workflow.Edges.Select(RenderEdgePath))}\n"
+            + $"{RenderEdgePaths()}\n"
             + "\n"
             + "        <!-- Nodes -->\n"
             + $"{string.Join("\n\n", nodes.Values.Select(RenderNode))}\n"
@@ -511,19 +607,18 @@ internal sealed partial class WorkflowCompilation
             labels.Add(new JsonObject
             {
                 ["edge"] = edge["id"]?.DeepClone(), ["label"] = edge["label"]!.DeepClone(), ["x"] = rect.Lx, ["y"] = rect.Ly,
-                ["width"] = WorkflowLabelWidth(edge.Str("label"), edge), ["height"] = 14,
+                ["width"] = rect.Width, ["height"] = rect.Height,
             });
         }
-        return new JsonObject
-        {
-            ["contract"] = layout.Contract,
-            ["viewBox"] = new JsonArray([.. viewBox.Select(v => (JsonNode?)v)]),
-            ["requiredViewBox"] = new JsonArray([.. requiredFrame.Select(v => (JsonNode?)v)]),
-            ["columns"] = new JsonArray([.. layout.ColXs.Select(v => (JsonNode?)v)]),
-            ["nodes"] = receiptNodes,
-            ["edges"] = receiptEdges,
-            ["labels"] = labels,
-        };
+        var receipt = new JsonObject { ["contract"] = layout.Contract };
+        if (layoutFeedback.Rescue) (receipt["rung"], receipt["mode"]) = (3, "ordered-rail-rescue");
+        receipt["viewBox"] = new JsonArray([.. viewBox.Select(v => (JsonNode?)v)]);
+        receipt["requiredViewBox"] = new JsonArray([.. requiredFrame.Select(v => (JsonNode?)v)]);
+        receipt["columns"] = new JsonArray([.. layout.ColXs.Select(v => (JsonNode?)v)]);
+        receipt["nodes"] = receiptNodes;
+        receipt["edges"] = receiptEdges;
+        receipt["labels"] = labels;
+        return receipt;
     }
 
     Diagnostic? AbsoluteGeometrySizingDiagnostic()
@@ -536,10 +631,10 @@ internal sealed partial class WorkflowCompilation
             var node = NodeOf(authored.Str("id"));
             var automaticWidth = AutomaticNodeWidth(authored);
             if (node is null || !WorkflowModel.Truthy(Js.Or(automaticWidth, 0)) || automaticWidth <= node.Width) continue;
-            var problems = WorkflowScene.MeasureWorkflowNodeText(node.Source, node.Width, node.Brand).Problems;   // workflow-validation.mjs:933-936
+            var problems = WorkflowScene.MeasureWorkflowNodeText(node.Source, node.Width, node.Brand, node.Card, WorkflowScene.NodeFonts(layout)).Problems;   // workflow-validation.mjs:933-936
             // Report only intrinsic text failures that automatic sizing would resolve.
             // Final-canvas readability still belongs to its later measured check.
-            if (problems.Count == 0 || WorkflowScene.MeasureWorkflowNodeText(node.Source, automaticWidth!.Value, node.Brand).Problems.Count > 0) continue;
+            if (problems.Count == 0 || WorkflowScene.MeasureWorkflowNodeText(node.Source, automaticWidth!.Value, node.Brand, node.Card, WorkflowScene.NodeFonts(layout)).Problems.Count > 0) continue;
             affectedNodes.Add(new JsonObject
             {
                 ["node"] = node.Id, ["path"] = $"/nodes/{N(sourceNodes.Get(authored))}/width", ["currentWidthPx"] = node.Width,
@@ -579,10 +674,11 @@ internal sealed partial class WorkflowCompilation
             ValidateReadableNodeText();
             // A rendering failure is not a measured validation rejection.
             measuredPlanReady = false;
-            var svg = RenderSvg();
+            var captions = LayoutGroupCaptions();
+            var svg = RenderSvg(captions);
             var receipt = MeasuredPlanReceipt(requiredViewBox);
             // measuredPlanReceipt([...workflowDiagnostics, ...groupCaptionAdvisories(scene)], …) (workflow-compiler.mjs:968).
-            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories()]) { MeasureRepairGeometry = RoutedRepairGeometry };
+            return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories(captions)]) { MeasureRepairGeometry = RoutedRepairGeometry };
         }
         catch (ArchifyDiagnosticException error)
         {
@@ -595,6 +691,8 @@ internal sealed partial class WorkflowCompilation
             {
                 MeasureRepairGeometry = MeasureBaselineRepairGeometry,
                 ExpectsVisibleLegend = workflowLegendEntries.Count > 0,
+                LabelRepairProblems = labelRepairProblems,
+                MeasuredNodes = discoverFixes && diagnostics.Any(diagnostic => diagnostic.Code == "workflow/node-overlap") ? nodes : null,
             };
             if (measuredPlanReady)
             {

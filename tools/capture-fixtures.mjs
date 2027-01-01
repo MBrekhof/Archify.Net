@@ -3547,6 +3547,18 @@ write('fixtures/js/workflow-model.json', {
   migration: mgDocs,
   placement: prRows,
 });
+// --- workflow plans (PORT-063): the layouts only a retry asks for, per fixture input (tools/workflow-plans.mjs). ---
+const { workflowPlans } = await import('./workflow-plans.mjs');
+const wpRows = ['v350-retry-channels', 'v350-123b15', 'v350-eb0b81', 'v350-tool-approval', 'v350-tones', 't2-prep', 'v335-caption-search-9',
+  'v335-phase-overlap', 'holiday-planning.brand'].map((name) => {
+  const input = `tests/fixtures/diagrams/${name}.workflow.json`;
+  return { name, input, plans: workflowPlans(JSON.parse(fs.readFileSync(path.join(ROOT, input), 'utf8'))) };
+});
+for (const [what, reached] of [['a cleared lane heading', (p) => p.entryLanes], ['a nested return that sizes its cards', (p) => p.fans.some((f) => f.heights)],
+  ['rescue groups', (p) => p.rescue.groupSpans?.length], ['rescue phases', (p) => p.rescue.phaseStarts?.length], ['group captions', (p) => p.channels.captions?.length]]) {
+  if (!wpRows.some((r) => reached(r.plans))) throw new Error(`workflow plans: no row with ${what}`);
+}
+write('fixtures/js/workflow-plans.json', wpRows);
 // Hand-written checker probes: the goldens are all clean, so these reach the issue, diagnostic, route-review and
 // sequence-note paths. A failing artifact exits 1 with its report on stdout; any other failure is real.
 const checkerDir = out('fixtures/checker');

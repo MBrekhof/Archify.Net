@@ -48,13 +48,15 @@ public sealed class Box
     public JsonObject? Relation { get; set; }
     // `channelRows`: wrapped rows measured at display size (layered-text.mjs stackCardRows); they replace the fitted rows.
     public CardLayout? ChannelRows { get; set; }
+    // A workflow card's rows, measured before the layout.
+    internal WorkflowCard? Card { get; set; }
 }
 
 // A relationship label record: `{ relation, relationIndex, label, x, y, width, height, lx, ly }` (render-architecture.mjs:169-180).
 // A class, not a record: the label placer compares placements by reference (`placed[index] !== before`).
 public sealed class LabelRect
 {
-    public required JsonObject Relation { get; init; }
+    public required JsonObject Relation { get; set; }
     public int? RelationIndex { get; set; }
     public string? Label { get; set; }
     public double X { get; set; }
@@ -80,6 +82,14 @@ public sealed class LabelRect
     public IReadOnlyList<string>? Detail { get; set; }
     public double[]? Leader { get; set; }
     public LabelRect Clone() => (LabelRect)MemberwiseClone();
+    // `{ ...rect, relation, relationIndex }`
+    public LabelRect WithRelation(JsonObject relation, int relationIndex)
+    {
+        var copy = Clone();
+        copy.Relation = relation;
+        copy.RelationIndex = relationIndex;
+        return copy;
+    }
 }
 
 // A structural frame (boundary) whose borders a route may cross but never follow. `Id` is `boundary.id || index`
@@ -1274,18 +1284,16 @@ public static class Geometry
 
     public static List<string> CleanLabelRouteClearanceProblems(DiagnosticSink sink, JsonNode? relations, IEnumerable<LabelRect>? labels, JsSet<string>? endpointIds,
         Func<JsonObject, List<Pt>?> pathFor, string diagramType, string relationCollection, string? profile, bool profileIsAuthoritative = false,
-        double threshold = 4,
-        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel",
-        bool showcaseOnly = true) =>
+        double threshold = 4, string? routeHint = null, bool showcaseOnly = true, Action<Diagnostic>? onDiagnostic = null) =>
         CleanLabelRouteClearanceProblems(sink, AsArray(relations), labels, endpointIds, pathFor, diagramType, relationCollection, profile, profileIsAuthoritative,
-            threshold, routeHint, showcaseOnly);
+            threshold, routeHint, showcaseOnly, onDiagnostic);
 
     public static List<string> CleanLabelRouteClearanceProblems(DiagnosticSink sink, IEnumerable<JsonNode?>? relations, IEnumerable<LabelRect>? labels, JsSet<string>? endpointIds,
         Func<JsonObject, List<Pt>?> pathFor, string diagramType, string relationCollection, string? profile, bool profileIsAuthoritative = false,
-        double threshold = 4,
-        string routeHint = "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel",
-        bool showcaseOnly = true)
+        double threshold = 4, string? routeHint = null, bool showcaseOnly = true, Action<Diagnostic>? onDiagnostic = null)
     {
+        routeHint ??= "adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel";
+        onDiagnostic ??= sink.Record;
         var activeProfile = QualityProfileForGate(profile, profileIsAuthoritative);
         if (showcaseOnly && activeProfile != "showcase") return [];
         var profileName = Truthy(activeProfile) ? activeProfile : "standard";
@@ -1311,7 +1319,7 @@ public static class Geometry
                 ? [$"If the label position is optional, remove labelAt from {relationCollection}[{N(hit.LabelRelationIndex)}] and validate again.", hint]
                 : [hint];
             var message = $"[composition/label-route-clearance] {profileName} {diagramType} label \"{labelText}\" on {Describe(hit.LabelRelation, hit.LabelRelationIndex)} is {N(clearance)}px from {Describe(hit.OtherRelation, hit.OtherRelationIndex)} segment {N(hit.SegmentIndex)} [{from}] -> [{to}] (label rect {FormatRect(hit.Rect)}; minimum {N(threshold)}px) — {hint}.";
-            sink.Record(new Diagnostic("composition/label-route-clearance", Severity.Error, message,
+            onDiagnostic(new Diagnostic("composition/label-route-clearance", Severity.Error, message,
                 RelationshipSubject(diagramType, relationCollection, hit.LabelRelationIndex, hit.LabelRelation),
                 new JsonObject
                 {

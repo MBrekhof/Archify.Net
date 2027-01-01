@@ -507,6 +507,12 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   `before.budget.maxBends` of undefined; the render ends with `internal/unclassified`. The port measures the finished drawing
   first. Checked against a scratch copy of upstream with the same change. Pinned by
   `DataflowHelperTests.Four_sources_into_one_target_draw_when_no_row_order_is_left_to_try`. Upstream issue to follow.
+- *A suggested row offset is sized for captions the drawing does not use (UPSTREAM-024, found in PORT-063 on v3.5.0):* when two
+  workflow cards overlap, the receipt can suggest moving a path and its outcomes apart. `proposeHorizontalPlacement`
+  (workflow-placement-repair.mjs:63) passes `automaticStackGap` straight to `map`, so the array index lands in its `craft`
+  parameter and every connection but the first is measured with the larger craft caption, which a document with `yOffset` never
+  gets. The offset comes out a few pixels too large (64 instead of 60). The port measures the caption that is drawn. Pinned by
+  `WorkflowModelTests.Stacked_outcomes_get_the_gap_of_the_style_they_are_drawn_in`. Upstream issue to follow.
 - *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
   `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
   relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind

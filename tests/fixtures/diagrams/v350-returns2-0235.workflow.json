@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Exceptions"
+    },
+    {
+      "id": "l1",
+      "label": "Finance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Plan",
+      "sublabel": "within 2 days",
+      "tag": "v2"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 1,
+      "type": "security",
+      "label": "Assign owner"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 2,
+      "type": "security",
+      "label": "Manual check"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 1,
+      "type": "security",
+      "label": "Retry",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Test"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "variant": "dashed",
+      "role": "async",
+      "change": "removed"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "label": "escalate to owner"
+    },
+    {
+      "from": "n3",
+      "to": "n0",
+      "variant": "emphasis",
+      "id": "e2"
+    },
+    {
+      "from": "n3",
+      "to": "n1",
+      "variant": "security",
+      "id": "e3",
+      "toSide": "left"
+    },
+    {
+      "from": "n4",
+      "to": "n2",
+      "label": "no",
+      "role": "branch"
+    },
+    {
+      "from": "n4",
+      "to": "n1",
+      "label": "timeout",
+      "id": "e5"
+    }
+  ]
+}

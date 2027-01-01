@@ -1,0 +1,34 @@
+[
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[0] id \"z-ab\" \"a\" -> \"b\" crosses edges[1] id \"a-ac\" \"a\" -> \"c\" at [180, 165] (segments 1 and 1) — if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so the edges use separate lane corridors.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 0,
+      "id": "z-ab",
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 1,
+        "id": "a-ac",
+        "from": "a",
+        "to": "c"
+      },
+      "point": [
+        180,
+        165
+      ],
+      "segmentIndex": 1,
+      "otherSegmentIndex": 1
+    },
+    "supportedFixes": [
+      "if the authored via/fromSide/toSide are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+    ]
+  }
+]

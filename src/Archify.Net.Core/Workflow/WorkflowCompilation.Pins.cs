@@ -639,7 +639,7 @@ internal sealed partial class WorkflowCompilation
         }
         var result = new JsonObject { ["conflictType"] = conflictType, ["candidateEdge"] = EdgeEvidence(edge), ["otherEdge"] = EdgeEvidence(item.Edge!) };
         if (candidateLabel is { } own) result["candidateLabel"] = LabelEvidence(edge, own);
-        if (item.Kind == "label") result["otherLabel"] = LabelEvidence(item.Edge!, item.Rect!);
+        if (item.Kind == "label") result["otherLabel"] = LabelEvidence(item.Edge!, item.Rect!.Value);
         if (segmentIndex is { } index)
         {
             result["segment"] = new JsonObject
@@ -652,7 +652,7 @@ internal sealed partial class WorkflowCompilation
         else
         {
             var label = candidateLabel!.Value;
-            Rect other = item.Rect!;
+            var other = item.Rect!.Value;
             result["rectangleMarginPx"] = -2;
             result["overlapPx"] = new JsonObject
             {
@@ -697,14 +697,65 @@ internal sealed partial class WorkflowCompilation
         }
         if (invariant == "edge-label node clearance")
         {
-            var labelRect = CandidateLabelRect(edge, points)!.Value;
-            var obstacle = nodes.Values.FirstOrDefault(node => Geometry.RectsOverlap(labelRect, node, -2));
+            var caption = CandidateCaption(edge, points)!;
+            var obstacle = nodes.Values.FirstOrDefault(node => Geometry.RectsOverlap(caption.Rect, node, -2));
             var result = Rejection(invariant);
-            result["labelRect"] = RectJson(labelRect);
+            result["labelRect"] = CaptionJson(caption);
             if (obstacle is not null) result["obstacleNode"] = obstacle.Id;
             return result;
         }
+        if (invariant == "lane/phase/group label clearance")
+        {
+            var caption = CandidateCaption(edge, points);
+            foreach (var obstacle in SceneLabelObstacles())
+            {
+                var rect = RectOf(obstacle);
+                var segmentIndex = Enumerable.Range(0, Math.Max(0, points.Count - 1)).Select(index => (int?)index)
+                    .FirstOrDefault(index => Geometry.SegmentIntersectsRect(new(points[index!.Value], points[index.Value + 1]), rect));
+                if (segmentIndex is null && (caption is null || !Geometry.RectsOverlap(caption.Rect, rect))) continue;
+                var result = Rejection(invariant);
+                if (segmentIndex is not null) result["segmentIndex"] = segmentIndex;
+                else result["labelRect"] = CaptionJson(caption!);
+                result["compositionObstacle"] = SceneObstacleJson(obstacle);
+                return result;
+            }
+        }
         return Rejection(invariant);
+    }
+
+    static JsonObject CaptionJson(EdgeCaption caption)
+    {
+        var json = RectJson(caption.Rect);
+        json["lx"] = caption.Lx;
+        json["ly"] = caption.Ly;
+        json["parts"] = caption.Parts is { } parts ? new JsonArray([.. parts.Select(part => (JsonNode?)part)]) : null;
+        if (caption.Leading is { } leading) json["leading"] = leading;
+        return json;
+    }
+
+    string? VerifiedGroupPlacementFix(string edgeName, string groupId)
+    {
+        var groupIndex = workflow.Groups!.FindIndex(candidate => StrictEquals(groupId, candidate["id"]));
+        var group = workflow.Groups[groupIndex];
+        string Members(JsonObject candidate) => string.Join(",", WorkflowScene.GroupFrame(workflow, candidate).Arr("members")!.Select(IdKey));
+        var authored = group.Num("fromCol") ?? double.NaN;
+        var columns = Enumerable.Range(0, (int)(group.Num("toCol") ?? 0) + 1).Where(col => col != authored).ToList();
+        Js.Sort(columns, (a, b) => Math.Abs(a - authored) - Math.Abs(b - authored));
+        foreach (var fromCol in columns)
+        {
+            var moved = group.DeepClone().AsObject();
+            moved["fromCol"] = fromCol;
+            // An overlapping group can own a newly framed node and hide the absorption.
+            if (Members(moved) != Members(group)) continue;
+            var changed = workflow.Spread();
+            changed.Groups = [.. workflow.Groups.Select(entry => ReferenceEquals(entry, group) ? moved : entry)];
+            changed.Groups = CanonicalWorkflowGroups(changed);
+            // Distinct groups can share a label.
+            if (workflow.Nodes.Any(node => !StrictEquals(WorkflowScene.ResolvedNodeGroup(workflow, node)?["id"], WorkflowScene.ResolvedNodeGroup(changed, node)?["id"]))) continue;
+            if (AcceptsFix(document => document.Groups![groupIndex]["fromCol"] = fromCol))
+                return $"set fromCol on group \"{groupId}\" to {N(fromCol)} so its label clears edge \"{edgeName}\"";
+        }
+        return null;
     }
 
     // ---------------------------------------------------------------- K3: readablePresetVia (:4205-4303)
@@ -787,6 +838,8 @@ internal sealed partial class WorkflowCompilation
         }
         if (AcceptsFix(document => document.Edges[edgeIndex].Remove("route")))
             supportedFixes.Add($"remove route from edge \"{edgeName}\" so readable-v2 can use its verified automatic candidate");
+        if (rejection.Obj("compositionObstacle") is { } blocked && blocked.Str("kind") == "group-label"
+            && VerifiedGroupPlacementFix(edgeName, blocked.Str("id")!) is { } placement) supportedFixes.Add(placement);
         var evidence = new JsonObject();
         foreach (var (key, value) in rejection.ToList()) { rejection.Remove(key); evidence[key] = value; }
         evidence["attemptedCandidateFamily"] = preset;

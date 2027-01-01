@@ -1,0 +1,115 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Platform"
+    },
+    {
+      "id": "l1",
+      "label": "Operations"
+    },
+    {
+      "id": "l2",
+      "label": "Finance",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 0,
+      "type": "frontend",
+      "label": "Retry",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 1,
+      "type": "security",
+      "label": "Plan",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n6",
+      "lane": "l2",
+      "col": 1,
+      "type": "database",
+      "label": "Submit"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "col": 2,
+      "type": "messagebus",
+      "label": "Retry",
+      "sublabel": "human in the loop",
+      "height": 72
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 1,
+      "type": "backend",
+      "label": "Test",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Test",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 2,
+      "type": "backend",
+      "label": "Collect evidence",
+      "sublabel": "policy engine",
+      "height": 72
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "batch complete",
+      "variant": "emphasis",
+      "role": "branch"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "role": "error"
+    },
+    {
+      "from": "n6",
+      "to": "n1",
+      "label": "ok",
+      "variant": "default"
+    },
+    {
+      "from": "n6",
+      "to": "n0",
+      "label": "approved",
+      "variant": "default"
+    },
+    {
+      "from": "n4",
+      "to": "n0",
+      "label": "ok",
+      "variant": "default"
+    }
+  ]
+}

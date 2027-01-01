@@ -1,0 +1,99 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Notifications",
+    "output": "notify.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "processing",
+      "label": "Processing"
+    },
+    {
+      "id": "routing",
+      "label": "Routing"
+    },
+    {
+      "id": "report",
+      "label": "Report"
+    },
+    {
+      "id": "return",
+      "label": "Return"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "read",
+      "lane": "processing",
+      "col": 4,
+      "type": "backend",
+      "label": "read"
+    },
+    {
+      "id": "gate",
+      "lane": "processing",
+      "col": 2,
+      "width": 152,
+      "type": "backend",
+      "label": "gate"
+    },
+    {
+      "id": "write",
+      "lane": "processing",
+      "col": 1,
+      "type": "backend",
+      "label": "write"
+    },
+    {
+      "id": "log",
+      "lane": "report",
+      "col": 3,
+      "type": "backend",
+      "label": "log"
+    },
+    {
+      "id": "api",
+      "lane": "return",
+      "col": 4,
+      "type": "backend",
+      "label": "api"
+    },
+    {
+      "id": "hidden",
+      "lane": "routing",
+      "col": 2,
+      "type": "backend",
+      "label": "hidden"
+    },
+    {
+      "id": "share",
+      "lane": "routing",
+      "col": 3,
+      "type": "backend",
+      "label": "share"
+    }
+  ],
+  "edges": [
+    {
+      "from": "api",
+      "to": "gate"
+    },
+    {
+      "id": "report-read",
+      "from": "log",
+      "to": "read"
+    },
+    {
+      "from": "api",
+      "to": "write"
+    },
+    {
+      "id": "report-api",
+      "from": "log",
+      "to": "api"
+    }
+  ]
+}

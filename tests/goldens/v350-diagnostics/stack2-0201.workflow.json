@@ -1,0 +1,50 @@
+[
+  {
+    "code": "composition/proper-crossing",
+    "severity": "error",
+    "message": "[composition/proper-crossing] showcase workflow edges[4] id \"e4\" \"n0\" -> \"n8\" crosses edges[5] \"n0\" -> \"n6\" at [329, 127] (segments 0 and 3) — order independent branches consistently across lanes so their edges do not cross.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 4,
+      "id": "e4",
+      "from": "n0",
+      "to": "n8"
+    },
+    "evidence": {
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 5,
+        "from": "n0",
+        "to": "n6"
+      },
+      "point": [
+        329,
+        127
+      ],
+      "segmentIndex": 0,
+      "otherSegmentIndex": 3,
+      "verifiedRepair": {
+        "scope": "complete-workflow-compile",
+        "kind": "optional-node-placement",
+        "changes": [
+          {
+            "op": "replace",
+            "path": "/nodes/6/col",
+            "value": 4
+          },
+          {
+            "op": "replace",
+            "path": "/nodes/8/col",
+            "value": 2
+          }
+        ]
+      }
+    },
+    "supportedFixes": [
+      "If the terminal columns are flexible, swap the columns of \"n6\" and \"n8\". All branches are preserved. Rerun finalize and review the result.",
+      "order independent branches consistently across lanes so their edges do not cross"
+    ]
+  }
+]

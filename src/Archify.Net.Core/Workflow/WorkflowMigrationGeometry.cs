@@ -14,8 +14,8 @@ internal static class WorkflowMigrationGeometry
     // Planning removes absolute route assertions, but must keep the same rank policy as the document whose coordinates will be
     // mapped into that plan. An authored canvas likewise keeps its established plan: draft-only optional corridor growth must not
     // consume space that a valid fixed canvas lacks.
-    public static bool PreservesWorkflowAbsoluteGeometry(WorkflowDoc w) => w.AbsoluteGeometryPolicy ?? (w.Meta["viewBox"] is JsonArray
-        || w.Edges.Any(edge => edge["via"] is JsonArray || edge["labelAt"] is JsonArray || edge.ContainsKey("channelX") || edge.ContainsKey("channelY")));
+    public static bool PreservesWorkflowAbsoluteGeometry(WorkflowDoc w) => !w.Auto && (w.AbsoluteGeometryPolicy ?? (w.Meta["viewBox"] is JsonArray
+        || w.Edges.Any(edge => edge["via"] is JsonArray || edge["labelAt"] is JsonArray || edge.ContainsKey("channelX") || edge.ContainsKey("channelY"))));
 
     // The authored workflow as a schema-v2 document without its capacity override, so the compiler can discover the intrinsic v2
     // rank plan before deciding whether an explicit viewBox needs to grow.

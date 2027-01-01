@@ -3,9 +3,8 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// workflow-validation.mjs (v3.3.5) createWorkflowValidation: validateWorkflow (:270) and the helpers it shares with the readable-v2
-// input gate (validateReadableInputsBeforeRouting, :653, in WorkflowCompilation.Inputs.cs). validateReadableNodeText (:887) is in
-// WorkflowCompilation.Svg.cs; the readable pinned-geometry driver is in WorkflowCompilation.Routing.cs, its per-edge pin checks in
+// workflow-validation.mjs createWorkflowValidation: validateWorkflow and the helpers it shares with the readable-v2 input gate
+// (validateReadableInputsBeforeRouting, in WorkflowCompilation.Inputs.cs). validateReadableNodeText is in WorkflowCompilation.Svg.cs; the readable pinned-geometry driver is in WorkflowCompilation.Routing.cs, its per-edge pin checks in
 // WorkflowCompilation.Pins.cs.
 internal sealed partial class WorkflowCompilation
 {
@@ -194,8 +193,7 @@ internal sealed partial class WorkflowCompilation
             diagnostics[index] = diagnostics[index] with { SupportedFixes = [$"See the complete replacement list on {Js.PrimitiveString(primaryPath)}."] };
     }
 
-    // missingMainPathEdges (workflow-validation.mjs:251-268).
-    List<Diagnostic> MissingMainPathEdges()
+    List<Diagnostic> MainPathStepDiagnostics()
     {
         var mainPath = workflow.MainPath.AsArrayOrEmpty().ToList();
         var edges = qualityResolvedWorkflow.Edges;
@@ -203,23 +201,158 @@ internal sealed partial class WorkflowCompilation
         for (var index = 0; index < mainPath.Count - 1; index++)
         {
             var (from, to) = (mainPath[index], mainPath[index + 1]);
-            if (!Has(from) || !Has(to) || edges.Any(edge => StrictEquals(edge["from"], from) && StrictEquals(edge["to"], to))) continue;
+            if (NodeOf(from) is not { } source || NodeOf(to) is not { } target) continue;
             var fromPath = $"/mainPath/{N(index)}";
             var toPath = $"/mainPath/{N(index + 1)}";
-            var adjacentEdges = new JsonArray();
-            for (var edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++)
+            var step = $"mainPath step \"{Js.PrimitiveString(from)}\" -> \"{Js.PrimitiveString(to)}\"";
+            JsonObject Subject(string path) => new() { ["diagramType"] = "workflow", ["from"] = from?.DeepClone(), ["to"] = to?.DeepClone(), ["path"] = path };
+            if (!edges.Any(edge => StrictEquals(edge["from"], from) && StrictEquals(edge["to"], to)))
             {
-                var edge = edges[edgeIndex];
-                if (StrictEquals(edge["from"], from) || StrictEquals(edge["to"], to))
-                    adjacentEdges.Add(new JsonObject { ["from"] = edge["from"]?.DeepClone(), ["to"] = edge["to"]?.DeepClone(), ["path"] = $"/edges/{N(edgeIndex)}" });
+                var adjacentEdges = new JsonArray();
+                for (var edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++)
+                {
+                    var edge = edges[edgeIndex];
+                    if (StrictEquals(edge["from"], from) || StrictEquals(edge["to"], to))
+                        adjacentEdges.Add(new JsonObject { ["from"] = edge["from"]?.DeepClone(), ["to"] = edge["to"]?.DeepClone(), ["path"] = $"/edges/{N(edgeIndex)}" });
+                }
+                diagnostics.Add(new("workflow/main-path-missing-edge", Severity.Error,
+                    $"{step} has no matching edge — consecutive mainPath entries require a direct edge.", Subject(fromPath),
+                    new JsonObject { ["fromPath"] = fromPath, ["toPath"] = toPath, ["adjacentEdges"] = adjacentEdges },
+                    ["Check the source for the intended mainPath steps and direct relationships."], null));
             }
-            diagnostics.Add(new("workflow/main-path-missing-edge", Severity.Error,
-                $"mainPath step \"{Js.PrimitiveString(from)}\" -> \"{Js.PrimitiveString(to)}\" has no matching edge — consecutive mainPath entries require a direct edge.",
-                new JsonObject { ["diagramType"] = "workflow", ["from"] = from?.DeepClone(), ["to"] = to?.DeepClone(), ["path"] = fromPath },
-                new JsonObject { ["fromPath"] = fromPath, ["toPath"] = toPath, ["adjacentEdges"] = adjacentEdges },
-                ["Check the source for the intended mainPath steps and direct relationships."], null));
+            var (fromCol, toCol) = (source.Source["col"], target.Source["col"]);
+            if (Col(target) < Col(source))
+                diagnostics.Add(new("workflow/main-path-backward-step", Severity.Error,
+                    $"{step} moves backward from col {Tpl(source.Source, "col")} to {Tpl(target.Source, "col")}.", Subject(toPath),
+                    new JsonObject { ["fromPath"] = fromPath, ["toPath"] = toPath, ["fromCol"] = fromCol?.DeepClone(), ["toCol"] = toCol?.DeepClone() },
+                    ["Keep the transition in edges. Place consecutive mainPath steps in the same or a later column, even across lanes. If the story wraps to the left, limit the optional mainPath to a continuous forward section."],
+                    null));
         }
         return diagnostics;
+    }
+
+    List<SceneObstacle> RenderedHeadingObstacles() =>
+    [
+        .. WorkflowSceneLabelObstacles().Where(obstacle => obstacle.Kind != "phase-header"),
+        .. (workflow.Phases ?? []).Where(phase => ValidSpan(phase, layout.ColXs.Length)).SelectMany(phase =>
+        {
+            var paint = PhasePaint(phase);
+            return new[] { paint.Chip, paint.Rule };
+        }),
+    ];
+
+    static int ReceiptSegmentIndex(IReadOnlyList<Pt> points, Pt start, Pt end)
+    {
+        const double epsilon = 0.0001;
+        var span = Js.Hypot(end.X - start.X, end.Y - start.Y);
+        var bestIndex = points.Count - 2;
+        double bestLength = 0;
+        for (var index = 0; index < points.Count - 1; index++)
+        {
+            var (a, b) = (points[index], points[index + 1]);
+            var horizontal = Math.Abs(a.Y - b.Y) <= epsilon && Math.Abs(start.Y - end.Y) <= epsilon && Math.Abs(a.Y - start.Y) <= epsilon;
+            var vertical = Math.Abs(a.X - b.X) <= epsilon && Math.Abs(start.X - end.X) <= epsilon && Math.Abs(a.X - start.X) <= epsilon;
+            if (!horizontal && !vertical) continue;
+            var axis = horizontal ? 0 : 1;
+            var low = Math.Max(Math.Min(Ax(a, axis), Ax(b, axis)), Math.Min(Ax(start, axis), Ax(end, axis)));
+            var high = Math.Min(Math.Max(Ax(a, axis), Ax(b, axis)), Math.Max(Ax(start, axis), Ax(end, axis)));
+            var length = high - low;
+            if (length + epsilon >= span) return index;
+            if (length > bestLength) (bestLength, bestIndex) = (length, index);
+        }
+        return bestIndex;
+    }
+
+    // The automatic corridor check includes even the shortest reversed
+    // entry. Authored geometry retains its separate sub-8px diagnostic.
+    void CheckReversedEntries(List<JsonObject> edges, List<string> problems)
+    {
+        static bool Pinned(JsonObject edge) => HasAbsoluteRoutePins(edge) || (edge.Str("route") is { } route && route != "auto");
+        static string Name(JsonObject edge) => edge["id"].Truthy() ? Js.PrimitiveString(edge["id"]) : $"{Tpl(edge, "from")}->{Tpl(edge, "to")}";
+        static string Rounded(Pt point) => $"{N(Js.Round(point.X * 10) / 10)}, {N(Js.Round(point.Y * 10) / 10)}";
+        var routed = edges.Select(PathPoints).ToList();
+        for (var leftIndex = 0; leftIndex < routed.Count; leftIndex++)
+        {
+            for (var rightIndex = 0; rightIndex < routed.Count; rightIndex++)
+            {
+                if (leftIndex == rightIndex) continue;
+                var hits = Geometry.ReversedEntryOverlaps(routed[leftIndex], routed[rightIndex]);
+                if (hits.Count == 0) continue;
+                var reverseHits = Geometry.ReversedEntryOverlaps(routed[rightIndex], routed[leftIndex]);
+                foreach (var hit in hits)
+                {
+                    if (hit.Length + 0.0001 >= 8) continue;
+                    if (reverseHits.Any(other => Geometry.SameReversedEntrySpan(hit, other)) && rightIndex < leftIndex) continue;
+                    var (left, right) = (edges[leftIndex], edges[rightIndex]);
+                    var pinned = Pinned(left) || Pinned(right);
+                    var severity = pinned || resolvedQualityProfile == "showcase" ? Severity.Error : Severity.Warning;
+                    var length = Js.Round(hit.Length * 10) / 10;
+                    var message = $"[composition/reversed-entry-overlap] {Name(left)} runs against the entry of {Name(right)} for {N(length)}px at [{Rounded(hit.Start)}] -> [{Rounded(hit.End)}].";
+                    workflowDiagnostics.Add(new("composition/reversed-entry-overlap", severity, message,
+                        Geometry.RelationshipSubject("workflow", "edges", leftIndex, left),
+                        new JsonObject
+                        {
+                            ["otherRelationship"] = Geometry.RelationshipSubject("workflow", "edges", rightIndex, right),
+                            ["otherSegmentIndex"] = ReceiptSegmentIndex(routed[rightIndex], hit.Start, hit.End),
+                            ["overlapLengthPx"] = length,
+                            ["from"] = PtJson(hit.Start),
+                            ["to"] = PtJson(hit.End),
+                            ["segmentIndex"] = ReceiptSegmentIndex(routed[leftIndex], hit.Start, hit.End),
+                            ["pinned"] = pinned,
+                        },
+                        ["keep the authored port and choose a corridor that does not reverse along the other edge's entry"], null));
+                    if (severity == Severity.Error) problems.Add(message);
+                }
+            }
+        }
+    }
+
+    // A label over a card or a heading, with the problem it raised and everything a moved label has to clear.
+    sealed record LabelOverlap(int Index, int EdgeIndex, LabelRect Rect, Box Obstacle, string Kind, IReadOnlyList<Box> Blockers);
+
+    static Box ObstacleBox(SceneObstacle obstacle) => new()
+    {
+        Id = obstacle.Id is null ? "undefined" : Js.PrimitiveString(obstacle.Id), Source = [], X = obstacle.X, Y = obstacle.Y, Width = obstacle.Width, Height = obstacle.Height,
+    };
+
+    // Collect the whole scene before probing any edit. Identify collisions
+    // by authored edge and obstacle, since text can repeat and pinning a
+    // label can change the coordinates in another diagnostic.
+    void SuggestLabelRepairs(List<LabelOverlap> overlaps, JsMap<int, string> labelProblemKeys, List<string> problems)
+    {
+        if (overlaps.Count == 0 && labelRepairIndex is null) return;
+        var keys = problems.Select((message, index) => labelProblemKeys.Get(index) ?? message).ToList();
+        if (labelRepairIndex is { } repaired && !overlaps.Any(hit => hit.EdgeIndex == repaired)) labelRepairProblems = keys;
+        var preExistingProblems = keys.ToHashSet(StringComparer.Ordinal);
+        // Separate budgets keep a batch of node collisions from crowding out
+        // heading repairs. Each label has at most four independent edits.
+        int nodeProbes = 8, headingProbes = 8;
+        foreach (var (index, edgeIndex, rect, obstacle, kind, blockers) in overlaps)
+        {
+            var isNode = kind == "node";
+            bool RepairFits(JsonObject edit)
+            {
+                if (!discoverFixes || (isNode ? nodeProbes : headingProbes) == 0) return false;
+                if (isNode) nodeProbes--; else headingProbes--;
+                return CompileLabelRepair(edgeIndex, edit, preExistingProblems);
+            }
+            var hint = Geometry.MeasureLabelObstacleFix(rect, rect.Lx ?? double.NaN, rect.Ly ?? double.NaN, obstacle, kind, viewBox, blockers,
+                exactOnly: !discoverFixes || (isNode ? nodeProbes : headingProbes) == 0, repairFits: RepairFits);
+            problems[index] += $"\n{hint.Message}";
+            if (isNode) continue;
+            workflowDiagnostics.Add(new("workflow/label-heading-overlap", Severity.Error, problems[index],
+                new JsonObject
+                {
+                    ["diagramType"] = "workflow", ["path"] = $"/edges/{N(edgeIndex)}", ["edge"] = rect.Relation["id"]?.DeepClone(), ["label"] = rect.Label,
+                    ["obstacle"] = kind, ["obstacleId"] = obstacle.Id,
+                },
+                new JsonObject
+                {
+                    ["labelRect"] = new JsonArray(rect.X, rect.Y, rect.Width, rect.Height),
+                    ["obstacleRect"] = new JsonArray(obstacle.X, obstacle.Y, obstacle.Width, obstacle.Height),
+                },
+                [], null));
+        }
     }
 
     void ValidateWorkflow()
@@ -274,7 +407,7 @@ internal sealed partial class WorkflowCompilation
             }
             // workflow-validation.mjs:342-365: a brand top-rail failure carries the other text problems in one message; otherwise
             // each overflow is also a typed diagnostic.
-            var text = WorkflowScene.MeasureWorkflowNodeText(source, node.Width, node.Brand);
+            var text = WorkflowScene.MeasureWorkflowNodeText(source, node.Width, node.Brand, node.Card, WorkflowScene.NodeFonts(layout));
             if (text.BrandRail is { } rail)
             {
                 var requiredWidthPx = Math.Max(rail.MinimumWidthPx, text.OrdinaryRequiredWidthPx);
@@ -301,8 +434,8 @@ internal sealed partial class WorkflowCompilation
 
             var top = lanes.LaneTop(source["lane"]);
             var contentTop = top + layout.LaneTitleH + lanes.LaneGroupHeaderH(source["lane"]);
-            var laneRight = layout.LaneX + layout.LaneW;
-            if (node.X < layout.LaneX || node.X + node.Width > laneRight)
+            var (laneLeft, laneWidth) = layout.ColumnFrames?.Has(IdKey(source["lane"])) == true ? layout.ColumnFrames.Get(IdKey(source["lane"])) : (layout.LaneX, layout.LaneW);
+            if (node.X < laneLeft || node.X + node.Width > laneLeft + laneWidth)
                 problems.Add($"Node \"{node.Id}\" exceeds the horizontal bounds of lane \"{Tpl(source, "lane")}\".");
             if (node.Y < contentTop || node.Y + node.Height > top + lanes.LaneHeight(source["lane"]))
                 problems.Add($"Node \"{node.Id}\" collides with the title or boundary of lane \"{Tpl(source, "lane")}\".");
@@ -377,8 +510,8 @@ internal sealed partial class WorkflowCompilation
             if (Has(edge["from"]) && Has(edge["to"]))
             {
                 var routed = PathFor(edge);
-                // workflow-validation.mjs:435-442: a single-column stack whose authored gap is too short for a straight arrow.
-                if (layout.NodeOffsets is not null && routed.Points.Count > 2)
+                // A single-column stack whose authored gap is too short for a straight arrow.
+                if (layout.NodeOffsets is { } offsets && offsets.Has(IdKey(edge["from"])) && offsets.Has(IdKey(edge["to"])) && routed.Points.Count > 2)
                 {
                     var from = NodeOf(edge["from"])!;
                     var to = NodeOf(edge["to"])!;
@@ -401,7 +534,7 @@ internal sealed partial class WorkflowCompilation
             var gaps = string.Join("; ", shortStackGaps.Select(gap => $"{Tpl(gap, "from")} -> {Tpl(gap, "to")}: {N(gap.Num("requiredGapPx")!.Value)}px"));
             workflowDiagnostics.Add(new("workflow/vertical-stack-clearance", Severity.Warning,
                 $"{N(shortStackGaps.Count)} connection(s) in the vertical stack bend around nodes because the authored gaps are below the {N(requiredGapPx)}px straight-arrow minimum.",
-                new JsonObject { ["diagramType"] = "workflow", ["lane"] = workflow.Lanes[0]["id"]?.DeepClone() },
+                new JsonObject { ["diagramType"] = "workflow", ["lane"] = Lane(NodeOf(shortStackGaps[0]["from"])!)?.DeepClone() },
                 new JsonObject { ["requiredGapPx"] = requiredGapPx, ["connections"] = new JsonArray([.. shortStackGaps]) },
                 [
                     "If spacing is flexible, omit yOffset from every node so the compiler places the steps in edge order with room for straight arrows.",
@@ -416,28 +549,48 @@ internal sealed partial class WorkflowCompilation
         problems.AddRange(Geometry.CleanEndpointSideProblems(sink, authoredEdges, endpointIds, PathPoints, "workflow", "edges",
             edge => EdgeSides(edge).FromSide, edge => EdgeSides(edge).ToSide,
             routeHint: "keep automatic routing, or choose fromSide/toSide and via points whose first and final segments cross node borders perpendicularly"));
-        problems.AddRange(Geometry.CleanFlowProblems(sink, authoredEdges, nodes.Values, PathPoints, "workflow", "edges", "node",
-            routeHint: "adjust fromSide/toSide, set route/via or channel coordinates, or move the node to a clearer lane/column"));
-        problems.AddRange(Geometry.CleanCrossingProblems(sink, authoredEdges, endpointIds, PathPoints, "workflow", "edges",
+        // Shared checks name any controls present on their relations. Keep
+        // routing on the original objects while exposing only logical choices.
+        var manual = authoredEdges.Any(HasAbsoluteRoutePins);
+        var relations = manual ? authoredEdges : [.. authoredEdges.Select((edge, index) =>
+        {
+            var logical = new JsonObject();
+            foreach (var key in (string[])["id", "from", "to", "label", "role", "variant", "width"])
+                if (edge.ContainsKey(key)) logical[key] = edge[key]?.DeepClone();
+            logical["index"] = index;
+            return logical;
+        })];
+        List<Pt> Points(JsonObject relation) => PathPoints(manual ? relation : authoredEdges[(int)relation.Num("index")!.Value]);
+        problems.AddRange(Geometry.CleanFlowProblems(sink, relations, nodes.Values, Points, "workflow", "edges", "node",
+            routeHint: manual
+                ? "adjust fromSide/toSide, set route/via or channel coordinates, or move the node to a clearer lane/column"
+                : "move the node to a clearer lane/column or reorder independent steps within their lanes"));
+        problems.AddRange(Geometry.CleanCrossingProblems(sink, relations, endpointIds, Points, "workflow", "edges",
             profile: profile, profileIsAuthoritative: true,
             mergeForwardCollinearWaypoints: V2,
             includeSharedEndpoints: (_, _) => V2,
             warnInStandard: V2,
             onDiagnostic: V2 ? workflowDiagnostics.Add : null,
-            routeHint: "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"));
-        problems.AddRange(Geometry.CleanAmbiguousCorridorProblems(sink, authoredEdges, endpointIds, PathPoints, "workflow", "edges",
+            routeHint: manual
+                ? "adjust route/via, bias, or channel coordinates so the edges use separate lane corridors"
+                : "order independent branches consistently across lanes so their edges do not cross"));
+        problems.AddRange(Geometry.CleanAmbiguousCorridorProblems(sink, relations, endpointIds, Points, "workflow", "edges",
             profile: profile, profileIsAuthoritative: true,
+            minOverlapPx: workflow.Auto ? 0 : 8,
             includeSharedEndpoints: (_, _) => V2,
-            allowShortWorkflowTrunks: V2,
+            allowShortWorkflowTrunks: V2 && (!workflow.Auto || profile != "showcase"),
             onDiagnostic: workflowDiagnostics.Add,
-            routeHint: "adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"));
+            routeHint: manual
+                ? "adjust route/via, bias, or channel coordinates so unrelated edges do not visually merge"
+                : "separate unrelated handoffs into different columns or reorder independent steps within their lanes"));
+        if (V2 && !workflow.Auto) CheckReversedEntries(authoredEdges, problems);
         if (V2)
         {
-            var routedRelations = workflow.Edges.Select((relation, relationIndex) =>
+            var routedRelations = authoredEdges.Select((relation, relationIndex) =>
             {
-                // `{ ...relation, width: relation.width || (emphasis ? 1.8 : 1.4) }`
+                // `{ ...relation, width: workflowEdgeStrokeWidth(relation) }`
                 var copy = relation.DeepClone().AsObject();
-                copy["width"] = Js.Or(relation.Num("width"), relation.Str("variant") == "emphasis" ? 1.8 : 1.4);
+                copy["width"] = WorkflowEdgeStrokeWidth(relation);
                 return new RoutedRelation(PathFor(relation).Points, copy, relationIndex);
             }).ToList();
             foreach (var hit in Geometry.CollectArrowheadCollisions(routedRelations, allowShortWorkflowTrunks: true))
@@ -445,23 +598,32 @@ internal sealed partial class WorkflowCompilation
                 var severity = resolvedQualityProfile == "showcase" ? Severity.Error : Severity.Warning;
                 static string Name(ArrowheadEntry entry) => WorkflowEdgeName(entry.Relation);
                 var message = $"[composition/arrowhead-collision] workflow arrows \"{Name(hit.Left)}\" and \"{Name(hit.Right)}\" overlap at their destination (clearance {N(hit.Distance)}px; minimum {N(hit.Minimum)}px).";
-                workflowDiagnostics.Add(new("composition/arrowhead-collision", severity, message,
-                    new JsonObject { ["diagramType"] = "workflow", ["edge"] = Name(hit.Left), ["from"] = hit.Left.Relation["from"]?.DeepClone(), ["to"] = hit.Left.Relation["to"]?.DeepClone() },
-                    new JsonObject { ["otherEdge"] = Name(hit.Right), ["distancePx"] = hit.Distance, ["minimumPx"] = hit.Minimum },
+                var subject = Geometry.RelationshipSubject("workflow", "edges", hit.Left.RelationIndex!.Value, hit.Left.Relation);
+                subject["edge"] = Name(hit.Left);
+                workflowDiagnostics.Add(new("composition/arrowhead-collision", severity, message, subject,
+                    new JsonObject
+                    {
+                        ["otherRelationship"] = Geometry.RelationshipSubject("workflow", "edges", hit.Right.RelationIndex!.Value, hit.Right.Relation),
+                        ["otherEdge"] = Name(hit.Right), ["distancePx"] = hit.Distance, ["minimumPx"] = hit.Minimum,
+                    },
                     ["use separate destination sides or ports with clearance for both arrow markers"], null));
                 if (severity == Severity.Error) problems.Add(message);
             }
         }
-        problems.AddRange(Geometry.CleanBorderRunProblems(sink, authoredEdges, endpointIds, WorkflowCompositionFrames(), PathPoints, "workflow", "edges",
+        problems.AddRange(Geometry.CleanBorderRunProblems(sink, relations, endpointIds, WorkflowCompositionFrames(), Points, "workflow", "edges",
             profile, profileIsAuthoritative: true,
-            routeHint: "adjust route/via, bias, or channel coordinates so the edge crosses the lane or group perpendicularly instead of following its border"));
-        problems.AddRange(Geometry.CleanRouteRhythmProblems(sink, authoredEdges, endpointIds, PathPoints, "workflow", "edges",
+            routeHint: manual
+                ? "adjust route/via, bias, or channel coordinates so the edge crosses the lane or group perpendicularly instead of following its border"
+                : "align the connected steps across the lane or group boundary by adjusting their column or order"));
+        problems.AddRange(Geometry.CleanRouteRhythmProblems(sink, relations, endpointIds, Points, "workflow", "edges",
             profile, profileIsAuthoritative: true,
-            routeHint: "adjust route/via, bias, or channel coordinates so each turn has a readable run-up"));
+            routeHint: manual
+                ? "adjust route/via, bias, or channel coordinates so each turn has a readable run-up"
+                : "leave more columns between the connected steps or place their lanes next to each other"));
 
-        if (workflow.MainPath is { } mainPath)
+        if (workflow.MainPath is not null)
         {
-            // workflow-validation.mjs:553-576. Schema 2 rejects unknown mainPath nodes before routing.
+            // Schema 2 rejects unknown mainPath nodes before routing.
             if (workflow.SchemaVersion != 2)
             {
                 var availableNodeIds = SortedNodeIds();
@@ -472,20 +634,10 @@ internal sealed partial class WorkflowCompilation
                     workflowDiagnostics.Add(fixedDiagnostic);
                 }
             }
-            foreach (var diagnostic in MissingMainPathEdges())
+            foreach (var diagnostic in MainPathStepDiagnostics())
             {
                 problems.Add(diagnostic.Message);
                 workflowDiagnostics.Add(diagnostic);
-            }
-            for (var i = 0; i < mainPath.Count - 1; i++)
-            {
-                var fromId = mainPath[i];
-                var toId = mainPath[i + 1];
-                var from = NodeOf(fromId);
-                var to = NodeOf(toId);
-                if (from is null || to is null) continue;
-                if (Col(to) < Col(from))
-                    problems.Add($"mainPath step \"{Js.PrimitiveString(fromId)}\" -> \"{Js.PrimitiveString(toId)}\" moves backward from col {Tpl(from.Source, "col")} to {Tpl(to.Source, "col")} — use a return edge outside mainPath for loops.");
             }
         }
 
@@ -494,24 +646,68 @@ internal sealed partial class WorkflowCompilation
         {
             if (LabelRectFor(workflow.Edges[edgeIndex], edgeIndex) is { } labelRect) labelRects.Add(labelRect);
         }
+        var overlaps = new List<LabelOverlap>();
+        var labelProblemKeys = new JsMap<int, string>();
+        void AddOverlap(LabelRect rect, Box obstacle, string kind, IReadOnlyList<Box> blockers)
+        {
+            var edgeIndex = sourceEdges.Get(rect.Relation);
+            overlaps.Add(new(problems.Count, edgeIndex, rect, obstacle, kind, blockers));
+            labelProblemKeys.Set(problems.Count, Js.Stringify(new JsonArray(edgeIndex, kind, obstacle.Id)));
+            problems.Add($"Label \"{rect.Label}\" overlaps {kind} \"{obstacle.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.");
+        }
+        List<Box> cards = [.. nodes.Values];
         foreach (var rect in labelRects)
         {
-            foreach (var node in nodes.Values)
-            {
-                if (Geometry.RectsOverlap(rect, node, -2))
-                    problems.Add($"Label \"{rect.Label}\" overlaps node \"{node.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n{Geometry.SuggestLabelObstacleFix(rect, rect.Lx ?? double.NaN, rect.Ly ?? double.NaN, node, "node", viewBox, nodes.Values)}");
-            }
+            foreach (var node in cards)
+                if (Geometry.RectsOverlap(rect, node, -2)) AddOverlap(rect, node, "node", cards);
         }
         for (var i = 0; i < labelRects.Count; i++)
         {
             for (var j = i + 1; j < labelRects.Count; j++)
             {
-                if (Geometry.RectsOverlap(labelRects[i], labelRects[j], -2))
-                    problems.Add($"Labels \"{labelRects[i].Label}\" and \"{labelRects[j].Label}\" overlap — adjust labelDx/labelDy/labelSegment or route one relationship through a separate corridor.\n{Geometry.SuggestLabelPairFix(labelRects[i], labelRects[j])}");
+                if (!Geometry.RectsOverlap(labelRects[i], labelRects[j], -2)) continue;
+                var (first, second) = (sourceEdges.Get(labelRects[i].Relation), sourceEdges.Get(labelRects[j].Relation));
+                labelProblemKeys.Set(problems.Count, Js.Stringify(new JsonArray("pair", Math.Min(first, second), Math.Max(first, second))));
+                problems.Add($"Labels \"{labelRects[i].Label}\" and \"{labelRects[j].Label}\" overlap — adjust labelDx/labelDy/labelSegment or route one relationship through a separate corridor.\n{Geometry.SuggestLabelPairFix(labelRects[i], labelRects[j])}");
             }
         }
-        problems.AddRange(Geometry.CleanLabelRouteClearanceProblems(sink, authoredEdges, labelRects, endpointIds, PathPoints, "workflow", "edges",
-            profile, profileIsAuthoritative: true));
+        // V1 standard keeps its acceptance policy. Require the edited label
+        // alone to pass the same 4px clearance check during a repair probe.
+        var probeV1 = labelRepairIndex is not null && workflow.SchemaVersion == 1 && resolvedQualityProfile != "showcase";
+        LabelRect Logical(LabelRect rect)
+        {
+            var index = sourceEdges.Get(rect.Relation);
+            var relation = relations[index];
+            if (!manual && Geometry.HasAuthoredLabelPlacement(rect.Relation))
+            {
+                // Keep release advice for an explicitly placed label only.
+                relation = relation.DeepClone().AsObject();
+                foreach (var key in (string[])["labelAt", "labelDx", "labelDy", "labelSegment"])
+                    if (rect.Relation.ContainsKey(key)) relation[key] = rect.Relation[key]?.DeepClone();
+            }
+            return rect.WithRelation(relation, index);
+        }
+        problems.AddRange(Geometry.CleanLabelRouteClearanceProblems(sink, relations,
+            [.. labelRects.Select(Logical).Where(rect => !probeV1 || rect.RelationIndex == labelRepairIndex)], endpointIds, Points, "workflow", "edges",
+            profile, profileIsAuthoritative: true,
+            routeHint: manual ? null : "reorder independent steps or separate the labeled edge and the other handoff into different columns",
+            showcaseOnly: !V2 && !probeV1,
+            onDiagnostic: diagnostic =>
+            {
+                if (!manual && Geometry.HasAuthoredLabelPlacement(authoredEdges[(int)diagnostic.Subject.Num("index")!.Value]))
+                    diagnostic.SupportedFixes.Add("adjust the authored label position with labelAt, labelDx, labelDy, or labelSegment");
+                workflowDiagnostics.Add(diagnostic);
+            }));
+        if (V2)
+        {
+            var headings = RenderedHeadingObstacles();
+            List<Box> blockers = [.. headings.Select(ObstacleBox)];
+            foreach (var rect in labelRects)
+            {
+                var hit = blockers.FindIndex(blocker => Geometry.RectsOverlap(rect, blocker));
+                if (hit >= 0) AddOverlap(rect, blockers[hit], headings[hit].Kind, blockers);
+            }
+        }
 
         if (workflow.SchemaVersion == 1)
         {
@@ -523,7 +719,8 @@ internal sealed partial class WorkflowCompilation
             problems.AddRange(Geometry.CleanLabelCanvasContainmentProblems(sink, labelRects, viewBox, "workflow", "edges", profile, profileIsAuthoritative: true));
         }
 
-        // workflow-validation.mjs:626-642.
+        SuggestLabelRepairs(overlaps, labelProblemKeys, problems);
+
         foreach (var (node, rail, message, requiredWidthPx, textFitProblems) in brandRailFailures)
         {
             var index = workflow.Nodes.FindLastIndex(candidate => StrictEquals(candidate["id"], node.Source["id"]));

@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Operations"
+    },
+    {
+      "id": "l1",
+      "label": "Platform"
+    },
+    {
+      "id": "l2",
+      "label": "Exceptions",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 4,
+      "type": "external",
+      "label": "Plan",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n1",
+      "lane": "l1",
+      "col": 0,
+      "type": "security",
+      "label": "Assign owner"
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "col": 1,
+      "type": "external",
+      "label": "Retry"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 3,
+      "type": "cloud",
+      "label": "Archive",
+      "sublabel": "policy engine"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n0",
+      "variant": "emphasis",
+      "role": "async"
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "variant": "dashed"
+    },
+    {
+      "from": "n3",
+      "to": "n0",
+      "label": "no",
+      "role": "branch"
+    }
+  ],
+  "mainPath": [
+    "n1",
+    "n0"
+  ]
+}

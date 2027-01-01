@@ -1,0 +1,79 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Exceptions"
+    },
+    {
+      "id": "l1",
+      "label": "Operations",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "backend",
+      "label": "Sync CRM",
+      "sublabel": "checks totals and owners",
+      "yOffset": -55
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 0,
+      "type": "frontend",
+      "label": "Collect evidence",
+      "sublabel": "人工处理",
+      "yOffset": 55
+    },
+    {
+      "id": "n2",
+      "lane": "l1",
+      "col": 0,
+      "type": "backend",
+      "label": "Submit",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 1,
+      "type": "cloud",
+      "label": "Deploy",
+      "sublabel": "human in the loop"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "role": "async"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "label": "batch complete",
+      "role": "error"
+    },
+    {
+      "from": "n0",
+      "to": "n3",
+      "label": "yes",
+      "variant": "emphasis"
+    }
+  ],
+  "mainPath": [
+    "n0",
+    "n1"
+  ]
+}

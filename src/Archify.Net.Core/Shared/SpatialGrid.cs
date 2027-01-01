@@ -11,10 +11,15 @@ public sealed class SpatialGrid<T> where T : class
 
     readonly double cellSize;
     readonly double maxCells;
-    readonly Dictionary<(long X, long Y), List<T>> buckets = [];   // lookup only
+    readonly Dictionary<(long X, long Y), List<int>> buckets = [];   // lookup only; positions in `distinct`
+    readonly Dictionary<T, int> positions = new(ReferenceEqualityComparer.Instance);   // lookup only
+    readonly List<T> distinct = [];
+    // The last query that found each item, so that a query needs no set of its own. One grid serves one thread.
+    readonly List<int> found = [];
+    int query;
     readonly List<T> items = [];
     // Items whose own box cannot be walked are candidates for every query.
-    readonly List<T> overflow = [];
+    readonly List<int> overflow = [];
 
     SpatialGrid(double cellSize, double maxCells) { this.cellSize = cellSize; this.maxCells = maxCells; }
 
@@ -52,10 +57,16 @@ public sealed class SpatialGrid<T> where T : class
     public void Insert(GridBox box, T item)
     {
         items.Add(item);
+        if (!positions.TryGetValue(item, out var position))
+        {
+            positions[item] = position = distinct.Count;
+            distinct.Add(item);
+            found.Add(0);
+        }
         var range = RangeOf(box);
         if (!Walkable(range))
         {
-            overflow.Add(item);
+            overflow.Add(position);
             return;
         }
         for (var x = (long)range.X0; x <= (long)range.X1; x += 1)
@@ -63,7 +74,7 @@ public sealed class SpatialGrid<T> where T : class
             for (var y = (long)range.Y0; y <= (long)range.Y1; y += 1)
             {
                 if (!buckets.TryGetValue((x, y), out var bucket)) { bucket = []; buckets[(x, y)] = bucket; }
-                bucket.Add(item);
+                bucket.Add(position);
             }
         }
     }
@@ -72,25 +83,25 @@ public sealed class SpatialGrid<T> where T : class
     {
         var range = RangeOf(box);
         if (!Walkable(range)) return [.. items];
-        var seen = new HashSet<T>(ReferenceEqualityComparer.Instance);   // lookup only
-        var found = new List<T>();
+        query++;
+        var result = new List<T>();
+        void Collect(List<int> candidates)
+        {
+            foreach (var position in candidates)
+            {
+                if (found[position] == query) continue;
+                found[position] = query;
+                result.Add(distinct[position]);
+            }
+        }
         for (var x = (long)range.X0; x <= (long)range.X1; x += 1)
         {
             for (var y = (long)range.Y0; y <= (long)range.Y1; y += 1)
             {
-                if (!buckets.TryGetValue((x, y), out var bucket)) continue;
-                foreach (var item in bucket)
-                {
-                    if (!seen.Add(item)) continue;
-                    found.Add(item);
-                }
+                if (buckets.TryGetValue((x, y), out var bucket)) Collect(bucket);
             }
         }
-        foreach (var item in overflow)
-        {
-            if (!seen.Add(item)) continue;
-            found.Add(item);
-        }
-        return found;
+        Collect(overflow);
+        return result;
     }
 }

@@ -1,0 +1,96 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Job routing",
+    "output": "jobs.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "jobs",
+      "label": "Processing"
+    },
+    {
+      "id": "route",
+      "label": "Routing"
+    },
+    {
+      "id": "history",
+      "label": "运行时调用与回写"
+    },
+    {
+      "id": "api",
+      "label": "Return"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "gate",
+      "lane": "jobs",
+      "col": 2,
+      "sublabel": "Access checks and publishing",
+      "type": "backend",
+      "label": "gate"
+    },
+    {
+      "id": "write",
+      "lane": "jobs",
+      "col": 3,
+      "type": "backend",
+      "label": "write"
+    },
+    {
+      "id": "hidden",
+      "lane": "route",
+      "col": 2,
+      "type": "backend",
+      "label": "hidden"
+    },
+    {
+      "id": "old",
+      "lane": "history",
+      "col": 3,
+      "type": "backend",
+      "label": "old"
+    },
+    {
+      "id": "client",
+      "lane": "api",
+      "col": 0,
+      "type": "backend",
+      "label": "client"
+    }
+  ],
+  "edges": [
+    {
+      "id": "hide",
+      "from": "gate",
+      "to": "hidden"
+    },
+    {
+      "id": "inner",
+      "from": "client",
+      "to": "gate",
+      "role": "return",
+      "variant": "emphasis"
+    },
+    {
+      "id": "outer",
+      "from": "client",
+      "to": "write",
+      "role": "return",
+      "variant": "emphasis"
+    },
+    {
+      "id": "backup",
+      "from": "old",
+      "to": "gate"
+    },
+    {
+      "id": "arrive",
+      "from": "write",
+      "to": "gate"
+    }
+  ]
+}

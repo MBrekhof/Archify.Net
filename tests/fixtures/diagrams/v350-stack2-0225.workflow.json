@@ -1,0 +1,88 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Operations"
+    },
+    {
+      "id": "l1",
+      "label": "Finance"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 0,
+      "type": "backend",
+      "label": "Test",
+      "sublabel": "within 2 days"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 0,
+      "type": "database",
+      "label": "Reject",
+      "sublabel": "policy engine"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 0,
+      "type": "cloud",
+      "label": "Sign contract"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 0,
+      "type": "frontend",
+      "label": "Plan",
+      "sublabel": "human in the loop"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 1,
+      "type": "backend",
+      "label": "Review draft",
+      "sublabel": "policy engine"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n0",
+      "to": "n1",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "role": "branch",
+      "width": 2
+    },
+    {
+      "from": "n1",
+      "to": "n3",
+      "label": "timeout",
+      "variant": "dashed",
+      "width": 3
+    },
+    {
+      "from": "n2",
+      "to": "n3",
+      "label": "batch complete",
+      "variant": "emphasis",
+      "role": "async"
+    }
+  ]
+}

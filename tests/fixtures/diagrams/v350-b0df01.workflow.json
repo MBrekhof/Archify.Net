@@ -1,0 +1,97 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Release gates",
+    "output": "release.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "release",
+      "label": "Release pipeline"
+    }
+  ],
+  "groups": [],
+  "nodes": [
+    {
+      "id": "a",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 1"
+    },
+    {
+      "id": "b",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 2"
+    },
+    {
+      "id": "c",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 3"
+    },
+    {
+      "id": "d",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 4"
+    },
+    {
+      "id": "e",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 5"
+    },
+    {
+      "id": "f",
+      "type": "backend",
+      "lane": "release",
+      "col": 0,
+      "label": "Stage 6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "label": "Review requested",
+      "labelDy": 0
+    },
+    {
+      "id": "bc",
+      "from": "b",
+      "to": "c",
+      "variant": "emphasis",
+      "label": "Approved"
+    },
+    {
+      "id": "cd",
+      "from": "c",
+      "to": "d",
+      "variant": "dashed",
+      "label": "Signed"
+    },
+    {
+      "id": "de",
+      "from": "d",
+      "to": "e",
+      "width": 4
+    },
+    {
+      "id": "ef",
+      "from": "e",
+      "to": "f",
+      "variant": "security",
+      "width": 3,
+      "label": "Protected"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Work queue",
+    "output": "jobs.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "app",
+      "label": "app"
+    },
+    {
+      "id": "ops",
+      "label": "ops"
+    },
+    {
+      "id": "worker",
+      "label": "worker"
+    },
+    {
+      "id": "terminal",
+      "label": "terminal"
+    },
+    {
+      "id": "error",
+      "label": "error",
+      "variant": "exception"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "review",
+      "lane": "app",
+      "col": 1,
+      "label": "review",
+      "type": "backend"
+    },
+    {
+      "id": "check",
+      "lane": "ops",
+      "col": 1,
+      "label": "check",
+      "type": "backend"
+    },
+    {
+      "id": "work",
+      "lane": "worker",
+      "col": 0,
+      "label": "work",
+      "type": "backend"
+    },
+    {
+      "id": "terminal",
+      "lane": "terminal",
+      "col": 0,
+      "label": "terminal",
+      "type": "backend"
+    },
+    {
+      "id": "abort",
+      "lane": "error",
+      "col": 0,
+      "label": "abort",
+      "type": "backend"
+    }
+  ],
+  "edges": [
+    {
+      "id": "work-check",
+      "from": "work",
+      "to": "check",
+      "role": "main"
+    },
+    {
+      "id": "check-review",
+      "from": "check",
+      "to": "review",
+      "role": "main"
+    },
+    {
+      "id": "abort-review",
+      "from": "abort",
+      "to": "review",
+      "role": "branch"
+    },
+    {
+      "id": "work-terminal",
+      "from": "work",
+      "to": "terminal",
+      "role": "branch",
+      "label": "Log"
+    },
+    {
+      "id": "work-abort",
+      "from": "work",
+      "to": "abort",
+      "role": "error",
+      "label": "Failed"
+    }
+  ]
+}

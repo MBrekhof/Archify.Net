@@ -1,0 +1,24 @@
+[
+  {
+    "code": "workflow/sublabel-readability",
+    "severity": "error",
+    "message": "Sublabel \"chain / debate / synthesis 调度\" needs a 9.3px minimum that stays readable on this 1427px canvas, above the supported 8px text row — compact the column spacing or node widths so the canvas is at most 1240px wide; preserve the sublabel's role or protocol.",
+    "subject": {
+      "diagramType": "workflow",
+      "node": "receipt",
+      "path": "/nodes/0/sublabel"
+    },
+    "evidence": {
+      "requiredFontPx": 9.3,
+      "maximumSlotFontPx": 8,
+      "canvasWidthPx": 1427,
+      "maximumCanvasWidthPx": 1240,
+      "requiredTextWidthPx": 172.98,
+      "availableTextWidthPx": 124,
+      "widthPx": 132
+    },
+    "supportedFixes": [
+      "compact column spacing or node widths until the implicit canvas is at most 1240px wide, preserving every node and relationship"
+    ]
+  }
+]

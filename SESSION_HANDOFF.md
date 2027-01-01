@@ -64,12 +64,13 @@ Updated 2027-01-01 (after PORT-060): **PORT-061 (C12: class)** is built, reviewe
 
 Updated 2027-01-01 (after PORT-061): **PORT-062 (C13: dataflow)** is built, reviewed and pushed on `repin-350`, in two commits.
 
+Updated 2027-01-01 (after PORT-062): **PORT-063 (C14: workflow without `layout.mode`)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-063 (C14: workflow) is next**, on `repin-350`. The cards C14, C17 and
-  C19 do not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-064 (C15: workflow `layout.mode: auto`) is next**, on `repin-350`. C17 and C19 do not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -77,8 +78,20 @@ Updated 2027-01-01 (after PORT-061): **PORT-062 (C13: dataflow)** is built, revi
 - Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
-- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022
-  and UPSTREAM-023 (reproduced; need the go of Martin).
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
+  UPSTREAM-023 and UPSTREAM-024 (reproduced; need the go of Martin).
+
+## State: PORT-063 (2027-01-01)
+
+- **The branch is red by design: 732 of 9542 tests** (without the Browser category). No test that was green turned red. Workflow
+  diagrams without `layout.mode` are complete.
+- `WorkflowCompiler.Compile` is the entry: it compiles, and tries again with a `WorkflowFeedback` (channels, rescue rail, entry lanes, return
+  fans, card sizes) until an attempt passes. `WorkflowCompilation` is one attempt.
+- For PORT-064: a document with `layout.mode: auto` stops with an exception in `WorkflowModel.CreateReadableLayout`. The places that wait for
+  it have a `ponytail:` comment.
+- **The port differs from upstream on purpose**: the suggested row offset for overlapping cards (UPSTREAM-024).
+- `RouteQuality.ShortestOrthogonalGridRoute` and `SpatialGrid` were rewritten for speed and serve every diagram type. A grid serves one thread.
+- Speed: of three slow diagrams, run one at a time, two are faster than Node and one slower (5.6 s against 4.2 s).
 
 ## State: PORT-062 (2027-01-01)
 

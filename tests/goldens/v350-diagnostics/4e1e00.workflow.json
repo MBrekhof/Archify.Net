@@ -1,0 +1,45 @@
+[
+  {
+    "code": "workflow/route-preset-conflict",
+    "severity": "error",
+    "message": "Workflow edge \"ab\" cannot satisfy route preset \"straight\": candidate violates edge-label node clearance: its label intersects node \"a\".",
+    "subject": {
+      "diagramType": "workflow",
+      "edge": "ab",
+      "from": "a",
+      "to": "b",
+      "route": "straight",
+      "path": "/edges/0/route"
+    },
+    "evidence": {
+      "invariant": "edge-label node clearance",
+      "labelRect": {
+        "x": 102.4,
+        "y": 125,
+        "width": 43.6,
+        "height": 14,
+        "lx": 124.2,
+        "ly": 135,
+        "parts": null
+      },
+      "obstacleNode": "a",
+      "attemptedCandidateFamily": "straight",
+      "points": [
+        [
+          124.2,
+          145
+        ],
+        [
+          124.2,
+          217
+        ]
+      ],
+      "fromSide": "bottom",
+      "toSide": "top",
+      "requiredEndpointStubPx": 8,
+      "requiredInteriorSegmentPx": 16,
+      "requiredDirectClearancePx": 28
+    },
+    "supportedFixes": []
+  }
+]

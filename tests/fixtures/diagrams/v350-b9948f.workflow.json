@@ -1,0 +1,32 @@
+{
+  "diagram_type": "workflow",
+  "schema_version": 2,
+  "meta": {
+    "title": "Retry",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Main"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "one",
+      "col": 0,
+      "label": "Only",
+      "type": "backend",
+      "lane": "main"
+    }
+  ],
+  "edges": [
+    {
+      "id": "loop",
+      "from": "one",
+      "to": "one",
+      "label": "try again"
+    }
+  ]
+}

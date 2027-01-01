@@ -1,0 +1,119 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"send\" overlaps node \"a\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [73, 109, 30, 14]\n  node \"a\" rect: [42, 93, 92, 52]\n  Suggested fix: set labelAt [88, 159] (below); or set labelAt [88, 85] (above)",
+    "subject": {
+      "diagramType": "workflow"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase workflow label \"通过\" on edges[1] \"a\" -> \"b\" label \"通过\" is 0px from edges[0] id \"ab\" \"a\" -> \"b\" label \"send\" segment 0 [134, 119] -> [254, 119] (label rect [179, 106, 30, 14]; minimum 4px) — reorder independent steps or separate the labeled edge and the other handoff into different columns.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "label": "通过",
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 0,
+        "id": "ab",
+        "from": "a",
+        "to": "b"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "a",
+          "to": "b",
+          "label": "通过",
+          "index": 1
+        },
+        "relationIndex": 1,
+        "label": "通过",
+        "x": 179,
+        "y": 106,
+        "width": 30,
+        "height": 14,
+        "lx": 194,
+        "ly": 116,
+        "parts": null
+      },
+      "from": [
+        134,
+        119
+      ],
+      "to": [
+        254,
+        119
+      ]
+    },
+    "supportedFixes": [
+      "reorder independent steps or separate the labeled edge and the other handoff into different columns"
+    ]
+  },
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase workflow label \"通过\" on edges[1] \"a\" -> \"b\" label \"通过\" is 0px from edges[2] \"a\" -> \"b\" segment 0 [134, 112] -> [254, 112] (label rect [179, 106, 30, 14]; minimum 4px) — reorder independent steps or separate the labeled edge and the other handoff into different columns.",
+    "subject": {
+      "diagramType": "workflow",
+      "collection": "edges",
+      "index": 1,
+      "from": "a",
+      "to": "b"
+    },
+    "evidence": {
+      "label": "通过",
+      "otherRelationship": {
+        "diagramType": "workflow",
+        "collection": "edges",
+        "index": 2,
+        "from": "a",
+        "to": "b"
+      },
+      "segmentIndex": 0,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "a",
+          "to": "b",
+          "label": "通过",
+          "index": 1
+        },
+        "relationIndex": 1,
+        "label": "通过",
+        "x": 179,
+        "y": 106,
+        "width": 30,
+        "height": 14,
+        "lx": 194,
+        "ly": 116,
+        "parts": null
+      },
+      "from": [
+        134,
+        112
+      ],
+      "to": [
+        254,
+        112
+      ]
+    },
+    "supportedFixes": [
+      "reorder independent steps or separate the labeled edge and the other handoff into different columns"
+    ]
+  }
+]

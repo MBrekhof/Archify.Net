@@ -3,15 +3,18 @@ using static Archify.Net.WorkflowModel;
 
 namespace Archify.Net;
 
-// compileWorkflow's result (workflow-compiler.mjs:56-63, :969, :979-995). `Receipt` carries every receipt key but `diagnostics`
+// compileWorkflow's result. `Receipt` carries every receipt key but `diagnostics`
 // (a C# Diagnostic has no JSON form); `Diagnostics` is that key. The repair layer edits those diagnostics in place, as upstream's
-// wrappers edit the array the receipt shares. `MeasureRepairGeometry`, `ExpectsVisibleLegend` (:980-981) and the baseline
-// compile's `RepairGeometry` (:956) are repair plumbing that never reaches a receipt.
+// wrappers edit the array the receipt shares. The init properties are repair plumbing that never reaches a receipt.
 internal sealed record WorkflowCompileResult(bool Ok, string? Svg, JsonObject Receipt, string? Error, IReadOnlyList<Diagnostic> Diagnostics)
 {
     public Func<WorkflowRepairGeometry?>? MeasureRepairGeometry { get; init; }
     public bool ExpectsVisibleLegend { get; init; }
     public WorkflowRepairGeometry? RepairGeometry { get; init; }
+    // The problems left by a label edit whose own label is clear; null when it still collides or validation never finished.
+    public IReadOnlyList<string>? LabelRepairProblems { get; init; }
+    // The measured cards behind a workflow/node-overlap failure.
+    public JsMap<string, Box>? MeasuredNodes { get; init; }
 }
 
 // The rendered-SVG verifier render-workflow.mjs:27-34 passes: `(svg, { complete = false, diagram = workflow })`; a null diagram is
@@ -38,16 +41,16 @@ internal sealed class WorkflowRepairGeometry(JsMap<int, WorkflowPinnedLabel> pin
 internal sealed record WorkflowBaselineRouting(JsMap<JsonObject, WorkflowCompilation.RoutedPath> PathCache,
     JsMap<JsonObject, WorkflowCompilation.Sides?> ReadableSideCache);
 
-// compileWorkflowInternal's options bag (workflow-compiler.mjs:262-272) plus the per-top-level-compile width table (R8). The retries
-// forward it whole (`{ ...options, … }` is a `with` copy): LayoutFeedback carries keepLaneTitleShift and reverseSourcePorts, FixResults
-// is the one cache of a top-level compileWorkflow call.
+// compileWorkflowInternal's options bag plus the per-top-level-compile width table (R8). The retries forward it whole
+// (`{ ...options, … }` is a `with` copy); FixResults is the one cache of a top-level compileWorkflow call. LabelRepairIndex is the
+// relationship whose label edit the compile probes.
 internal sealed record WorkflowCompileOptions(WorkflowDoc Workflow, string? QualityProfile, JsonObject? SourceEvidence, WorkflowWidths Widths,
-    bool DiscoverFixes = true, JsonObject? LayoutFeedback = null, JsMap<string, double>? WidthOverrides = null,
+    bool DiscoverFixes = true, WorkflowFeedback? LayoutFeedback = null, JsMap<string, double>? WidthOverrides = null,
     WorkflowSvgVerifier? VerifyRenderedSvg = null, JsMap<string, WorkflowRepairGeometry?>? FixResults = null,
-    WorkflowBaselineRouting? BaselineRouting = null);
+    WorkflowBaselineRouting? BaselineRouting = null, int? LabelRepairIndex = null, bool VerifyingRepair = false);
 
-// workflow-compiler.mjs: the public entry (:1459-1471), the repair wrappers (:238-260, :1231-1457) and the feedback wrappers around
-// compileWorkflowInternal (:999-1229).
+// workflow-compiler.mjs: the public entry, the repair wrappers and the feedback wrappers around compileWorkflowInternal.
+// ponytail: the plans of layout.mode auto (cardGrid, folds, trial budgets, the plan chooser) come with PORT-064.
 internal static class WorkflowCompiler
 {
     internal const int MaxFixProbes = 8;
@@ -55,7 +58,7 @@ internal static class WorkflowCompiler
     internal const int MaxEndpointSuggestions = 3;
     const double MaxPinnedLabelRouteDistance = 20;
 
-    // compileWorkflow (:1459-1471). The success-path recordDiagnostic of group-caption-obscured (:1463-1466) runs inside the
+    // compileWorkflow. The success-path recordDiagnostic of group-caption-obscured runs inside the
     // renderer's isolated scope and is discarded (WorkflowRenderer records the receipt's warnings).
     public static WorkflowCompileResult Compile(RenderContext ctx, WorkflowDoc workflow, string? qualityProfile, JsonObject? sourceEvidence,
         WorkflowSvgVerifier? verifyRenderedSvg = null)
@@ -67,17 +70,16 @@ internal static class WorkflowCompiler
         return result;
     }
 
-    // verifiedCandidateGeometry (:238-241)
+
     internal static WorkflowRepairGeometry? VerifiedCandidateGeometry(WorkflowCompileResult candidate, Func<string, bool>? verifyRenderedSvg)
     {
         if (!candidate.Ok || (verifyRenderedSvg is not null && !verifyRenderedSvg(candidate.Svg!))) return null;
         return candidate.MeasureRepairGeometry!();
     }
 
-    static Func<string, bool>? Plain(WorkflowSvgVerifier? verify) => verify is null ? null : svg => verify(svg);
 
-    // preservesRepairGeometry (:243-260)
-    internal static bool PreservesRepairGeometry(WorkflowRepairGeometry? candidate, Func<WorkflowRepairGeometry?>? measureBaseline)
+
+    internal static bool PreservesRepairGeometry(WorkflowRepairGeometry? candidate, Func<WorkflowRepairGeometry?>? measureBaseline, int? movedLabelIndex = null)
     {
         if (candidate is null) return false;
         if (candidate.ArrowheadMasks.Count == 0 && candidate.PinnedLabels.Count == 0) return true;
@@ -91,6 +93,9 @@ internal static class WorkflowCompiler
             var before = baseline?.PinnedLabels.Get(index);
             if (before is null) continue;
             if (before.Distance >= before.HalfStroke && after.Distance < after.HalfStroke) return false;
+            // The pin being replaced may need to move away from its own route
+            // to clear the node. Keep proximity checks for every unchanged pin.
+            if (index == movedLabelIndex) continue;
             if (before.Distance > MaxPinnedLabelRouteDistance) continue;
             if (after.Distance > Math.Max(16, before.Distance + 2)
                 || RouteCrossings.HasNewPinnedLabelCompetitor(index, new PinnedLabelScene<int>(before.Rect, before.Distance, baseline!.Paths),
@@ -99,7 +104,15 @@ internal static class WorkflowCompiler
         return true;
     }
 
-    // addVerifiedCrossingRepair (:1231-1267)
+    static bool VerifiesWorkflowRepair(RenderContext ctx, WorkflowDoc candidate, WorkflowCompileResult result, WorkflowCompileOptions options)
+    {
+        var verified = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowWithFeedback(ctx,
+            options with { Workflow = candidate, DiscoverFixes = false, VerifyingRepair = true }));
+        var geometry = VerifiedCandidateGeometry(verified, options.VerifyRenderedSvg is not { } verify ? null
+            : svg => verify(svg, complete: true, diagram: candidate.ToJson()));
+        return PreservesRepairGeometry(geometry, result.MeasureRepairGeometry);
+    }
+
     static WorkflowCompileResult AddVerifiedCrossingRepair(RenderContext ctx, WorkflowCompileResult result, WorkflowCompileOptions options)
     {
         var workflow = options.Workflow;
@@ -126,9 +139,7 @@ internal static class WorkflowCompiler
             seen.Add(key);
             var candidate = WorkflowPlacementRepair.CloneWorkflowForRepair(ctx, workflow);
             foreach (var (index, field) in removals) candidate.Edges[index].Remove(field);
-            var verified = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowWithFeedback(ctx, options with { Workflow = candidate, DiscoverFixes = false }));
-            var geometry = VerifiedCandidateGeometry(verified, Plain(options.VerifyRenderedSvg));
-            if (!PreservesRepairGeometry(geometry, result.MeasureRepairGeometry)) continue;
+            if (!VerifiesWorkflowRepair(ctx, candidate, result, options)) continue;
             List<RepairChange> changes = [.. removals.Select(removal => RepairChange.Remove($"/edges/{removal.Index}/{removal.Field}"))];
             var fix = $"if these endpoint sides and route presets are optional, remove {string.Join(", ", changes.Select(change => change.Path))} together; this complete workflow passes compilation with those edits (browser verification still required)";
             diagnostic.Evidence["verifiedRepair"] = new JsonObject { ["scope"] = "complete-workflow-compile", ["changes"] = RepairChange.ToJson(changes) };
@@ -138,7 +149,7 @@ internal static class WorkflowCompiler
         return result;
     }
 
-    // addVerifiedPlacementRepair (:1269-1325)
+
     static WorkflowCompileResult AddVerifiedPlacementRepair(RenderContext ctx, WorkflowCompileResult result, WorkflowCompileOptions options)
     {
         var workflow = options.Workflow;
@@ -150,20 +161,35 @@ internal static class WorkflowCompiler
         var routeConflict = errors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code));
         var nodeOverlap = errors.All(diagnostic => diagnostic.Code == "workflow/node-overlap");
         if (!routeConflict && !nodeOverlap) return result;
-        if (nodeOverlap && options.VerifyRenderedSvg is { } verify)
+        if (options.VerifyRenderedSvg is not null)
         {
-            var peers = WorkflowPlacementRepair.SeparateWorkflowCellPeers(ctx, workflow, errors);
-            if (peers is { } separated && separated.Changes.Count > 0)
+            // Lazy: a later proposal is built only after the one before it failed its compile.
+            var candidates = nodeOverlap
+                ? WorkflowPlacementRepair.ProposeNodeOverlapRepairs(ctx, workflow, errors, result.MeasuredNodes)
+                : WorkflowPlacementRepair.ProposeStackExitRepairs(ctx, workflow, errors);
+            var triedStackRepair = false;
+            foreach (var proposal in candidates)
             {
-                var verified = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowWithFeedback(ctx, options with { Workflow = separated.Proposed, DiscoverFixes = false }));
-                var geometry = VerifiedCandidateGeometry(verified, svg => verify(svg, complete: true));
-                if (PreservesRepairGeometry(geometry, result.MeasureRepairGeometry))
+                if (proposal.Changes.Count == 0) continue;
+                if (routeConflict) triedStackRepair = true;
+                if (!VerifiesWorkflowRepair(ctx, proposal.Proposed, result, options)) continue;
+                if (nodeOverlap)
                 {
-                    ReferenceRepair.AddVerifiedSceneRepair(workflow.ToJson(), errors, "optional-node-placement", separated.Changes,
-                        "If the authored row offsets are flexible, ");
-                    return result;
+                    ReferenceRepair.AddVerifiedSceneRepair(workflow.ToJson(), errors, "optional-node-placement", proposal.Changes,
+                        proposal.Condition ?? "If the authored row offsets are flexible, ");
                 }
+                else
+                {
+                    errors[0].Evidence["verifiedRepair"] = new JsonObject
+                    {
+                        ["scope"] = "complete-workflow-compile", ["kind"] = proposal.Kind, ["changes"] = RepairChange.ToJson(proposal.Changes),
+                    };
+                    errors[0].SupportedFixes.Insert(0, $"{proposal.Instruction} All branches are preserved. Rerun finalize and review the result.");
+                }
+                return result;
             }
+            // A failed stack search must not fall back to repositioning the entire workflow.
+            if (triedStackRepair) return result;
         }
         Func<WorkflowDoc, PlacementProposal>[] proposals =
         [
@@ -175,9 +201,7 @@ internal static class WorkflowCompiler
         {
             var proposal = propose(workflow);
             if (!proposal.Eligible || proposal.Changes!.Count == 0 || (nodeOverlap && proposal.LeftRail)) continue;
-            var verified = ctx.Diagnostics.WithRecordingSuppressed(() => CompileWorkflowWithFeedback(ctx, options with { Workflow = proposal.Proposed!, DiscoverFixes = false }));
-            var geometry = VerifiedCandidateGeometry(verified, Plain(options.VerifyRenderedSvg));
-            if (!PreservesRepairGeometry(geometry, result.MeasureRepairGeometry)) continue;
+            if (!VerifiesWorkflowRepair(ctx, proposal.Proposed!, result, options)) continue;
             var diagnostic = errors[0];
             diagnostic.Evidence["verifiedRepair"] = new JsonObject
             {
@@ -337,7 +361,7 @@ internal static class WorkflowCompiler
         var presetPath = error.Subject.Str("path") ?? "undefined";
         var invariant = error.Evidence.Str("invariant");
         var edge = workflow.Edges[int.Parse(presetPath.Split('/')[2], System.Globalization.CultureInfo.InvariantCulture)];
-        if (invariant == "edge-label node clearance" && edge["label"].Truthy()
+        if (invariant == "edge-label node clearance" && EffectiveCaption(edge) is { Length: > 0 }
             && ((string[])["labelAt", "labelDx", "labelDy", "labelSegment"]).All(field => !edge.ContainsKey(field)))
         {
             var pointCount = (error.Evidence["points"] as JsonArray)?.Count ?? 0;
@@ -373,32 +397,41 @@ internal static class WorkflowCompiler
         return CompilerFailure("readable-v2", diagnostics, message);
     }
 
-    static readonly string[] RouteOrderCodes = ["composition/ambiguous-corridor", "composition/proper-crossing"];
+    const string ArrowCollision = "composition/arrowhead-collision";
+    static readonly string[] RouteOrderCodes = ["composition/ambiguous-corridor", "composition/proper-crossing", ArrowCollision];
     const int MaxRouteOrderRetries = 3;
+    const int MaxParallelTracks = 4;
 
     // Automatic routes are planned in canonical order, each against those already
     // placed, so an earlier edge can take the only clear corridor of a later one
     // (a long cross-lane branch dropping between two same-lane neighbours). When
-    // the readable result fails only because two automatic edges share a corridor
-    // or cross, plan the later edge first and keep the retry only if it removes
-    // errors; the document itself is never changed.
+    // two automatic edges share a corridor, cross or crowd an arrow, plan the later edge first
+    // and keep the retry only if it removes errors. The document stays unchanged.
     static int ErrorCount(WorkflowCompileResult result) => result.Ok ? 0 : result.Diagnostics.Count(diagnostic => diagnostic.Severity != Severity.Warning);
+
+    // Routing cannot change column order or phase membership. Leave those
+    // errors in the result, but don't let them prevent automatic route retries.
+    static List<Diagnostic> LayoutErrors(WorkflowCompileResult result) => [.. result.Diagnostics.Where(diagnostic =>
+        diagnostic.Severity != Severity.Warning && diagnostic.Code is not ("workflow/main-path-backward-step" or "workflow/phase-overlap"))];
+
+    static bool RoutesResolved(WorkflowCompileResult result) => result.Ok || (result.Receipt["edges"] is JsonArray && LayoutErrors(result).Count == 0);
 
     static double? IntegerAt(JsonNode? value) => value is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number && IsInteger(v.D()) ? v.D() : null;
 
-    static double? RouteOrderRetryIndex(WorkflowCompileResult result, JsonObject layoutFeedback, WorkflowDoc workflow)
+    // ponytail: upstream also reads an accepted plan's merged corridors here, only for the automatic card grid (PORT-064).
+    static double? RouteOrderRetryIndex(WorkflowCompileResult result, WorkflowFeedback layoutFeedback, WorkflowDoc workflow)
     {
-        if (result.Ok) return null;
-        var errors = result.Diagnostics.Where(diagnostic => diagnostic.Severity != Severity.Warning).ToList();
-        if (errors.Count == 0 || !errors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code))) return null;
+        var conflicts = LayoutErrors(result);
+        if (conflicts.Count == 0 || !conflicts.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code))) return null;
         var tried = new JsSet<double>();
-        foreach (var index in layoutFeedback["routeFirst"].AsArrayOrEmpty()) if (index is JsonValue v && v.GetValueKind() == System.Text.Json.JsonValueKind.Number) tried.Add(v.D());
-        foreach (var diagnostic in errors)
+        foreach (var index in layoutFeedback.RouteFirst ?? []) tried.Add(index);
+        foreach (var diagnostic in conflicts)
         {
             var indexes = new List<double>();
             foreach (var value in (JsonNode?[])[diagnostic.Subject["index"], diagnostic.Evidence["otherRelationship"]?["index"]])
                 if (IntegerAt(value) is { } index) indexes.Add(index);
             if (indexes.Count != 2) continue;
+            if (diagnostic.Code == ArrowCollision && indexes.All(index => WorkflowCompilation.HasAuthoredRouteAssertions(workflow.Edges[(int)index]))) continue;
             // Diagnostic indexes identify the authored array, not routing priority.
             Js.Sort(indexes, (a, b) => CompareWorkflowEdges(workflow.Edges[(int)a], workflow.Edges[(int)b]));
             var later = indexes[^1];
@@ -406,6 +439,12 @@ internal static class WorkflowCompiler
         }
         return null;
     }
+
+    static List<(string From, string To, List<Pt> Points)> ReceiptEdges(WorkflowCompileResult result) =>
+        [.. ((JsonArray)result.Receipt["edges"]!).Select(edge => (IdKey(edge!["from"]), IdKey(edge["to"]),
+            ((JsonArray)edge["points"]!).Select(point => new Pt(J.Coord(point![0]), J.Coord(point[1]))).ToList()))];
+
+    static WorkflowFeedback Feedback(WorkflowCompileOptions options) => options.LayoutFeedback ?? WorkflowFeedback.None;
 
     static bool CanRepairAutomaticSublabels(WorkflowCompileResult result, WorkflowCompileOptions options)
     {
@@ -426,35 +465,37 @@ internal static class WorkflowCompiler
             var measuredWidth = measured.Num("width") ?? double.NaN;
             var padding = measuredWidth - TextFit.AvailableNodeTextWidth(measuredWidth);
             var width = Math.Ceiling((TextFit.MinimumNodeTextWidth(node.Str("sublabel"), minimum) + padding) / 4) * 4;
-            return width > measuredWidth && width <= 200;
+            return width > measuredWidth && width <= WorkflowCards.MaximumAutomaticNodeWidth;
         });
     }
 
-    // `{ ...layoutFeedback, ...extra }`: a fresh object (a JsonNode has one parent), later keys win in place.
-    static JsonObject Spread(JsonObject source, params (string Key, JsonNode? Value)[] extra)
-    {
-        var copy = (JsonObject)source.DeepClone();
-        foreach (var (key, value) in extra) copy[key] = value;
-        return copy;
-    }
 
-    // compileWithRouteOrderFeedback (workflow-compiler.mjs:1068-1118)
     static WorkflowCompileResult CompileWithRouteOrderFeedback(RenderContext ctx, WorkflowCompileOptions options)
     {
+        var workflow = options.Workflow;
+        var layoutFeedback = Feedback(options);
         var first = WorkflowCompilation.CompileWorkflowInternal(ctx, options);
-        if (options.Workflow.SchemaVersion != 2) return first;
-        // A relative drop preset leaves endpoint positions to the renderer. When
-        // ordinary routing fails, test the other ordering at at most four forks.
-        // Keep an alternative only after the complete compile passes unchanged
-        // validation; successful scenes and absolute authored geometry stay intact.
-        var firstErrors = first.Ok ? [] : first.Diagnostics.Where(diagnostic => diagnostic.Severity != Severity.Warning).ToList();
-        if (firstErrors.Count > 0 && firstErrors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code)
-                || diagnostic.Code is "workflow/explicit-pin-conflict" or "workflow/route-preset-conflict")
-            && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(options.Workflow))
+        if (workflow.SchemaVersion != 2 || layoutFeedback.NestStackExits || layoutFeedback.ParallelTracks is not null) return first;
+        var fixedGeometry = WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow);
+        if (first.Ok)
         {
-            var forks = options.Workflow.Nodes.Where(node =>
+            // A valid path with six or more bends can be trapped behind two returns.
+            // Do not replan ordinary scenes or disturb explicit geometry.
+            if (Profile(options) != "showcase" || fixedGeometry) return first;
+            var detours = ReceiptEdges(first).Where(edge => edge.Points.Count >= 8).Select(edge => (edge.From, edge.To)).ToList();
+            if (detours.Count == 0) return first;
+            return ctx.Diagnostics.WithRecordingSuppressed(() => TryReturnFans(ctx, options, detours, first)) ?? first;
+        }
+        // A relative drop preset leaves endpoint positions to the renderer. When
+        // ordinary routing fails, test the other ordering at most four times.
+        // Keep the measured result with any independent errors still attached.
+        var errors = LayoutErrors(first);
+        if (errors.Count > 0 && errors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code)
+                || diagnostic.Code is "workflow/explicit-pin-conflict" or "workflow/route-preset-conflict") && !fixedGeometry)
+        {
+            var forks = workflow.Nodes.Where(node =>
             {
-                var outgoing = options.Workflow.Edges.Where(edge => StrictEquals(edge["from"], node["id"])).ToList();
+                var outgoing = workflow.Edges.Where(edge => StrictEquals(edge["from"], node["id"])).ToList();
                 return outgoing.Count > 1 && outgoing.Any(edge => edge.Str("route") == "drop"
                     && !edge["via"].Truthy() && !edge.ContainsKey("channelX") && !edge.ContainsKey("channelY") && !edge["labelAt"].Truthy());
             }).ToList();
@@ -465,24 +506,35 @@ internal static class WorkflowCompiler
                 {
                     var candidate = WorkflowCompilation.CompileWorkflowInternal(ctx, options with
                     {
-                        DiscoverFixes = false,
-                        LayoutFeedback = Spread(options.LayoutFeedback ?? [], ("reverseSourcePorts", node["id"]?.DeepClone())),
+                        DiscoverFixes = false, LayoutFeedback = layoutFeedback with { ReverseSourcePorts = node["id"] },
                     });
-                    if (candidate.Ok) return candidate;
+                    if (RoutesResolved(candidate)) return candidate;
                 }
                 catch (WorkflowLayoutFeedback)
                 {
                 }
             }
         }
+        // Reordering alone cannot undo straight paths reserved before the retry.
+        // Try at most two implicated return pairs with their shared slots assigned
+        // together. Incomplete geometry must keep the original diagnostics.
+        if (!fixedGeometry && errors.Count > 0 && errors.All(diagnostic => RouteOrderCodes.Contains(diagnostic.Code)
+                || diagnostic.Code == "composition/reversed-entry-overlap"
+                || (diagnostic.Code == "workflow/solver-budget-exhausted" && diagnostic.Subject["from"].Truthy())))
+        {
+            var affected = errors.SelectMany(diagnostic => new[] { diagnostic.Subject, diagnostic.Evidence["otherRelationship"] as JsonObject })
+                .OfType<JsonObject>().Select(relation => (IdKey(relation["from"]), IdKey(relation["to"]))).ToList();
+            if (TryReturnFans(ctx, options, affected) is { } candidate) return candidate;
+        }
+        // One retry can separate two arrivals on the same face. Reserve the
+        // remaining route-order search for the compact plan.
+        var retries = options.VerifyingRepair || layoutFeedback.CardProbe is { Used: true } ? 1 : MaxRouteOrderRetries;
         var best = first;
         var current = first;
-        var layoutFeedback = options.LayoutFeedback ?? [];
-        for (var retry = 0; retry < MaxRouteOrderRetries && ErrorCount(best) > 0; retry++)
+        for (var retry = 0; retry < retries && ErrorCount(best) > 0; retry++)
         {
-            if (RouteOrderRetryIndex(current, layoutFeedback, options.Workflow) is not { } index) break;
-            var routeFirst = new JsonArray([.. layoutFeedback["routeFirst"].AsArrayOrEmpty().Select(value => value?.DeepClone()), index]);
-            layoutFeedback = Spread(layoutFeedback, ("fanInLabelClearance", true), ("routeFirst", routeFirst));
+            if (RouteOrderRetryIndex(current, layoutFeedback, workflow) is not { } index) break;
+            layoutFeedback = layoutFeedback with { FanInLabelClearance = true, RouteFirst = [.. layoutFeedback.RouteFirst ?? [], index] };
             try
             {
                 current = WorkflowCompilation.CompileWorkflowInternal(ctx, options with { LayoutFeedback = layoutFeedback });
@@ -499,10 +551,46 @@ internal static class WorkflowCompiler
         return best;
     }
 
-    // compileWithLayoutFeedback (workflow-compiler.mjs:1120-1169): seeded from options.layoutFeedback, so keepLaneTitleShift survives.
+    static WorkflowCompileResult? TryReturnFans(RenderContext ctx, WorkflowCompileOptions options, IEnumerable<(string From, string To)> affected,
+        WorkflowCompileResult? original = null)
+    {
+        var widthOverrides = options.WidthOverrides ?? options.LayoutFeedback?.CardProbe?.Widths;
+        foreach (var fan in WorkflowReturnFan.ReturnFans(options.Workflow, affected))
+        {
+            try
+            {
+                var sizing = WorkflowReturnFan.SizeReturnFan(ctx, options.Workflow, widthOverrides, fan);
+                WorkflowCompileResult Route(IReadOnlyList<double> routeFirst) => WorkflowCompilation.CompileWorkflowInternal(ctx, options with
+                {
+                    Workflow = sizing.Workflow ?? options.Workflow, WidthOverrides = sizing.WidthOverrides, DiscoverFixes = false,
+                    LayoutFeedback = Feedback(options) with { ReturnFan = fan, RouteFirst = routeFirst },
+                });
+                double[] order = [fan.NearIndex, fan.FarIndex];
+                var candidate = Route(order);
+                if (original is not null)
+                {
+                    if (candidate.Ok && WorkflowReturnFan.ShorterWorkflowPlan(ReceiptEdges(original).Select(edge => edge.Points),
+                        ReceiptEdges(candidate).Select(edge => edge.Points))) return candidate;
+                    continue;
+                }
+                if (RoutesResolved(candidate) || CanRepairAutomaticSublabels(candidate, options)) return candidate;
+                if (WorkflowReturnFan.BlockedReturnBranch(options.Workflow, fan, candidate.Diagnostics) is { } branch)
+                {
+                    var retry = Route([.. order, branch]);
+                    if (RoutesResolved(retry) || CanRepairAutomaticSublabels(retry, options)) return retry;
+                }
+            }
+            catch (WorkflowLayoutFeedback)
+            {
+            }
+        }
+        return null;
+    }
+
+    // Seeded from options.layoutFeedback, so keepLaneTitleShift survives.
     static WorkflowCompileResult CompileWithLayoutFeedback(RenderContext ctx, WorkflowCompileOptions options)
     {
-        var layoutFeedback = (JsonObject?)options.LayoutFeedback?.DeepClone() ?? [];
+        var layoutFeedback = options.LayoutFeedback ?? WorkflowFeedback.None;
         for (var attempt = 0; attempt <= MaxReadableLayoutFeedbackRounds; attempt++)
         {
             try
@@ -512,28 +600,29 @@ internal static class WorkflowCompiler
             catch (WorkflowLayoutFeedback error)
             {
                 var request = error.Request;
-                JsonObject? nextFeedback = null;
+                WorkflowFeedback? nextFeedback = null;
                 var name = request["edge"].Truthy() ? Js.PrimitiveString(request["edge"]) : $"{Tpl(request, "from")}->{Tpl(request, "to")}";
                 var minimum = request.Num("minimum");
                 if (error.Kind == "rank-gap-minimum" && IntegerAt(request["fromCol"]) is { } fromCol && IntegerAt(request["toCol"]) is { } toCol
                     && minimum is { } rankMinimum && double.IsFinite(rankMinimum))
                 {
                     var key = $"{Js.Num(fromCol)}:{Js.Num(toCol)}";
-                    var current = layoutFeedback.Obj("rankGapMinimums")?.Num(key) ?? double.NegativeInfinity;
+                    var minimums = layoutFeedback.RankGapMinimums ?? new();
+                    var current = minimums.Has(key) ? minimums.Get(key) : double.NegativeInfinity;
                     if (rankMinimum > current + 0.0001)
                     {
-                        var minimums = (JsonObject?)layoutFeedback.Obj("rankGapMinimums")?.DeepClone() ?? [];
-                        minimums[key] = rankMinimum;
-                        var contributors = (JsonObject?)layoutFeedback.Obj("rankGapContributors")?.DeepClone() ?? [];
-                        contributors[key] = new JsonArray($"rank {Js.Num(fromCol)}→{Js.Num(toCol)} route clearance", $"edge {name} route");
-                        nextFeedback = Spread(layoutFeedback, ("rankGapMinimums", minimums), ("rankGapContributors", contributors));
+                        nextFeedback = layoutFeedback with
+                        {
+                            RankGapMinimums = minimums.With(key, rankMinimum),
+                            RankGapContributors = (layoutFeedback.RankGapContributors ?? new())
+                                .With(key, [$"rank {Js.Num(fromCol)}→{Js.Num(toCol)} route clearance", $"edge {name} route"]),
+                        };
                     }
                 }
                 else if (error.Kind == "lane-gap-minimum" && minimum is { } laneMinimum && double.IsFinite(laneMinimum)
-                    && laneMinimum > (layoutFeedback.Num("laneGapMin") ?? double.NegativeInfinity) + 0.0001)
+                    && laneMinimum > (layoutFeedback.LaneGapMin ?? double.NegativeInfinity) + 0.0001)
                 {
-                    nextFeedback = Spread(layoutFeedback, ("laneGapMin", laneMinimum),
-                        ("laneGapContributors", new JsonArray($"edge {name} lane-gap route clearance")));
+                    nextFeedback = layoutFeedback with { LaneGapMin = laneMinimum, LaneGapContributors = [$"edge {name} lane-gap route clearance"] };
                 }
                 if (nextFeedback is null || attempt == MaxReadableLayoutFeedbackRounds) return FeedbackFailure(request);
                 layoutFeedback = nextFeedback;
@@ -542,7 +631,6 @@ internal static class WorkflowCompiler
         throw new InvalidOperationException("unreachable readable-v2 layout feedback state");
     }
 
-    // acceptInwardGapOrRestore (workflow-compiler.mjs:1171-1182)
     static WorkflowCompileResult AcceptInwardGapOrRestore(RenderContext ctx, WorkflowCompileResult result, WorkflowCompileOptions options)
     {
         // An inward gap skips lane-title clearance. Keep that narrow plan only when
@@ -550,18 +638,253 @@ internal static class WorkflowCompiler
         // when the restored document passes, so a label or a neighboring route that
         // needed the old columns gets them back.
         if (result.Ok || !DocumentExemptsInwardGap(options.Workflow, options.LayoutFeedback)) return result;
-        var restored = CompileWorkflowWithFeedback(ctx, options with { LayoutFeedback = Spread(options.LayoutFeedback ?? [], ("keepLaneTitleShift", true)) });
+        var restored = CompileWithAutomaticSizing(ctx, options with { LayoutFeedback = Feedback(options) with { KeepLaneTitleShift = true } });
         return restored.Ok ? restored : result;
     }
 
-    // compileWorkflowWithFeedback (workflow-compiler.mjs:1184-1229). The options bag passes through whole (layoutFeedback included).
-    public static WorkflowCompileResult CompileWorkflowWithFeedback(RenderContext ctx, WorkflowCompileOptions options)
+    // For adjacent outcomes, look for an exit to the left one both inside and
+    // below the right one's incoming span. The lower exit can pass through the
+    // next column gap and return underneath. Indexes survive text-sizing clones.
+    static StackExitPassage? FindStackExitPassage(WorkflowDoc workflow, SingleColumnChainResult chain)
+    {
+        var stages = new JsMap<string, int>();
+        for (var i = 0; i < chain.Nodes.Count; i++) stages.Set(IdKey(chain.Nodes[i]["id"]), i);
+        var row = workflow.Nodes.Where(node => !stages.Has(IdKey(node["id"]))).ToList();
+        Js.Sort(row, (a, b) => Col(a) - Col(b));
+        if (!StrictEquals(chain.Nodes[0]["lane"], workflow.Lanes[0]["id"]) || row.Any(node => !StrictEquals(node["lane"], row[0]["lane"]))) return null;
+        var arrivals = new JsMap<string, List<int>>();
+        foreach (var node in row) arrivals.Set(IdKey(node["id"]), []);
+        for (var index = 0; index < workflow.Edges.Count; index++) arrivals.Get(IdKey(workflow.Edges[index]["to"]))?.Add(index);
+        double Stage(int index) => stages.Has(IdKey(workflow.Edges[index]["from"])) ? stages.Get(IdKey(workflow.Edges[index]["from"])) : double.NaN;
+        foreach (var group in arrivals.Values) Js.Sort(group, (a, b) => Stage(b) - Stage(a));
+        for (var i = 1; i < row.Count - 1; i++)
+        {
+            var left = arrivals.Get(IdKey(row[i - 1]["id"]))!;
+            var fan = arrivals.Get(IdKey(row[i]["id"]))!;
+            if (left.Count < 2 || fan.Count < 2 || Stage(left[0]) <= Stage(fan[0])) continue;
+            var outer = left.Skip(1).Where(index => Stage(index) > Stage(fan[^1]) && Stage(index) < Stage(fan[0])).ToList();
+            if (outer.Count > 0) return new(left[0], fan, outer, IdKey(row[i]["id"]), IdKey(row[i + 1]["id"]));
+        }
+        return null;
+    }
+
+    static bool VerifiedWorkflowPlan(WorkflowCompileResult result, WorkflowCompileOptions options) =>
+        result.Ok && result.Diagnostics.Count == 0 && (options.VerifyRenderedSvg is not { } verify || verify(result.Svg!, complete: true));
+
+    static bool ExceedsReaderWidth(Diagnostic diagnostic) => diagnostic.Code == "workflow/sublabel-readability"
+        && diagnostic.Evidence.Num("canvasWidthPx") > diagnostic.Evidence.Num("maximumCanvasWidthPx");
+
+    // Automatic measurements may only replace a layout without authored coordinates, widths or line controls.
+    static bool UnpinnedWorkflowEdges(IEnumerable<JsonObject> edges) => edges.All(edge => !WorkflowCompilation.HasAuthoredRouteAssertions(edge)
+        && !Geometry.HasAuthoredLabelPlacement(edge) && !edge.ContainsKey("width") && !edge.ContainsKey("bias"));
+
+    // Authored columns describe rank order. Absolute positions, card dimensions
+    // and edge controls cannot be carried over to a new channel layout.
+    static bool CanFoldWorkflow(WorkflowDoc workflow)
+    {
+        if (workflow.SchemaVersion != 2 || workflow.Nodes.Any(node => node.ContainsKey("width") || node.ContainsKey("height") || node.ContainsKey("yOffset"))) return false;
+        var ids = workflow.Nodes.Select(node => IdKey(node["id"])).ToHashSet(StringComparer.Ordinal);
+        if (!workflow.Edges.All(edge => ids.Contains(IdKey(edge["from"])) && ids.Contains(IdKey(edge["to"])))) return false;
+        // Semantic placement discards legacy geometry before routing.
+        return workflow.Auto || (UnpinnedWorkflowEdges(workflow.Edges) && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow));
+    }
+
+    // ponytail: layout.mode auto gets its own search here (the regular grid, folds and order retries) with PORT-064.
+    public static WorkflowCompileResult CompileWorkflowWithFeedback(RenderContext ctx, WorkflowCompileOptions options) => CompileRanked(ctx, options);
+
+    static readonly System.Text.RegularExpressions.Regex NodeLabelFont = new("data-node-label=\"\"[^>]*\\bfont-size=\"([0-9.]+)\"",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    // A label can push an exterior shaft far beyond an otherwise compact
+    // drawing. Replan the tracks first, then free the margin and lift expensive
+    // inline labels into channels only if the measured result exceeds the budget.
+    static WorkflowCompileResult? TryColumnTracks(RenderContext ctx, WorkflowCompileResult original, WorkflowCompileOptions options)
+    {
+        var workflow = options.Workflow;
+        if (workflow.SchemaVersion != 2 || workflow.Auto || Profile(options) != "showcase"
+            || original.Receipt["nodes"] is null || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow)) return null;
+        static double Size(WorkflowCompileResult result, int axis) =>
+            (result.Receipt["requiredViewBox"] ?? result.Receipt["viewBox"]) is JsonArray box && axis < box.Count ? box[axis]?.D() ?? double.PositiveInfinity : double.PositiveInfinity;
+        static bool TooWide(WorkflowCompileResult result) => Size(result, 0) > WorkflowCards.SublabelCanvasLimit;
+        if (original.Ok ? !TooWide(original) : !original.Diagnostics.All(diagnostic =>
+            RouteOrderCodes.Contains(diagnostic.Code) || ExceedsReaderWidth(diagnostic))) return null;
+
+        WorkflowCompileResult? best = null;
+        bool IsBetter(WorkflowCompileResult candidate)
+        {
+            if (best is null) return true;
+            if (TooWide(candidate) != TooWide(best)) return !TooWide(candidate);
+            return Size(candidate, 0) != Size(best, 0) ? Size(candidate, 0) < Size(best, 0) : Size(candidate, 1) < Size(best, 1);
+        }
+        bool MeetsFallbackReadability(WorkflowCompileResult candidate)
+        {
+            if (!TooWide(candidate) || options.VerifyRenderedSvg is not null) return true;
+            var viewBoxWidth = (candidate.Receipt["viewBox"] as JsonArray)?[0]?.D() ?? double.NaN;
+            if (!double.IsFinite(viewBoxWidth)) return false;
+            if (candidate.Receipt["labels"] is JsonArray { Count: > 0 } || workflow.Nodes.Any(node => node["sublabel"].Truthy())) return false;
+            var labelFonts = NodeLabelFont.Matches(candidate.Svg!).Select(match => double.Parse(match.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).ToList();
+            return DesktopReadability.ProjectedNodeTextPx(labelFonts.Count > 0 ? Js.MinOf(labelFonts) : 11, viewBoxWidth) >= DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+        }
+        void Consider(WorkflowCompileResult candidate)
+        {
+            if (!candidate.Ok || (original.Ok && TooWide(candidate)) || !IsBetter(candidate)) return;
+            if (!MeetsFallbackReadability(candidate) || !VerifiedWorkflowPlan(candidate, options)) return;
+            best = candidate;
+        }
+        WorkflowCompileResult Retry(Func<WorkflowFeedback, WorkflowFeedback> with) => ctx.Diagnostics.WithIsolatedRecording(() => CompileWithAutomaticSizing(ctx, options with
+        {
+            DiscoverFixes = false, LayoutFeedback = with(Feedback(options) with { ParallelTracks = MaxParallelTracks, FanInLabelClearance = true }),
+        }));
+        var first = Retry(feedback => feedback with { CardProbe = new() });
+        Consider(first);
+        if (TooWide(first) || (!first.Ok && TooWide(original))) Consider(Retry(feedback => feedback with { BalanceMargins = true, CompactLabels = true }));
+        return best;
+    }
+
+    static WorkflowCompileResult CompileRanked(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        var diagnostics = new List<Diagnostic>();
+        var cardProbe = new WorkflowCardProbe();
+        var original = ctx.Diagnostics.WithIsolatedRecording(() => CompileWithOptionalProbe(ctx, options, cardProbe,
+            feedback => feedback with { CardProbe = cardProbe }, CompileWithBypassFeedback), diagnostics);
+        if (ctx.Diagnostics.WithRecordingSuppressed(() => TryLaneEntries(ctx, original, options)) is { } open) return open;
+        if (TryColumnTracks(ctx, original, options) is { } tracks) return tracks;
+        var input = options.Workflow;
+        if (!original.Ok && input.Edges.Count > 0 && CanFoldWorkflow(input))
+        {
+            if (Profile(options) == "showcase" && LayoutErrors(original).Any(diagnostic => diagnostic.Code == "workflow/solver-budget-exhausted"))
+                return WorkflowCompilation.CompileWorkflowInternal(ctx, options with { DiscoverFixes = false, LayoutFeedback = new() { Rescue = true } });
+            if (input.Groups is not { Count: > 0 } && input.Phases is not { Count: > 0 } && input.Edges.All(edge => !StrictEquals(edge["from"], edge["to"]))
+                && LayoutErrors(original).Any(diagnostic => diagnostic.Code is "workflow/solver-budget-exhausted" or "composition/ambiguous-corridor"))
+            {
+                var resolved = ctx.Diagnostics.WithRecordingSuppressed(() => WorkflowCompilation.CompileWorkflowInternal(ctx,
+                    options with { DiscoverFixes = false, LayoutFeedback = new() { Channels = true } }));
+                if (resolved.Ok) return resolved;
+            }
+        }
+        foreach (var diagnostic in diagnostics) ctx.Diagnostics.Record(diagnostic);
+        return original;
+    }
+
+    // A heading can force both directions around the first column. Try one
+    // more plan after ordinary feedback, reusing the measured card widths.
+    static WorkflowCompileResult? TryLaneEntries(RenderContext ctx, WorkflowCompileResult original, WorkflowCompileOptions options)
+    {
+        var workflow = options.Workflow;
+        if (original.Receipt.Str("contract") != "readable-v2" || Profile(options) != "showcase") return null;
+        if (!original.Ok)
+        {
+            var errors = LayoutErrors(original);
+            if (errors.Count == 0 || errors.Any(diagnostic => !RouteOrderCodes.Contains(diagnostic.Code) && diagnostic.Code != "workflow/solver-budget-exhausted")) return null;
+        }
+        if (WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow) || workflow.Edges.Any(edge =>
+            WorkflowCompilation.HasAuthoredRouteAssertions(edge) || Geometry.HasAuthoredLabelPlacement(edge) || edge.ContainsKey("bias"))) return null;
+        var routed = original.Ok ? ReceiptEdges(original) : null;
+        var entryLanes = BlockedLaneEntries(workflow, routed?.Select(edge => (edge.From, edge.To, edge.Points.Count)),
+            original.Ok ? J.Coord(original.Receipt["columns"]![0]) : 0);
+        if (entryLanes.Count == 0) return null;
+        JsMap<string, double>? widths = null;
+        if (original.Ok)
+        {
+            widths = new();
+            foreach (var node in (JsonArray)original.Receipt["nodes"]!) widths.Set(IdKey(node!["id"]), J.Coord(node["width"]));
+        }
+        WorkflowCompileResult candidate;
+        try
+        {
+            candidate = WorkflowCompilation.CompileWorkflowInternal(ctx, options with
+            {
+                DiscoverFixes = false, WidthOverrides = widths, LayoutFeedback = Feedback(options) with { EntryLanes = entryLanes, BalanceMargins = true },
+            });
+        }
+        catch (WorkflowLayoutFeedback)
+        {
+            return null;
+        }
+        if (!candidate.Ok) return null;
+        if (routed is null) return candidate;
+        double Size(WorkflowCompileResult result, int axis) => J.Coord(result.Receipt["viewBox"]![axis]);
+        if (Size(candidate, 0) > Size(original, 0) * 1.1 || Size(candidate, 1) > Size(original, 1)
+            || !WorkflowReturnFan.ShorterWorkflowPlan(routed.Select(edge => edge.Points), ReceiptEdges(candidate).Select(edge => edge.Points), straighten: true)
+            || !PreservesRepairGeometry(candidate.MeasureRepairGeometry!(), original.MeasureRepairGeometry)) return null;
+        return candidate;
+    }
+
+    // Exhaust ordinary routing feedback before restoring the original tracks
+    // and rightward recovery for all bottom bypasses.
+    static WorkflowCompileResult CompileWithBypassFeedback(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        var probe = new WorkflowProbe();
+        return CompileWithOptionalProbe(ctx, options, probe, feedback => feedback with { BottomBypassProbe = probe }, CompileWithPortFeedback);
+    }
+
+    static WorkflowCompileResult CompileWithPortFeedback(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        var probe = new WorkflowProbe();
+        return CompileWithOptionalProbe(ctx, options, probe, feedback => feedback with { PortProbe = probe }, CompileWithStackExitFeedback);
+    }
+
+    // A locally clear port or bypass can crowd a later route. Replay once without
+    // the probe only if it affected the search and the complete plan failed.
+    static WorkflowCompileResult CompileWithOptionalProbe(RenderContext ctx, WorkflowCompileOptions options, WorkflowProbe probe,
+        Func<WorkflowFeedback, WorkflowFeedback> withProbe, Func<RenderContext, WorkflowCompileOptions, WorkflowCompileResult> compile)
+    {
+        var diagnostics = new List<Diagnostic>();
+        var first = ctx.Diagnostics.WithIsolatedRecording(() => compile(ctx, options with { LayoutFeedback = withProbe(Feedback(options)) }), diagnostics);
+        if (!first.Ok && probe.Used && !options.VerifyingRepair && options.LayoutFeedback?.CardProbe is not { Used: true } && LayoutErrors(first).Count > 0)
+        {
+            if (probe is WorkflowCardProbe { LabelOffset: not true }) return compile(ctx, options);
+            var fallback = ctx.Diagnostics.WithRecordingSuppressed(() => compile(ctx, options with { DiscoverFixes = false }));
+            if (RoutesResolved(fallback)) return fallback;
+        }
+        foreach (var diagnostic in diagnostics) ctx.Diagnostics.Record(diagnostic);
+        return first;
+    }
+
+    static WorkflowCompileResult CompileWithStackExitFeedback(RenderContext ctx, WorkflowCompileOptions options)
+    {
+        var first = CompileWithAutomaticSizing(ctx, options);
+        var workflow = options.Workflow;
+        if (first.Ok || workflow.SchemaVersion != 2) return first;
+        var errors = LayoutErrors(first);
+        if (errors.Count == 0) return first;
+        WorkflowCompileResult Attempt(Func<WorkflowFeedback, WorkflowFeedback> with) => ctx.Diagnostics.WithRecordingSuppressed(() =>
+            CompileWithAutomaticSizing(ctx, options with { DiscoverFixes = false, LayoutFeedback = with(Feedback(options)) }));
+        // The wider left margin allows bypasses outside a lane. Only spend it
+        // when it can cover the measured overflow, then revalidate all the routes
+        // and text at the new width. Keep the original failure if a bypass needs it.
+        if (errors.All(error => ExceedsReaderWidth(error)
+                && error.Evidence.Num("canvasWidthPx") - error.Evidence.Num("maximumCanvasWidthPx") <= SpareLaneMargin)
+            && !WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow))
+        {
+            var balanced = Attempt(feedback => feedback with { BalanceMargins = true });
+            return balanced.Ok ? balanced : first;
+        }
+        if (errors.Any(diagnostic => !RouteOrderCodes.Contains(diagnostic.Code))) return first;
+        if (SingleColumnChain(workflow) is not { } chain || chain.Exits.Count < 2
+            || workflow.Edges.Any(edge => WorkflowCompilation.HasAuthoredRouteAssertions(edge)
+                || edge.ContainsKey("labelAt") || edge.ContainsKey("labelSegment") || edge.ContainsKey("bias"))) return first;
+
+        // Short exits can crowd out other arrowheads. Retry in canonical order
+        // for those collisions, or nest the exits to separate crossing routes.
+        var canonical = errors.Any(diagnostic => diagnostic.Code == ArrowCollision);
+        WorkflowFeedback Ordered(WorkflowFeedback feedback) => canonical ? feedback with { CanonicalStackExits = true } : feedback with { NestStackExits = true };
+        var candidate = Attempt(Ordered);
+        if (RoutesResolved(candidate)) return candidate;
+        if (canonical || FindStackExitPassage(workflow, chain) is not { } passage) return first;
+        // A direct run leaves room for the horizontal label above each track
+        // (10px baseline offset + 10px ascent) and an endpoint's worth of clearance.
+        var laneGapMin = (passage.Fan.Count + 1) * HardRouteRhythm.Direct + HardRouteRhythm.Endpoint;
+        var alternate = Attempt(feedback => Ordered(feedback) with { Passage = passage, LaneGapMin = laneGapMin });
+        return RoutesResolved(alternate) ? alternate : first;
+    }
+
+    static WorkflowCompileResult CompileWithAutomaticSizing(RenderContext ctx, WorkflowCompileOptions options)
     {
         var workflow = options.Workflow;
         var result = CompileWithLayoutFeedback(ctx, options);
         // Keep successful output and authored geometry exactly as before.
-        var profile = !string.IsNullOrEmpty(options.QualityProfile) ? options.QualityProfile : workflow.Meta.Str("quality_profile");
-        if (result.Ok || workflow.SchemaVersion != 2 || profile != "showcase" || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow))
+        if (result.Ok || workflow.SchemaVersion != 2 || Profile(options) != "showcase" || WorkflowMigrationGeometry.PreservesWorkflowAbsoluteGeometry(workflow))
             return AcceptInwardGapOrRestore(ctx, result, options);
 
         WorkflowDoc? repairWorkflow = null;
@@ -593,7 +916,7 @@ internal static class WorkflowCompiler
                 var needed = TextFit.MinimumNodeTextWidth(node.Str("sublabel"), minimum);
                 if (needed <= TextFit.AvailableNodeTextWidth(currentWidth)) continue;
                 var padding = currentWidth - TextFit.AvailableNodeTextWidth(currentWidth);
-                var width = Math.Min(200, Math.Ceiling((needed + padding) / 4) * 4);
+                var width = Math.Min(WorkflowCards.MaximumAutomaticNodeWidth, Math.Ceiling((needed + padding) / 4) * 4);
                 if (width <= currentWidth) continue;
                 widthOverrides.Set(IdKey(node["id"]), width);
                 changed = true;

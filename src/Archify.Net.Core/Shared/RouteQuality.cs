@@ -44,48 +44,50 @@ public static class RouteQuality
 
     static double Rounded(double value) => Js.Round(value * 100) / 100;
 
-    // `${point[0]}\u0000${point[1]}` — Pt equality (SameValueZero on both doubles) is the same key.
-    readonly record struct State(Pt Node, char Axis);
+    // The order in which a node's edges were connected: left, right, up, down.
+    static readonly int[] AdjacencyOrder = [1, 0, 3, 2];
 
+    // Ties leave in the order the sift moves them, which is upstream's.
     sealed class MinHeap
     {
-        public readonly List<(State Key, double Distance)> Entries = [];
+        readonly List<(int Key, double Distance)> entries = [];
 
-        public void Push(State key, double distance)
+        public int Count => entries.Count;
+
+        public void Push(int key, double distance)
         {
             var entry = (key, distance);
-            Entries.Add(entry);
-            var index = Entries.Count - 1;
+            entries.Add(entry);
+            var index = entries.Count - 1;
             while (index > 0)
             {
                 var parent = (index - 1) / 2;
-                if (Entries[parent].Distance <= distance) break;
-                Entries[index] = Entries[parent];
+                if (entries[parent].Distance <= distance) break;
+                entries[index] = entries[parent];
                 index = parent;
             }
-            Entries[index] = entry;
+            entries[index] = entry;
         }
 
-        public (State Key, double Distance)? Pop()
+        public (int Key, double Distance) Pop()
         {
-            if (Entries.Count == 0) return null;
-            var first = Entries[0];
-            var last = Entries[^1];
-            Entries.RemoveAt(Entries.Count - 1);
-            if (Entries.Count == 0) return first;
+            var first = entries[0];
+            var last = entries[^1];
+            entries.RemoveAt(entries.Count - 1);
+            if (entries.Count == 0) return first;
             var index = 0;
             while (true)
             {
                 var left = index * 2 + 1;
                 var right = left + 1;
-                if (left >= Entries.Count) break;
-                var child = right < Entries.Count
-                    && Entries[right].Distance < Entries[left].Distance ? right : left;
-                if (Entries[child].Distance >= last.Distance) break;
-                Entries[index] = Entries[child];
+                if (left >= entries.Count) break;
+                var child = right < entries.Count
+                    && entries[right].Distance < entries[left].Distance ? right : left;
+                if (entries[child].Distance >= last.Distance) break;
+                entries[index] = entries[child];
                 index = child;
             }
-            Entries[index] = last;
+            entries[index] = last;
             return first;
         }
     }
@@ -199,9 +201,12 @@ public static class RouteQuality
         return (maximum, controls[distances.IndexOf(maximum)]);
     }
 
-    static bool PointBlocked(Pt point, List<Rect> obstacles) => obstacles.Any(rect =>
-        point.X >= rect.X && point.X <= rect.X + rect.Width
-            && point.Y >= rect.Y && point.Y <= rect.Y + rect.Height);
+    static bool PointBlocked(Pt point, List<Rect> obstacles)
+    {
+        foreach (var rect in obstacles)
+            if (point.X >= rect.X && point.X <= rect.X + rect.Width && point.Y >= rect.Y && point.Y <= rect.Y + rect.Height) return true;
+        return false;
+    }
 
     // Prune only against the candidate segment, never the route's initial bounds:
     // a later detour can still encounter any obstacle in the complete inventory.
@@ -212,14 +217,15 @@ public static class RouteQuality
         var maxX = Math.Max(start.X, end.X);
         var minY = Math.Min(start.Y, end.Y);
         var maxY = Math.Max(start.Y, end.Y);
-        return obstacles.Any(rect =>
+        foreach (var rect in obstacles)
         {
             if (maxX < Math.Min(rect.X, rect.X + rect.Width) - 0.0001
                 || minX > Math.Max(rect.X, rect.X + rect.Width) + 0.0001
                 || maxY < Math.Min(rect.Y, rect.Y + rect.Height) - 0.0001
-                || minY > Math.Max(rect.Y, rect.Y + rect.Height) + 0.0001) return false;
-            return Geometry.SegmentIntersectsRect(new(start, end), rect);
-        });
+                || minY > Math.Max(rect.Y, rect.Y + rect.Height) + 0.0001) continue;
+            if (Geometry.SegmentIntersectsRect(new(start, end), rect)) return true;
+        }
+        return false;
     }
 
     static bool SegmentConflictsWithAvoided(Pt start, Pt end, List<Segment> avoidedSegments, double minimumOverlapPx, bool allowCrossings)
@@ -228,17 +234,18 @@ public static class RouteQuality
         var maxX = Math.Max(start.X, end.X);
         var minY = Math.Min(start.Y, end.Y);
         var maxY = Math.Max(start.Y, end.Y);
-        return avoidedSegments.Any(segment =>
+        foreach (var segment in avoidedSegments)
         {
             // A zero overlap threshold also rejects disjoint segments (0 >= 0).
             if (minimumOverlapPx > 0 && (maxX < Math.Min(segment.Start.X, segment.End.X) - 0.0001
                 || minX > Math.Max(segment.Start.X, segment.End.X) + 0.0001
                 || maxY < Math.Min(segment.Start.Y, segment.End.Y) - 0.0001
-                || minY > Math.Max(segment.Start.Y, segment.End.Y) + 0.0001)) return false;
-            return (!allowCrossings && (Geometry.ProperSegmentIntersection(start, end, segment.Start, segment.End) is not null
+                || minY > Math.Max(segment.Start.Y, segment.End.Y) + 0.0001)) continue;
+            if ((!allowCrossings && (Geometry.ProperSegmentIntersection(start, end, segment.Start, segment.End) is not null
                 || OrthogonalTouchOnAvoidedInterior(start, end, segment.Start, segment.End)))
-                || CollinearOverlap(start, end, segment.Start, segment.End) >= minimumOverlapPx;
-        });
+                || CollinearOverlap(start, end, segment.Start, segment.End) >= minimumOverlapPx) return true;
+        }
+        return false;
     }
 
     static bool OrthogonalTouchOnAvoidedInterior(Pt start, Pt end, Pt avoidedStart, Pt avoidedEnd)
@@ -412,10 +419,11 @@ public static class RouteQuality
             if (attempt > 0 && routeSeparationPx < minimumSegmentPx) AddBorderCoordinates(minimumSegmentPx);
             var orderedX = Coalesce(xs, [startStub.X, endStub.X], attempt > 0);
             var orderedY = Coalesce(ys, [startStub.Y, endStub.Y], attempt > 0);
-            var candidateNodeCount = orderedX.Count * orderedY.Count;
+            var yCount = orderedY.Count;
+            var candidateNodeCount = orderedX.Count * yCount;
             if (metrics is not null)
             {
-                metrics.CoordinateCount += orderedX.Count + orderedY.Count;
+                metrics.CoordinateCount += orderedX.Count + yCount;
                 metrics.CandidateNodeCount += candidateNodeCount;
                 metrics.AttemptCount = attempt + 1;
             }
@@ -425,44 +433,60 @@ public static class RouteQuality
                 return null;
             }
             remainingGridNodes -= candidateNodeCount;
-            var nodes = new HashSet<Pt>();   // lookup only
-            foreach (var x in orderedX)
+            // A node is `xIndex * yCount + yIndex`, a search state `node * 4 + direction` (right, left, down, up).
+            Pt PointOf(int node) => new(orderedX[node / yCount], orderedY[node % yCount]);
+            var usable = new bool[candidateNodeCount];
+            var usableNodeCount = 0;
+            for (var node = 0; node < usable.Length; node++)
             {
-                foreach (var y in orderedY)
-                {
-                    var point = new Pt(x, y);
-                    if (!PointBlocked(point, expanded)
-                        && (options.AllowAvoidedCrossings || !PointOnAvoidedInterior(point, relevantAvoidedSegments)))
-                        nodes.Add(point);
-                }
+                var point = PointOf(node);
+                if (PointBlocked(point, expanded) || (!options.AllowAvoidedCrossings && PointOnAvoidedInterior(point, relevantAvoidedSegments))) continue;
+                usable[node] = true;
+                usableNodeCount += 1;
             }
-            if (metrics is not null) metrics.UsableNodeCount += nodes.Count;
-            if (!nodes.Contains(startStub) || !nodes.Contains(endStub))
+            if (metrics is not null) metrics.UsableNodeCount += usableNodeCount;
+            int NodeAt(Pt point) => orderedX.IndexOf(point.X) is >= 0 and var x && orderedY.IndexOf(point.Y) is >= 0 and var y ? x * yCount + y : -1;
+            var sourceNode = NodeAt(startStub);
+            var targetNode = NodeAt(endStub);
+            if (sourceNode < 0 || targetNode < 0 || !usable[sourceNode] || !usable[targetNode])
             {
                 if (metrics is not null) metrics.Status = "endpoint-blocked";
                 return null;
             }
 
-            var adjacency = new Dictionary<Pt, List<(Pt Neighbor, double Weight, char Axis)>>();   // lookup only
-            foreach (var node in nodes) adjacency[node] = [];
+            // Each node has at most one outgoing edge per direction.
+            var neighbors = new int[candidateNodeCount * 4];
+            Array.Fill(neighbors, -1);
             var graphEdgeCount = 0;
-            void ConnectLine(List<Pt> line, char axis)
+            void ConnectLine(int first, int step, int count, int direction)
             {
-                for (var index = 0; index < line.Count - 1; index += 1)
+                // Only what reaches this grid line can block or border a segment on it.
+                var horizontal = direction < 2;
+                var coordinate = horizontal ? PointOf(first).Y : PointOf(first).X;
+                bool Spans(double a, double b) => !(coordinate < Math.Min(a, b) - 0.0001 || coordinate > Math.Max(a, b) + 0.0001);
+                bool SpansBoth(Pt a, Pt b) => horizontal ? Spans(a.Y, b.Y) : Spans(a.X, b.X);
+                var lineObstacles = expanded.FindAll(rect => horizontal ? Spans(rect.Y, rect.Y + rect.Height) : Spans(rect.X, rect.X + rect.Width));
+                var lineAvoided = options.MinimumAvoidedOverlapPx > 0 ? relevantAvoidedSegments.FindAll(segment => SpansBoth(segment.Start, segment.End)) : relevantAvoidedSegments;
+                var lineBorders = relevantBorderSegments.FindAll(segment => SpansBoth(segment.Start, segment.End));
+                var left = -1;
+                for (var index = 0; index < count; index++)
                 {
-                    var left = line[index];
-                    var right = line[index + 1];
-                    if (SegmentBlocked(left, right, expanded)) continue;
-                    if (SegmentConflictsWithAvoided(left, right, relevantAvoidedSegments, options.MinimumAvoidedOverlapPx, options.AllowAvoidedCrossings)) continue;
-                    if (relevantBorderSegments.Any(segment => CollinearOverlap(left, right, segment.Start, segment.End) > 0.0001)) continue;
-                    var distance = Math.Abs(right.X - left.X) + Math.Abs(right.Y - left.Y);
-                    adjacency[left].Add((right, distance, axis == 'h' ? 'R' : 'D'));
-                    adjacency[right].Add((left, distance, axis == 'h' ? 'L' : 'U'));
+                    var right = first + index * step;
+                    if (!usable[right]) continue;
+                    var previousNode = left;
+                    left = right;
+                    if (previousNode < 0) continue;
+                    var (a, b) = (PointOf(previousNode), PointOf(right));
+                    if (SegmentBlocked(a, b, lineObstacles)) continue;
+                    if (SegmentConflictsWithAvoided(a, b, lineAvoided, options.MinimumAvoidedOverlapPx, options.AllowAvoidedCrossings)) continue;
+                    if (lineBorders.Exists(segment => CollinearOverlap(a, b, segment.Start, segment.End) > 0.0001)) continue;
+                    neighbors[previousNode * 4 + direction] = right;
+                    neighbors[right * 4 + (direction ^ 1)] = previousNode;
                     graphEdgeCount += 1;
                 }
             }
-            foreach (var y in orderedY) ConnectLine(orderedX.Select(x => new Pt(x, y)).Where(nodes.Contains).ToList(), 'h');
-            foreach (var x in orderedX) ConnectLine(orderedY.Select(y => new Pt(x, y)).Where(nodes.Contains).ToList(), 'v');
+            for (var y = 0; y < yCount; y++) ConnectLine(y, yCount, orderedX.Count, 0);
+            for (var x = 0; x < orderedX.Count; x++) ConnectLine(x * yCount, 1, yCount, 2);
             if (metrics is not null) metrics.GraphEdgeCount += graphEdgeCount;
 
             // The search state carries the incoming direction so a turn can cost extra
@@ -470,64 +494,62 @@ public static class RouteQuality
             // corner with a staircase of short jogs, while a bend-penalised one takes
             // the same corridor in a few long strokes. The first stub already leaves
             // the endpoint along its side and the last one arrives along the end side.
-            static char DirectionOf(Pt v) => v.X > 0 ? 'R' : v.X < 0 ? 'L' : v.Y > 0 ? 'D' : 'U';
-            static char OppositeOf(char d) => d switch { 'R' => 'L', 'L' => 'R', 'D' => 'U', _ => 'D' };
-            var sourceAxis = DirectionOf(Outward[fromSide]);
-            var targetAxis = OppositeOf(DirectionOf(Outward[toSide]));
-            var source = startStub;
-            var target = endStub;
-            var sourceState = new State(source, sourceAxis);
-            var distances = new Dictionary<State, double> { [sourceState] = 0 };   // lookup only
-            var previous = new Dictionary<State, State>();                          // lookup only
+            static int DirectionOf(string side) => side switch { "right" => 0, "left" => 1, "bottom" => 2, _ => 3 };
+            var sourceState = sourceNode * 4 + DirectionOf(fromSide);
+            var targetAxis = DirectionOf(toSide) ^ 1;
+            var distances = new double[candidateNodeCount * 4];
+            Array.Fill(distances, double.PositiveInfinity);
+            var previous = new int[candidateNodeCount * 4];
+            Array.Fill(previous, -1);
+            distances[sourceState] = 0;
             var queue = new MinHeap();
             queue.Push(sourceState, 0);
             var visitedNodeCount = 0;
-            (State Key, double Distance)? targetState = null;
-            while (queue.Entries.Count > 0)
+            var targetState = -1;
+            var targetDistance = double.PositiveInfinity;
+            while (queue.Count > 0)
             {
-                var next = queue.Pop()!.Value;
-                var current = next.Key;
-                var currentDistance = next.Distance;
-                if (!distances.TryGetValue(current, out var known) || currentDistance != known) continue;
+                var (current, currentDistance) = queue.Pop();
+                if (currentDistance != distances[current]) continue;
                 visitedNodeCount += 1;
-                var (currentNode, currentAxis) = current;
-                if (currentNode == target)
+                var (currentNode, currentAxis) = (current / 4, current % 4);
+                if (currentNode == targetNode)
                 {
                     // The end stub is outside the graph: never reverse back onto it.
-                    if (currentAxis == OppositeOf(targetAxis)) continue;
+                    if (currentAxis == (targetAxis ^ 1)) continue;
                     // Arriving on the wrong axis costs one final turn onto the end stub.
                     var arrival = currentDistance + (currentAxis == targetAxis ? 0 : bendPenaltyPx);
-                    if (targetState is null || arrival < targetState.Value.Distance) targetState = (current, arrival);
+                    if (targetState == -1 || arrival < targetDistance) (targetState, targetDistance) = (current, arrival);
                     if (currentAxis == targetAxis || bendPenaltyPx == 0) break;
                     continue;
                 }
-                if (targetState is not null && currentDistance >= targetState.Value.Distance) break;
-                foreach (var (neighbor, weight, axis) in adjacency.TryGetValue(currentNode, out var edges) ? edges : [])
+                if (targetState != -1 && currentDistance >= targetDistance) break;
+                var at = PointOf(currentNode);
+                foreach (var direction in AdjacencyOrder)
                 {
-                    if (axis == OppositeOf(currentAxis)) continue;
-                    var candidate = currentDistance + weight + (axis == currentAxis ? 0 : bendPenaltyPx);
-                    var neighborState = new State(neighbor, axis);
-                    if (candidate >= (distances.TryGetValue(neighborState, out var best) ? best : double.PositiveInfinity)) continue;
+                    if (direction == (currentAxis ^ 1) || neighbors[currentNode * 4 + direction] is var neighbor && neighbor < 0) continue;
+                    var to = PointOf(neighbor);
+                    var candidate = currentDistance + (Math.Abs(to.X - at.X) + Math.Abs(to.Y - at.Y)) + (direction == currentAxis ? 0 : bendPenaltyPx);
+                    var neighborState = neighbor * 4 + direction;
+                    if (candidate >= distances[neighborState]) continue;
                     distances[neighborState] = candidate;
                     previous[neighborState] = current;
                     queue.Push(neighborState, candidate);
                 }
             }
             if (metrics is not null) metrics.VisitedNodeCount += visitedNodeCount;
-            if (targetState is null)
+            if (targetState == -1)
             {
                 if (metrics is not null) metrics.Status = "no-route";
                 continue;
             }
             var reversed = new List<Pt>();
-            var key = targetState.Value.Key;
-            while (true)
+            for (var state = targetState; state != -1; state = previous[state])
             {
-                reversed.Add(key.Node);
-                if (key == sourceState) break;
-                if (!previous.TryGetValue(key, out key)) break;
+                reversed.Add(PointOf(state / 4));
+                if (state == sourceState) break;
             }
-            if (reversed[^1] != source)
+            if (reversed[^1] != startStub)
             {
                 if (metrics is not null) metrics.Status = "broken-predecessor-chain";
                 return null;

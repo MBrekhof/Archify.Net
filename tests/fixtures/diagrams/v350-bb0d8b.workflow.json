@@ -1,0 +1,76 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Templates",
+    "output": "flow.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "web",
+      "label": "Web"
+    },
+    {
+      "id": "library",
+      "label": "Library"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "visible",
+      "lane": "library",
+      "col": 1,
+      "type": "backend",
+      "label": "Visible"
+    },
+    {
+      "id": "detail",
+      "lane": "web",
+      "col": 1,
+      "type": "backend",
+      "label": "Detail"
+    },
+    {
+      "id": "link",
+      "lane": "web",
+      "col": 2,
+      "type": "backend",
+      "label": "Link"
+    },
+    {
+      "id": "copy",
+      "lane": "library",
+      "col": 2,
+      "type": "backend",
+      "label": "Copy"
+    }
+  ],
+  "edges": [
+    {
+      "id": "open",
+      "from": "visible",
+      "to": "detail",
+      "label": "Read or copy a template"
+    },
+    {
+      "id": "share",
+      "from": "detail",
+      "to": "link",
+      "label": "Share"
+    },
+    {
+      "id": "quick",
+      "from": "visible",
+      "to": "copy",
+      "label": "Quick"
+    },
+    {
+      "id": "fill",
+      "from": "detail",
+      "to": "copy",
+      "label": "Fill",
+      "labelDy": 2
+    }
+  ]
+}

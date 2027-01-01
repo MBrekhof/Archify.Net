@@ -1,0 +1,160 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Random workflow",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "l0",
+      "label": "Finance"
+    },
+    {
+      "id": "l1",
+      "label": "客服"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "n0",
+      "lane": "l0",
+      "col": 1,
+      "type": "frontend",
+      "label": "Collect evidence",
+      "sublabel": "checks totals and owners"
+    },
+    {
+      "id": "n1",
+      "lane": "l0",
+      "col": 2,
+      "type": "external",
+      "label": "Approve",
+      "sublabel": "人工处理"
+    },
+    {
+      "id": "n2",
+      "lane": "l0",
+      "col": 3,
+      "type": "messagebus",
+      "label": "Escalate"
+    },
+    {
+      "id": "n3",
+      "lane": "l1",
+      "col": 0,
+      "type": "cloud",
+      "label": "Assign owner",
+      "tag": "v2"
+    },
+    {
+      "id": "n4",
+      "lane": "l1",
+      "col": 1,
+      "type": "external",
+      "label": "Escalate",
+      "tag": "SLA"
+    },
+    {
+      "id": "n5",
+      "lane": "l1",
+      "col": 2,
+      "type": "backend",
+      "label": "Review draft"
+    },
+    {
+      "id": "n6",
+      "lane": "l1",
+      "col": 3,
+      "type": "backend",
+      "label": "Reject",
+      "sublabel": "checks totals and owners"
+    }
+  ],
+  "edges": [
+    {
+      "from": "n3",
+      "to": "n0",
+      "label": "ok",
+      "variant": "default"
+    },
+    {
+      "from": "n0",
+      "to": "n1",
+      "label": "timeout"
+    },
+    {
+      "from": "n1",
+      "to": "n2",
+      "variant": "dashed",
+      "id": "e2"
+    },
+    {
+      "from": "n5",
+      "to": "n2",
+      "label": "needs more evidence"
+    },
+    {
+      "from": "n3",
+      "to": "n1",
+      "variant": "emphasis",
+      "role": "branch",
+      "id": "e4"
+    },
+    {
+      "from": "n4",
+      "to": "n5",
+      "label": "approved",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "from": "n6",
+      "to": "n5",
+      "label": "yes",
+      "role": "return",
+      "id": "e6"
+    },
+    {
+      "from": "n0",
+      "to": "n0",
+      "id": "e7"
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "variant": "dashed"
+    }
+  ],
+  "phases": [
+    {
+      "id": "p0",
+      "label": "Ship",
+      "fromCol": 0,
+      "toCol": 2
+    },
+    {
+      "id": "p1",
+      "label": "Ship",
+      "fromCol": 3,
+      "toCol": 3
+    }
+  ],
+  "groups": [
+    {
+      "id": "g0",
+      "label": "Automated checks",
+      "lane": "l0",
+      "fromCol": 2,
+      "toCol": 3
+    },
+    {
+      "id": "g1",
+      "label": "Automated checks",
+      "lane": "l1",
+      "fromCol": 1,
+      "toCol": 1
+    }
+  ]
+}

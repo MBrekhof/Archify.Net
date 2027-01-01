@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Adjacent ranks 2 to 3",
+    "output": "adjacent-workflow.html",
+    "legend": {
+      "mode": "hidden"
+    },
+    "quality_profile": "showcase"
+  },
+  "lanes": [
+    {
+      "id": "main",
+      "label": "Main"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "a",
+      "lane": "main",
+      "col": 2,
+      "type": "backend",
+      "label": "A",
+      "width": 240
+    },
+    {
+      "id": "b",
+      "lane": "main",
+      "col": 3,
+      "type": "backend",
+      "label": "B",
+      "width": 102
+    }
+  ],
+  "edges": [
+    {
+      "id": "ab",
+      "from": "a",
+      "to": "b",
+      "label": "同步 ✅"
+    },
+    {
+      "from": "a",
+      "to": "a"
+    },
+    {
+      "from": "b",
+      "to": "a"
+    }
+  ]
+}

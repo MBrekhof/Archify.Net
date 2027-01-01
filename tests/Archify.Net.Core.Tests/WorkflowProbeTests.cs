@@ -6,7 +6,7 @@ namespace Archify.Net.Tests;
 // previous step's (WorkflowCompilation.NextProbeOffset); these tests hold it to the result of upstream's one-by-one walk.
 public class WorkflowProbeTests
 {
-    // The probe loop of workflow-compiler.mjs:4492 on one axis, with a pluggable step: `offset += 12` (upstream) or the port's skip.
+    // The probe loop of workflow-routing.mjs:893 on one axis, with a pluggable step: `offset += pitch` (upstream) or the port's skip.
     static List<double> Probe(double center, int direction, double extent, (double Coordinate, double Clearance)[] occupied,
         Func<double, double, double> next)
     {
@@ -61,6 +61,7 @@ public class WorkflowProbeTests
     public void Ordinary_steps_are_twelve_pixels()
     {
         for (double offset = 0; offset < 1200; offset += 12) Assert.Equal(offset + 12, WorkflowCompilation.NextProbeOffset(512.25, offset, 5000));
+        for (double offset = 0; offset < 1200; offset += 16) Assert.Equal(offset + 16, WorkflowCompilation.NextProbeOffset(512.25, offset, 5000, 16));   // parallel tracks, top and bottom
         Assert.Equal(5016, WorkflowCompilation.NextProbeOffset(512.25, 5004, 5000));   // past the bound: the walk ends
     }
 

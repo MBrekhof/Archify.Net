@@ -250,7 +250,7 @@ internal sealed partial class WorkflowCompilation
         }
         if (overlaps.Count > 0)
         {
-            List<Diagnostic> diagnostics = [.. overlaps, .. PhaseIntervalConflicts(), .. MissingMainPathEdges()];
+            List<Diagnostic> diagnostics = [.. overlaps, .. PhaseIntervalConflicts(), .. MainPathStepDiagnostics()];
             throw ctx.Diagnostics.ThrowDiagnosticError(diagnostics.Count == 1
                 ? diagnostics[0].Message
                 : $"Workflow layout validation failed:\n- {string.Join("\n- ", diagnostics.Select(entry => entry.Message))}", diagnostics);

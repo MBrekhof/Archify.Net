@@ -23,8 +23,7 @@ folder before the seeds are written to it. The recorder of `architecture-router.
 - Only with `ARCHIFY_AUTOMATIC_REFLOW=1`, which the port leaves out (PORT-049 decision 7): `lifecycle/serpentine.mjs`,
   `lifecycle/leader-captions.mjs`, `shared/stacked-routes.mjs`, `sequence/reflow.mjs`,
   `dataflow-compiler.mjs#compileStageCandidate`. (The retry with wider stages in the default path, :82-92, has two seeds.)
-- The workflow `rescue` retry of the default path (workflow-compiler.mjs:1675) succeeding: a random search found only inputs
-  where it runs and fails (`retry-rescue-fails`).
+
 - `workflow-compiler.mjs#feedbackFailure`, `workflow-layout.mjs#searchGroupCaptionOrders`,
   `workflow-return-fan.mjs#blockedReturnBranch`.
 - `through-lanes.mjs#crowdedFork`: reached by random dataflow documents that were compared with Node once (PORT-062), by no seed.
@@ -45,5 +44,8 @@ folder before the seeds are written to it. The recorder of `architecture-router.
 - Dataflow, 989 of the 2,567 conditions that some document reaches: flipping them changes none of the (up to six) documents tried; most are
   guards and limits. Another 418 were compared with Node once and have no seed. 427 of 6,220 outcomes were never reached. Read against
   upstream by the PORT-062 implementation review.
+- Workflow without `layout.mode`, 744 of the 1,717 conditions that some document reaches: flipping them changes none of the (up to six)
+  documents tried; most are guards and limits. Another 139 were compared with Node once and have no seed. 1,899 of 5,597 outcomes were never
+  reached, most of them because only `layout.mode: auto` gets there (PORT-064). Read against upstream by the PORT-063 implementation review.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

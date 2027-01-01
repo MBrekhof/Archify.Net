@@ -31,18 +31,33 @@ public class WorkflowModelTests
     {
         var json = new JsonObject
         {
-            ["contract"] = layout.Contract, ["laneX"] = layout.LaneX, ["laneY"] = layout.LaneY, ["laneW"] = layout.LaneW, ["laneH"] = layout.LaneH,
+            ["contract"] = layout.Contract,
         };
+        var readable = layout.LaneLabelWidth is not null;   // the fixed-v1 layout has only its own keys
+        if (readable)
+        {
+            json["craft"] = layout.Craft;
+            json["foldedPhase"] = layout.FoldedPhase is { } folded ? new JsonObject { ["phase"] = folded.ToString() } : false;
+            json["automaticSpacing"] = layout.AutomaticSpacing;
+        }
+        (json["laneX"], json["laneY"], json["laneW"], json["laneH"]) = (layout.LaneX, layout.LaneY, layout.LaneW, layout.LaneH);
         if (layout.LaneHeights is { } laneHeights) json["laneHeights"] = Arr(laneHeights, h => h);
         json["laneGap"] = layout.LaneGap;
         json["laneTitleH"] = layout.LaneTitleH;
         if (layout.GroupHeaderHeights is { } headers) json["groupHeaderHeights"] = Arr(headers, h => h);
         if (layout.GroupFooterHeights is { } footers) json["groupFooterHeights"] = Arr(footers, h => h);
-        if (layout.LaneLabelWidth is { } laneLabelWidth)   // readable layouts only; JSON.stringify of a Map is `{}`
+        if (readable)   // JSON.stringify of a Map is `{}`
         {
+            json["insetBottomTracks"] = layout.InsetBottomTracks;
+            json["returnPitch"] = N(layout.ReturnPitch);
+            json["topTracks"] = Arr(layout.TopTracks, edge => edge?.DeepClone());
+            json["topPitch"] = N(layout.TopPitch);
             json["nodeOffsets"] = layout.NodeOffsets is null ? null : new JsonObject();
+            if (layout.RowOffsets is not null) json["rowOffsets"] = new JsonObject();
+            json["stackExits"] = Arr(layout.StackExits, edge => edge.DeepClone());
+            json["returnGap"] = layout.ReturnGap;
             json["compactLaneWidth"] = N(layout.CompactLaneWidth);
-            json["laneLabelWidth"] = laneLabelWidth;
+            json["laneLabelWidth"] = N(layout.LaneLabelWidth);
         }
         json["colXs"] = Arr(layout.ColXs, x => x);
         json["nodeW"] = layout.NodeW;
@@ -52,6 +67,22 @@ public class WorkflowModelTests
         if (layout.WidthContributors is { } width) json["widthContributors"] = Strings(width);
         if (layout.HeightContributors is { } height) json["heightContributors"] = Strings(height);
         return json;
+    }
+
+    static WorkflowFeedback Feedback(JsonNode json)
+    {
+        static JsMap<string, T> Map<T>(JsonNode node, Func<JsonNode, T> value)
+        {
+            var map = new JsMap<string, T>();
+            foreach (var (key, item) in node.AsObject()) map.Set(key, value(item!));
+            return map;
+        }
+        static IReadOnlyList<string> Names(JsonNode node) => [.. node.AsArray().Select(name => name!.GetValue<string>())];
+        return new()
+        {
+            RankGapMinimums = Map(json["rankGapMinimums"]!, gap => gap.D()), RankGapContributors = Map(json["rankGapContributors"]!, Names),
+            LaneGapMin = json["laneGapMin"]!.D(), LaneGapContributors = Names(json["laneGapContributors"]!),
+        };
     }
 
     // ---- cluster C: canonical order, the A helpers it feeds, the semantic contract ------------------------------------------
@@ -105,7 +136,7 @@ public class WorkflowModelTests
         var (c, widths) = Canonical(Document(name));
         var expected = Row(name)["layout"]!;
         Assert.Equal(S(expected["none"]), S(LayoutJson(WorkflowModel.CreateReadableLayout(c, null, widths))));
-        Assert.Equal(S(expected["feedback"]), S(LayoutJson(WorkflowModel.CreateReadableLayout(c, Fx["feedback"]!.DeepClone().AsObject(), widths))));
+        Assert.Equal(S(expected["feedback"]), S(LayoutJson(WorkflowModel.CreateReadableLayout(c, Feedback(Fx["feedback"]!), widths))));
     }
 
     [Fact]
@@ -122,7 +153,7 @@ public class WorkflowModelTests
         var (c, widths) = Canonical(authored);
         var layout = c.SchemaVersion == 2 ? WorkflowModel.CreateReadableLayout(c, null, widths) : WorkflowModel.CreateLegacyLayout();
         var legend = WorkflowScene.ResolveWorkflowLegendFootprint(ctx, c, layout, WorkflowScene.WorkflowChangeReview(c));   // mutates a compact single-column layout
-        var lanes = WorkflowScene.CreateWorkflowLaneGeometry(ctx, c, layout, legend.LegendExtraHeight, legend.MinimumCanvasWidth);
+        var lanes = new WorkflowLaneGeometry(ctx, c, layout, legend.LegendExtraHeight, legend.MinimumCanvasWidth);
         var nodes = WorkflowScene.MeasureWorkflowNodes(ctx, c, layout, lanes, widths);
         var actual = new JsonObject
         {
@@ -143,7 +174,7 @@ public class WorkflowModelTests
             {
                 ["id"] = n.Id, ["x"] = n.X, ["y"] = n.Y, ["width"] = n.Width, ["height"] = n.Height, ["cx"] = n.Cx, ["cy"] = n.Cy,
                 ["context"] = lanes.NodeContext(n.Source),
-                ["problems"] = Strings(WorkflowScene.MeasureWorkflowNodeText(n.Source, n.Width, n.Brand).Problems),
+                ["problems"] = Strings(WorkflowScene.MeasureWorkflowNodeText(n.Source, n.Width, n.Brand, n.Card, WorkflowScene.NodeFonts(layout)).Problems),
             }),
         };
         Assert.Equal(S(Row(name)["measured"]), S(actual));
@@ -234,5 +265,37 @@ public class WorkflowModelTests
             };
         Assert.Equal(S(expected), S(actual));
         Assert.Equal(S(Document(name)), S(input.ToJson()));   // structuredClone: the authored input is never applied
+    }
+
+    // Known deviation (docs/deviations.md, UPSTREAM-024): upstream sizes the gap with the craft caption of every connection but the
+    // first (`incoming.map(automaticStackGap)`) and proposes 64 here. Document: upstream test/workflow-placement-repair.test.mjs.
+    [Fact]
+    public void Stacked_outcomes_get_the_gap_of_the_style_they_are_drawn_in()
+    {
+        static JsonObject Node(string id, string lane, int col) => new() { ["id"] = id, ["label"] = id, ["type"] = "backend", ["lane"] = lane, ["col"] = (double)col };
+        static JsonObject Edge(string from, string to, string? label, string role)
+        {
+            var edge = new JsonObject { ["from"] = from, ["to"] = to, ["role"] = role };
+            if (label is not null) edge["label"] = label;
+            return edge;
+        }
+        var document = new JsonObject
+        {
+            ["schema_version"] = 2d, ["diagram_type"] = "workflow",
+            ["meta"] = new JsonObject { ["title"] = "Preview", ["output"] = "preview.html", ["quality_profile"] = "showcase" },
+            ["lanes"] = new JsonArray([.. new[] { "user", "app", "errors" }.Select(id => new JsonObject { ["id"] = id, ["label"] = id })]),
+            ["mainPath"] = new JsonArray("pick", "open", "inspect", "route"),
+            ["nodes"] = new JsonArray(Node("pick", "user", 0), Node("open", "user", 0), Node("inspect", "app", 0), Node("route", "app", 0),
+                Node("text", "app", 1), Node("table", "app", 2), Node("image", "app", 3), Node("error", "errors", 0)),
+            ["edges"] = new JsonArray(Edge("pick", "open", null, "main"), Edge("open", "inspect", null, "main"), Edge("inspect", "route", null, "main"),
+                Edge("route", "text", "text", "branch"), Edge("route", "table", "table", "branch"), Edge("route", "image", "image", "branch"),
+                Edge("inspect", "error", "invalid", "error")),
+        };
+        var overlap = ArchifyNet.Render(DiagramType.Workflow, document).Diagnostics[0];
+        Assert.Equal("workflow/node-overlap", overlap.Code);
+        var offsets = overlap.ToJson()["evidence"]!["verifiedRepair"]!["changes"]!.AsArray()
+            .Where(change => change!["path"]!.GetValue<string>().EndsWith("/yOffset", StringComparison.Ordinal))
+            .Select(change => change!["value"]!.GetValue<double>());
+        Assert.Equal([60, 60, -60, -60, -60], offsets);
     }
 }
