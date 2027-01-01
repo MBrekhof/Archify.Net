@@ -17,7 +17,7 @@ internal sealed record ExplainerParse(JsonNode? Document, JsonObject SourceMap, 
     };
 }
 
-// archify 3.3.5 explainer/parse.mjs: the restricted Markdown author grammar, and JSON drafts with exact value locations.
+// archify 3.5.0 explainer/parse.mjs: the restricted Markdown author grammar, and JSON drafts with exact value locations.
 // While a Markdown draft is built, a JsonObject member holding C# null is a JS `undefined` property: it is mapped in the
 // source map, as Object.entries sees it, and left out of the document and of every JSON.stringify, as JS leaves it out.
 internal static partial class ExplainerParser
@@ -45,6 +45,7 @@ internal static partial class ExplainerParser
     static readonly Regex ReNodePrefix = new($@"\A(?:actor|entity){Ws}+");
     static readonly Regex ReLines = new(@"\A([0-9]+):([0-9]+)\z");
     static readonly Regex ReAssessment = new($@"\A({Nl}*?){Ws}*\{{(good|caution|bad)(?::([^}}]+))?\}}((?:{Ws}*\[[^\]]*\]\([^){WsIn}]*\))*){Ws}*\z");
+    static readonly Regex ReBadge = new(@"\{(?:good|caution|bad)(?::[^}]+)?\}");
     static readonly Regex ReFence = new($@"\A(```+|~~~+){Ws}*([A-Za-z0-9_+.#-]*){Ws}*({Nl}*)\z");
     static readonly Regex ReSeparator = new(@"\A:?-{3,}:?\z");
     static readonly Regex ReList = new($@"\A(?:([-*+])|([0-9]+)\.){Ws}+({Nl}+)\z");
@@ -330,11 +331,11 @@ internal static partial class ExplainerParser
 
         static readonly Dictionary<string, string[]> Allowed = new(StringComparer.Ordinal)
         {
-            ["source"] = ["title", "url", "path", "lines", "revision"], ["meta"] = ["locale", "quality_profile", "style", "feedback_links", "repo_url", "repo_revision", "repo_provider", "repo_link_mode"],
+            ["source"] = ["title", "url", "path", "lines", "revision"], ["meta"] = ["locale", "quality_profile", "style", "feedback_links", "allow_relative_links", "repo_url", "repo_revision", "repo_provider", "repo_link_mode"],
             ["answer"] = ["scope", "span"], ["prose"] = ["id", "text"], ["list"] = ["id", "ordered"], ["callout"] = ["id", "level", "title", "text"], ["facts"] = ["id"],
             ["metric"] = ["id", "label", "value", "limit", "unit", "note", "typical"], ["steps"] = ["id"], ["diagram"] = ["id", "source", "spec", "title", "changes"],
             ["code"] = ["id", "source", "language"], ["diff"] = ["id", "caption"], ["image"] = ["id", "path", "alt", "caption"], ["comparison"] = ["id", "columns", "label"],
-            ["chart"] = ["id", "title", "type", "data", "x", "y", "unit"],
+            ["chart"] = ["id", "title", "type", "data", "x", "y", "unit", "orientation", "series"],
         };
 
         void Directive(int at)
@@ -411,6 +412,12 @@ internal static partial class ExplainerParser
                     if (feedback is not ("false" or "true")) Fail(at + 1, type, "feedback_links must be true or false.", "@meta feedback_links=false");
                     Meta["feedback_links"] = feedback == "true";
                     Map("/meta/feedback_links", Meta["feedback_links"], location);
+                }
+                if (a.Get("allow_relative_links") is { } relative)
+                {
+                    if (relative is not ("false" or "true")) Fail(at + 1, type, "allow_relative_links must be true or false.", "@meta allow_relative_links=true");
+                    Meta["allow_relative_links"] = relative == "true";
+                    Map("/meta/allow_relative_links", Meta["allow_relative_links"], location);
                 }
                 if (!string.IsNullOrEmpty(a.Get("repo_url")) || !string.IsNullOrEmpty(a.Get("repo_revision")))
                 {
@@ -501,12 +508,21 @@ internal static partial class ExplainerParser
                     if (string.IsNullOrEmpty(a.Get("data")) || string.IsNullOrEmpty(a.Get("x")) || string.IsNullOrEmpty(a.Get("y")))
                         Fail(at + 1, type, "A data chart names its file, label column and value columns.", "@chart type=bar data=latency.csv x=day y=p50,p99");
                     if (a.Get("type") is { } kind && kind is not ("bar" or "line" or "pie")) Fail(at + 1, type, "A data chart is a bar, line or pie chart.", "@chart type=line data=latency.csv x=day y=p99");
+                    var chartKind = !string.IsNullOrEmpty(a.Get("type")) ? a.Get("type")! : "bar";
+                    var columns = Csv(a.Get("y"));
+                    // Blank items stay, so that series=bar,,line is refused and not read as two.
+                    var series = a.Get("series")?.Split(',').Select(Js.Trim).ToList();
+                    var ready = !string.IsNullOrEmpty(a.Get("data")) && !string.IsNullOrEmpty(a.Get("x")) && !string.IsNullOrEmpty(a.Get("y")) && a.Get("type") is null or "bar" or "line" or "pie";
+                    var plan = ready ? ChartSeriesPlan.Of(chartKind, columns, a.Get("orientation"), series) : null;
+                    if (plan is { Ok: false }) { Fail(at + 1, type, plan.Message!, plan.Example!); break; }
                     Assign(block, Select(a, "title"));
                     var data = new JsonObject
                     {
-                        ["path"] = a.Get("data"), ["kind"] = !string.IsNullOrEmpty(a.Get("type")) ? a.Get("type") : "bar", ["x"] = a.Get("x"), ["y"] = Strings(Csv(a.Get("y"))),
+                        ["path"] = a.Get("data"), ["kind"] = chartKind, ["x"] = a.Get("x"), ["y"] = Strings(columns),
                     };
                     if (!string.IsNullOrEmpty(a.Get("unit"))) data["unit"] = a.Get("unit");
+                    if (plan?.Horizontal == true) data["orientation"] = "horizontal";
+                    if (plan is not null && series is not null) data["series"] = Strings(series);
                     block["data"] = data;
                     break;
                 case "comparison":
@@ -613,9 +629,21 @@ internal static partial class ExplainerParser
             return match.Success ? new JsonObject { ["label"] = Js.Trim(match.Groups[1].Value), ["id"] = match.Groups[2].Value } : new JsonObject { ["label"] = value };
         }
 
-        static JsonArray ComparisonRows(IEnumerable<Row> rows) => [.. rows.Select(r =>
+        // A label as badgeScanText reads it: a code span and a link destination count as one opaque character, so the text beside them
+        // cannot join into a tag, while a code span inside the verdict of a tag still does.
+        static string BadgeScanText(JsonArray tokens) => string.Concat(tokens.Select(token => token.Str("type") switch
+        {
+            "text" => token.Str("value"),
+            "code" => "\ufffc",
+            "link" => $"[{token.Str("label")}]\ufffc",
+            var emphasis => (emphasis == "strong" ? "**" : "*") + BadgeScanText(token!["children"]!.AsArray()) + (emphasis == "strong" ? "**" : "*"),
+        }));
+
+        JsonArray ComparisonRows(IEnumerable<Row> rows) => [.. rows.Select(r =>
         {
             var row = RowLabel(r.Cells[0]);
+            if (ReBadge.IsMatch(BadgeScanText(ExplainerInline.Parse(row.Str("label")!, new InlineOptions()).Tokens)))
+                Fail(r.Line + 1, "comparison", "Column 0 is the row label column; assessment tags belong in comparison columns 1+.", "| Status | Ready {good:On time} |");
             row["cells"] = new JsonArray([.. r.Cells.Skip(1).Select(c => (JsonNode?)Assessment(c))]);
             return (JsonNode?)row;
         })];

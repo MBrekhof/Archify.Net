@@ -379,6 +379,14 @@ public static partial class Js
         0x1F200, 0x1F200,
     ];
     public static bool IsKanaOrHangul(int cp) => InSorted(KanaHangulRanges, cp);
+    // PORT-066: \p{Script=Hiragana} and Katakana (explainer/charts.mjs CJK), minted like the tables above.
+    static readonly int[] KanaRanges =
+    [
+        0x3041, 0x3096, 0x309D, 0x309F, 0x30A1, 0x30FA, 0x30FD, 0x30FF, 0x31F0, 0x31FF, 0x32D0, 0x32FE,
+        0x3300, 0x3357, 0xFF66, 0xFF6F, 0xFF71, 0xFF9D, 0x1AFF0, 0x1AFF3, 0x1AFF5, 0x1AFFB, 0x1AFFD, 0x1AFFE,
+        0x1B000, 0x1B122, 0x1B132, 0x1B132, 0x1B150, 0x1B152, 0x1B155, 0x1B155, 0x1B164, 0x1B167, 0x1F200, 0x1F200,
+    ];
+    public static bool IsKana(int cp) => InSorted(KanaRanges, cp);
     // /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(s) (render-tree.mjs, render-timeline.mjs).
     public static bool HasCjk(string s) { foreach (var r in s.EnumerateRunes()) if (IsHan(r.Value) || IsKanaOrHangul(r.Value)) return true; return false; }
     // \p{Nd} and \p{P}: V8's Unicode 16, as .NET 10's (drawing.json compares every code point).

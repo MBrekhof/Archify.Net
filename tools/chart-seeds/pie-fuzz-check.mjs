@@ -27,7 +27,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pie-oracle-'));
 async function variant(names) {
   const dir = path.join(root, names.join('-') || 'none');
   fs.cpSync(path.join(UP, 'vendor'), path.join(dir, 'vendor'), { recursive: true });
-  fs.copyFileSync(path.join(UP, 'charts.mjs'), path.join(dir, 'charts.mjs'));
+  for (const file of ['charts.mjs', 'chart-series.mjs']) fs.copyFileSync(path.join(UP, file), path.join(dir, file));
   let src = fs.readFileSync(path.join(dir, CHUNK), 'utf8');
   for (const [from, to] of [...names.map((n) => PATCHES[n]), ...(names.includes('PL') ? [IMPORT] : [])]) {
     if (src.split(from).length !== 2) throw new Error(`patch anchor not found once: ${from}`);

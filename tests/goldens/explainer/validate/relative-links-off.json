@@ -1,0 +1,81 @@
+{
+  "ok": false,
+  "diagnostics": [
+    {
+      "code": "explainer/source-url",
+      "severity": "error",
+      "message": "Source URLs must be credential-free HTTP(S) links.",
+      "subject": {
+        "line": 1,
+        "column": 1,
+        "component": "source",
+        "path": "/sources/0/url"
+      },
+      "evidence": {
+        "reason": "Source URLs must be credential-free HTTP(S) links.",
+        "example": "url=https://example.com/docs"
+      },
+      "supportedFixes": [
+        "Use a valid form, for example: url=https://example.com/docs"
+      ]
+    },
+    {
+      "code": "explainer/inline-target",
+      "severity": "error",
+      "message": "Use a nonempty label and an HTTP(S), source, block, node, route or typical destination.",
+      "subject": {
+        "line": 1,
+        "column": 3,
+        "component": "prose",
+        "panelId": "reasoning",
+        "path": "/panels/0/blocks/0/text"
+      },
+      "evidence": {
+        "reason": "Use a nonempty label and an HTTP(S), source, block, node, route or typical destination.",
+        "example": "[Redis](node:read-path.redis)"
+      },
+      "supportedFixes": [
+        "Use the supported form: [Redis](node:read-path.redis)"
+      ]
+    },
+    {
+      "code": "explainer/inline-target",
+      "severity": "error",
+      "message": "Use a nonempty label and an HTTP(S), source, block, node, route or typical destination.",
+      "subject": {
+        "line": 1,
+        "column": 29,
+        "component": "prose",
+        "panelId": "reasoning",
+        "path": "/panels/0/blocks/0/text"
+      },
+      "evidence": {
+        "reason": "Use a nonempty label and an HTTP(S), source, block, node, route or typical destination.",
+        "example": "[Redis](node:read-path.redis)"
+      },
+      "supportedFixes": [
+        "Use the supported form: [Redis](node:read-path.redis)"
+      ]
+    },
+    {
+      "code": "explainer/writing-paragraph-length",
+      "severity": "warning",
+      "message": "This paragraph has 6 sentences and 10 reading units; long paragraphs are what the page should replace.",
+      "subject": {
+        "line": 1,
+        "component": "prose",
+        "panelId": "reasoning"
+      },
+      "evidence": {
+        "rule": "paragraph-length",
+        "reason": "This paragraph has 6 sentences and 10 reading units; long paragraphs are what the page should replace.",
+        "example": "把并列要点写成列表，把先后动作写成 @steps，把方案差异写成对比表。 / Turn parallel points into a list, ordered actions into @steps and option differences into a comparison.",
+        "units": 10,
+        "limit": 120
+      },
+      "supportedFixes": [
+        "Split the paragraph into a list, steps or a comparison; keep at most two or three short sentences of prose."
+      ]
+    }
+  ]
+}

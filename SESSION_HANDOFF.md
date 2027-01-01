@@ -70,11 +70,13 @@ Updated 2027-01-01 (after PORT-063): **PORT-064 (C15: workflow `layout.mode: aut
 
 Updated 2027-01-01 (after PORT-064): **PORT-065 (C16: CLI, MCP, `guide --draft`, layout report v2)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-065): **PORT-066 (C17: explainer author model and charts)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-066 (C17: explainer author model and charts) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-067 (C18: explainer page, checker, patch, browser gate) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -83,7 +85,17 @@ Updated 2027-01-01 (after PORT-064): **PORT-065 (C16: CLI, MCP, `guide --draft`,
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
-  UPSTREAM-023, UPSTREAM-024 and UPSTREAM-025 (reproduced; need the go of Martin).
+  UPSTREAM-023, UPSTREAM-024, UPSTREAM-025 and UPSTREAM-026 (reproduced; need the go of Martin).
+
+## State: PORT-066 (2027-01-01)
+
+- **The branch is red by design: 170 of 9,623 tests** (without the Browser category). No test that was green turned red. What is left: the
+  explainer page (PORT-067), Code Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070).
+- Charts: `ExplainerChartSeries` (`orientation=`, `series=`) and `ExplainerChartLabels` (category names written again, room for a horizontal
+  chart, negative bars, series paired with their legend). New xychart seeds change the fuzz inputs; put new label cases in `wrapper.json`.
+- `@meta allow_relative_links=true` is read, checked and rendered; the page parts of it (source list, checker) come with PORT-067.
+- A prepared page freezes only the cited lines of a repository source, not the whole file.
+- Decided in the plan for PORT-067: forward slashes for the paths in a page made on Windows, with a deviation row and new fixtures.
 
 ## State: PORT-065 (2027-01-01)
 

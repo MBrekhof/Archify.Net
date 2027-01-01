@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 namespace Archify.Net;
 
 // parseInline's options (inline.mjs:33-41): the source location its diagnostics report.
-internal sealed record InlineOptions(double? Line = null, string? Component = null, string? PanelId = null, string? Input = null);
+internal sealed record InlineOptions(double? Line = null, string? Component = null, string? PanelId = null, string? Input = null, bool AllowRelativeLinks = false);
 
 // renderInline's context, what render.mjs:49 passes. Footnotes and Citations keep first-use numbering across calls; JS creates
 // `context.citations` on first use, so a fresh context starts with an empty map.
@@ -18,6 +18,7 @@ internal sealed class InlineContext
     public string? BlockId { get; init; }
     public JsonArray? Footnotes { get; init; }
     public JsMap<string, int> Citations { get; init; } = new();
+    public bool AllowRelativeLinks { get; init; }
 }
 
 // parseInline's result: tokens, the references they hold (each link token's `reference` is a copy of its entry), diagnostics.
@@ -30,7 +31,7 @@ internal sealed record InlineParse(JsonArray Tokens, JsonArray References, List<
     };
 }
 
-// archify 3.2.0 explainer/inline.mjs: the explainer's deliberately small inline language; never an HTML escape hatch.
+// archify 3.5.0 explainer/inline.mjs: the explainer's deliberately small inline language; never an HTML escape hatch.
 internal static class ExplainerInline
 {
     public static string EscapeHtml(string? value) => Js.EscapeHtml(value);
@@ -54,10 +55,24 @@ internal static class ExplainerInline
         !value.Any(c => c <= ' ' || c == '\u007f')
         && RepositoryLocation.HttpUrl(value) is { } url && url.Username.Length == 0 && url.Password.Length == 0;
 
+    // isSafeRelativeLink: a .html, .md or .svg file in the folder of the page or below it, with at most one plain fragment. An allow-list: no
+    // scheme, host, backslash, query, space or control character passes, and no path that climbs above the folder.
+    static readonly Regex RelativeLink = new(@"\A(?:\./)?([A-Za-z0-9._-]+(?:/[A-Za-z0-9._-]+)*\.(?:html|md|svg))(?:#[A-Za-z0-9._-]+)?\z");
+    internal static bool IsSafeRelativeLink(string href)
+    {
+        var match = RelativeLink.Match(href);
+        if (!match.Success) return false;
+        var depth = 0;
+        foreach (var part in match.Groups[1].Value.Split('/')) if ((depth += part switch { "." => 0, ".." => -1, _ => 1 }) < 0) return false;
+        return true;
+    }
+
+    internal static bool AllowsRelativeLinks(JsonNode document) => document["meta"]?["allow_relative_links"] is JsonValue value && value.GetValueKind() == System.Text.Json.JsonValueKind.True;
+
     static readonly Regex Http = new("^[Hh][Tt][Tt][Pp][Ss]?://");
 
     // referenceFor (inline.mjs:7-30). The key order of each object is upstream's.
-    static JsonObject? ReferenceFor(string href)
+    static JsonObject? ReferenceFor(string href, bool allowRelativeLinks)
     {
         if (Http.IsMatch(href)) return CredentialFreeHttpUrl(href) ? new JsonObject { ["kind"] = "web", ["url"] = href } : null;
         if (href.StartsWith("source:", StringComparison.Ordinal) && Identifier(href[7..])) return new JsonObject { ["kind"] = "source", ["id"] = href[7..] };
@@ -76,6 +91,7 @@ internal static class ExplainerInline
             if (kind == "route" && route.Length == 2 && route.All(id => Identifier(id, true)))
                 return new JsonObject { ["kind"] = kind, ["diagram"] = diagram, ["from"] = route[0], ["to"] = route[1] };
         }
+        if (allowRelativeLinks && IsSafeRelativeLink(href)) return new JsonObject { ["kind"] = "local-page", ["url"] = href };
         return null;
     }
 
@@ -106,6 +122,8 @@ internal static class ExplainerInline
         JsonArray Segment(int start, int end, int depth = 0)
         {
             var tokens = new JsonArray();
+            // Emphasis markers with no closing match left, so each one is searched for only once.
+            var unclosed = new HashSet<string>();
             void Literal(string value)
             {
                 if (value.Length == 0) return;
@@ -142,16 +160,23 @@ internal static class ExplainerInline
                 if (c == '*')
                 {
                     var marker = string.CompareOrdinal(text, i, "**", 0, 2) == 0 ? "**" : "*";
-                    var close = text.IndexOf(marker, i + marker.Length, StringComparison.Ordinal);
                     bool Escaped(int index)
                     {
                         var slashes = 0;
                         while (index > start && text[--index] == '\\') slashes++;
                         return slashes % 2 == 1;
                     }
-                    while (close > -1 && Escaped(close)) close = Js.IndexOf(text, marker, close + marker.Length);
+                    // As in Markdown, a marker cannot open before a space or close after one: the operators in `3 * 4 * 5` are text.
+                    bool Spaced(int index) => index >= text.Length || Js.IsSpace(text[index]);
+                    var close = -1;
+                    if (!Spaced(i + marker.Length) && !unclosed.Contains(marker))
+                    {
+                        close = Js.IndexOf(text, marker, i + marker.Length);
+                        while (close > -1 && close < end && (Escaped(close) || Spaced(close - 1))) close = Js.IndexOf(text, marker, close + marker.Length);
+                        if (close < 0 || close >= end) { close = -1; unclosed.Add(marker); }
+                    }
                     // ponytail: depth >= 6 is unreachable (an em holds no unescaped `*`, so a strong holds at most an em), kept as upstream.
-                    if (close < 0 || close >= end || close == i + marker.Length || depth >= 6)
+                    if (close < 0 || close == i + marker.Length || depth >= 6)
                     {
                         Problem("emphasis", i, "Emphasis needs matching nonempty delimiters. Escape a literal asterisk.", "**important** or \\*"); Literal(marker); i += marker.Length; continue;
                     }
@@ -176,7 +201,7 @@ internal static class ExplainerInline
                         }
                         var label = text[(i + 1)..labelEnd];
                         var href = Unescape.Replace(text[(labelEnd + 2)..close], "$1");
-                        var reference = ReferenceFor(href);
+                        var reference = ReferenceFor(href, o.AllowRelativeLinks);
                         if ((Js.Trim(label).Length == 0 && reference?.Str("kind") != "source") || reference is null)
                         {
                             Problem("target", i, "Use a nonempty label and an HTTP(S), source, block, node, route or typical destination.", "[Redis](node:read-path.redis)");
@@ -204,7 +229,7 @@ internal static class ExplainerInline
     /// <summary>renderInline (inline.mjs:125-155): the same parsed language; any diagnostic throws (inlineError, :117-122).</summary>
     public static string Render(string text, InlineContext ctx)
     {
-        var parsed = Parse(text, new InlineOptions(PanelId: ctx.PanelId));
+        var parsed = Parse(text, new InlineOptions(PanelId: ctx.PanelId, AllowRelativeLinks: ctx.AllowRelativeLinks));
         if (parsed.Diagnostics.Count > 0) throw new ArchifyDiagnosticException(parsed.Diagnostics[0].Message, parsed.Diagnostics);
         string Html(JsonArray tokens)
         {
@@ -221,6 +246,8 @@ internal static class ExplainerInline
                 {
                     case "web":
                         sb.Append($"<a href=\"{EscapeHtml(reference.Str("url"))}\" target=\"_blank\" rel=\"noopener noreferrer\">{label}</a>"); break;
+                    case "local-page":
+                        sb.Append($"<a class=\"local-page-link\" href=\"{EscapeHtml(reference.Str("url"))}\">{label}</a>"); break;
                     case "source":
                         var id = reference.Str("id")!;
                         if (!ctx.Citations.Has(id)) ctx.Citations.Set(id, ctx.Citations.Count + 1);

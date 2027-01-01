@@ -10,7 +10,7 @@ namespace Archify.Net;
 // validateExplainerDiagramTarget's options: where a failing reference is reported.
 internal sealed record TargetOptions(JsonObject? SourceMap = null, string? SourcePath = null, string Pointer = "/", int Line = 1);
 
-// archify 3.3.5 explainer/diagrams.mjs:740-1141: native diagram blocks frozen, validated, rendered and checked, and references
+// archify 3.5.0 explainer/diagrams.mjs:740-1141: native diagram blocks frozen, validated, rendered and checked, and references
 // resolved against the native SVG graph.
 internal static partial class ExplainerDiagrams
 {
@@ -282,17 +282,6 @@ internal static partial class ExplainerDiagrams
         return new JsonObject { ["diagrams"] = diagrams, ["dependencies"] = dependencies };
     }
 
-    // GROUP_LENS (diagrams.mjs:29-36): the lens texts a diagram with custom role kinds gets in the page's locale.
-    static readonly Dictionary<string, (string Title, string Instruction)> GroupLens = new(StringComparer.Ordinal)
-    {
-        ["en"] = ("Compare groups", "Choose a group to highlight."),
-        ["zh-CN"] = ("比较分组", "选择一个分组以高亮对应元素。"),
-        ["zh-TW"] = ("比較分組", "選擇一個分組以反白對應元素。"),
-        ["es"] = ("Comparar grupos", "Elige un grupo para resaltarlo."),
-        ["ko"] = ("그룹 비교", "강조할 그룹을 선택하세요."),
-        ["ar"] = ("مقارنة المجموعات", "اختر مجموعةً لتمييز عناصرها."),
-    };
-
     // layoutCost (:838-841): same-column edges, which the native router has to bend around.
     static int LayoutCost(JsonObject spec)
     {
@@ -328,21 +317,11 @@ internal static partial class ExplainerDiagrams
             // only to native render input. Referenced standalone specs retain their own locale defaults.
             var candidateMeta = candidate["meta"] as JsonObject;
             var translations = candidateMeta?["translations"] as JsonObject ?? [];
-            var customKinds = translations.Any(kv => kv.Key.StartsWith("viewer.kind.", StringComparison.Ordinal));
             // Decision 3: the page default is en (upstream: zh-CN for an explainer).
             var effectiveLocale = Defined(candidateMeta?["locale"]) ?? Defined(document["meta"]?["locale"]) ?? (inline && translations.Count > 0 ? "en" : null);
-            var lensLocale = effectiveLocale is JsonValue lv && lv.TryGetValue<string>(out var l) ? l : null;
             var meta = new JsonObject();
             foreach (var (key, value) in candidateMeta ?? []) meta[key] = value?.DeepClone();
             if (inline && candidateMeta?.ContainsKey("locale") != true && effectiveLocale is not null) meta["locale"] = effectiveLocale.DeepClone();
-            if (inline && customKinds)
-            {
-                var lensKey = lensLocale is null ? null : GroupLens.Keys.FirstOrDefault(key => Js.ToLowerCase(key) == Js.ToLowerCase(lensLocale));
-                var lens = lensKey is not null ? GroupLens[lensKey] : Js.ToLowerCase(lensLocale ?? "").StartsWith("zh", StringComparison.Ordinal) ? GroupLens["zh-CN"] : GroupLens["en"];
-                var merged = new JsonObject { ["viewer.lens.title"] = lens.Title, ["viewer.lens.instruction"] = lens.Instruction };
-                foreach (var (key, value) in translations) merged[key] = value?.DeepClone();
-                meta["translations"] = merged;
-            }
             meta["output"] = "diagram.html";
             meta["quality_profile"] = o.Quality;
             var input = candidate.DeepClone().AsObject();

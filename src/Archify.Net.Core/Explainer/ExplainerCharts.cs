@@ -7,14 +7,14 @@ using System.Text.RegularExpressions;
 
 namespace Archify.Net;
 
-// archify 3.3.5 explainer/charts.mjs: compileExplainerChart (Compile, PORT-008 Task 5) and chartFromData (FromData).
+// archify 3.5.0 explainer/charts.mjs: compileExplainerChart (Compile, PORT-008 Task 5) and chartFromData (FromData).
 internal static class ExplainerCharts
 {
     // charts.mjs:11 (`treeView` since v3.3.5, archify#1070; the port keyed it so from the start, UPSTREAM-003).
     static readonly Dictionary<string, string> Native = new(StringComparer.Ordinal)
     {
         ["flowchart"] = "workflow or architecture", ["sequence"] = "sequence", ["class"] = "class", ["er"] = "erd", ["state"] = "lifecycle",
-        ["timeline"] = "timeline", ["gantt"] = "timeline or waterfall", ["mindmap"] = "tree", ["treeView"] = "tree",
+        ["timeline"] = "timeline", ["mindmap"] = "tree", ["treeView"] = "tree",
     };
     const string Supported = "pie, xychart-beta (bar and line), quadrantChart, sankey-beta, radar-beta or venn-beta";
     const string Example = "pie title Share\n  \"A\" : 60\n  \"B\" : 40";
@@ -23,6 +23,12 @@ internal static class ExplainerCharts
     public static ChartResult Compile(string text)
     {
         var type = Pele.DetectType(text);
+        // Waterfall measures spans in us, ms or s, so it cannot hold a project schedule.
+        if (type == "gantt")
+        {
+            return new(null, null, null, null, "Mermaid gantt has no native equivalent with duration bars yet. Draw its dated milestones with the native timeline shorthand, using calendar dates (YYYY-MM-DD), which Archify validates and lets readers explore.",
+                null, "@timeline id=...");
+        }
         if (type is not null && Native.TryGetValue(type, out var native))
         {
             return new(null, null, null, null, $"Mermaid {type} is drawn with the native {native} shorthand, which Archify validates and lets readers explore.",
@@ -31,13 +37,29 @@ internal static class ExplainerCharts
         try
         {
             var result = Render(text, type);
-            return new(UprightHanTitles(result.Svg), result.Width, result.Height, result.Type, null, null, null);
+            var chart = new ChartSvg(UprightHanTitles(result.Svg), result.Width, result.Height);
+            if (type == "xychart") chart = CategoryLabels(chart, text);
+            // The labels above rewrite the SVG, so the series index goes on the SVG readers see.
+            return new(ExplainerChartLabels.AnnotateSeries(chart.Svg), chart.Width, chart.Height, result.Type, null, null, null);
         }
         catch (PeleException error)
         {
             return new(null, null, null, null, error.Code == "unsupported-diagram" ? $"A chart fence supports {Supported}." : error.Message.Split('\n')[0],
                 error.Line ?? 0, Example);
         }
+    }
+
+    // The category names of an xychart: all of them shown, and clear of the values. The model is parsed from the text alone, without the
+    // render options; only a header that names no direction needs a second render to find it.
+    static ChartSvg CategoryLabels(ChartSvg chart, string text)
+    {
+        var model = Pele.ParseXyChart(text);
+        if (!model.XAxis.Band || model.XAxis.Categories.Count == 0) return chart;
+        var categories = model.XAxis.Categories;
+        if (ExplainerChartLabels.Horizontal(chart.Svg, model, text) is not { } horizontal) return chart;
+        if (!horizontal) return ExplainerChartLabels.FitCategoryLabels(chart.Svg, categories) ?? chart;
+        if (!ExplainerChartLabels.HorizontalCategoriesFit(chart.Svg, categories)) chart = ExplainerChartLabels.HorizontalRoom(text, chart.Svg, categories) ?? chart;
+        return ExplainerChartLabels.SeparateNegativeBarLabels(chart.Svg) ?? chart;
     }
 
     // pieInput (charts.mjs:15-22) runs on the raw text, so the multiline anchors also stand at \r, U+2028 and U+2029, and \s
@@ -49,11 +71,12 @@ internal static class ExplainerCharts
 
     // charts.mjs:42-43, the render call (a PeleException propagates). `type` is detectType's answer for `text`.
     internal static PeleRenderResult Render(string text) => Render(text, Pele.DetectType(text));
-    static PeleRenderResult Render(string text, string? type)
+    internal static PeleRenderResult Render(string text, double width, double height) => Render(text, Pele.DetectType(text), width, height);
+    static PeleRenderResult Render(string text, string? type, double width = 480, double height = 260)
     {
         var config = new JsonObject
         {
-            ["xyChart"] = new JsonObject { ["width"] = 480, ["height"] = 260, ["showDataLabel"] = true },
+            ["xyChart"] = new JsonObject { ["width"] = width, ["height"] = height, ["showDataLabel"] = true },
             ["quadrantChart"] = new JsonObject { ["chartWidth"] = 400, ["chartHeight"] = 400 },
         };
         var options = new PeleOptions(8, 13, false, false, config);
@@ -125,7 +148,7 @@ internal static class ExplainerCharts
     // (Object.fromEntries and JSON.parse alike), and an absent key is JS undefined. `quality` is the caller's `{ quality }`.
     public static ChartData FromData(byte[] bytes, string filePath, ChartDataSpec spec, string? quality = null)
     {
-        var (kind, x, y, unit) = spec;
+        var (kind, x, y, unit, orientation, kinds) = spec;
         string text;
         try { text = StrictUtf8.GetString(bytes); }
         catch (DecoderFallbackException) { return new(null, null, null, true); }   // TextDecoder fatal: the caller's message (PORT-009)
@@ -215,6 +238,8 @@ internal static class ExplainerCharts
                 firstRows[labels[i]] = i + 1;
             }
         }
+        var plan = ChartSeriesPlan.Of(kind, y, orientation, kinds);
+        if (!plan.Ok) return Fail(plan.Message!, plan.Example);
         if (kind == "pie")
         {
             var values = Numbers(rows, y.Count > 0 ? y[0] : "undefined");   // y[0] of an empty list is undefined
@@ -234,8 +259,8 @@ internal static class ExplainerCharts
             if (error is not null) return Fail(error);
             axis = label;
         }
-        var lines = string.Join("\n", y.Select((column, i) => $"  {kind} {series[i]} [{string.Join(", ", Numbers(rows, column).Select(Js.Num))}]"));
-        return new($"xychart-beta\n  x-axis [{string.Join(", ", labels)}]\n{(axis is null ? "" : $"  y-axis {axis}\n")}{lines}", null, null, false);
+        var lines = string.Join("\n", y.Select((column, i) => $"  {plan.Kinds[i]} {series[i]} [{string.Join(", ", Numbers(rows, column).Select(Js.Num))}]"));
+        return new($"xychart-beta{(plan.Horizontal ? " horizontal" : "")}\n  x-axis [{string.Join(", ", labels)}]\n{(axis is null ? "" : $"  y-axis {axis}\n")}{lines}", null, null, false);
     }
 
     static ChartData Fail(string error, string? fix = null) => new(null, error, fix, false);
@@ -488,8 +513,8 @@ internal sealed record ChartResult(string? Svg, double? Width, double? Height, s
     });
 }
 
-// charts.mjs:256 `unit ? dataLabel(unit, …) : null`: Unit is truthiness-tested, so "" behaves as absent (review M8c).
-internal sealed record ChartDataSpec(string Kind, string X, IReadOnlyList<string> Y, string? Unit);
+// Orientation and Series are null when undefined. charts.mjs `unit ? dataLabel(unit, …) : null`: Unit is truthiness-tested, so "" behaves as absent (review M8c).
+internal sealed record ChartDataSpec(string Kind, string X, IReadOnlyList<string> Y, string? Unit, string? Orientation = null, IReadOnlyList<string>? Series = null);
 
 // chartFromData's result: { text }, { error } or (showcase checks) { error, fix }. NotUtf8 marks where TextDecoder
 // `fatal: true` throws; the capture records that as { notUtf8: true }, and the caller's message for it is PORT-009's.

@@ -59,7 +59,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'quadrant-oracle-'));
 async function variant(names) {
   const dir = path.join(root, names.join('-') || 'none');
   fs.cpSync(path.join(UP, 'vendor'), path.join(dir, 'vendor'), { recursive: true });
-  fs.copyFileSync(path.join(UP, 'charts.mjs'), path.join(dir, 'charts.mjs'));
+  for (const file of ['charts.mjs', 'chart-series.mjs']) fs.copyFileSync(path.join(UP, file), path.join(dir, file));
   let src = fs.readFileSync(path.join(dir, CHUNK), 'utf8');
   const pairs = [
     ...names.map((n) => PATCHES[n]),

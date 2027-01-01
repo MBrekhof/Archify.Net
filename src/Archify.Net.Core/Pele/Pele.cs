@@ -56,6 +56,18 @@ internal static partial class Pele
         return new PieParsed(Located(input, () => Pie.Build(Pie.Parse(input.Source), input.Title)), input.Config);
     });
 
+    // core.ts parse(text) of an xychart (charts.mjs compileExplainerChart): only the model is read.
+    public static XyChart.XyChartDb ParseXyChart(string text) => Guarded(() =>
+    {
+        var (_, _, input) = Prepare(text, new JsonObject());
+        return Located(input, () =>
+        {
+            var db = new XyChart.XyChartDb { Title = input.Title };
+            XyChart.Parse(input.Source, db);
+            return db;
+        });
+    });
+
     // core.ts render(model, options): the config is the one parse() merged, never options.config (core.ts et()).
     public static PeleRenderResult Render(PieParsed parsed, PeleOptions options) =>
         Guarded(() => Limited(Pie.Render(parsed.Model, parsed.Config, Context(options, parsed.Config, "pie"))));

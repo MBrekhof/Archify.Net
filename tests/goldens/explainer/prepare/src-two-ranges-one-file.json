@@ -1,0 +1,81 @@
+{
+  "sources": {
+    "first": {
+      "id": "first",
+      "title": "Router",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "path": "src/router.js",
+      "lines": [
+        1,
+        1
+      ],
+      "text": "export function route(input) {",
+      "sha256": "a5319a05b490df11cd49c8c219aad072ff03b7f9e9266c6cb03c1600738924f8",
+      "bytes": 30
+    },
+    "second": {
+      "id": "second",
+      "title": "Router",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "path": "src/router.js",
+      "lines": [
+        2,
+        3
+      ],
+      "text": "  return input.kind;\n}",
+      "sha256": "ba2f78dd6f070c636a8690eb49522c531bc489931af453e9c2a607b1ef5cd8a7",
+      "bytes": 22
+    },
+    "again": {
+      "id": "again",
+      "title": "Router",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "path": "src/router.js",
+      "lines": [
+        1,
+        1
+      ],
+      "text": "export function route(input) {",
+      "sha256": "a5319a05b490df11cd49c8c219aad072ff03b7f9e9266c6cb03c1600738924f8",
+      "bytes": 30
+    }
+  },
+  "assets": {},
+  "charts": {},
+  "dependencies": [
+    {
+      "kind": "repository",
+      "id": "first",
+      "path": "src/router.js",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "sha256": "a5319a05b490df11cd49c8c219aad072ff03b7f9e9266c6cb03c1600738924f8",
+      "bytes": 30,
+      "contentBase64": "ZXhwb3J0IGZ1bmN0aW9uIHJvdXRlKGlucHV0KSB7"
+    },
+    {
+      "kind": "repository",
+      "id": "again",
+      "path": "src/router.js",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "sha256": "a5319a05b490df11cd49c8c219aad072ff03b7f9e9266c6cb03c1600738924f8",
+      "bytes": 30,
+      "contentBase64": "ZXhwb3J0IGZ1bmN0aW9uIHJvdXRlKGlucHV0KSB7"
+    },
+    {
+      "kind": "repository",
+      "id": "second",
+      "path": "src/router.js",
+      "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+      "sha256": "ba2f78dd6f070c636a8690eb49522c531bc489931af453e9c2a607b1ef5cd8a7",
+      "bytes": 22,
+      "contentBase64": "ICByZXR1cm4gaW5wdXQua2luZDsKfQ=="
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/example/evidence",
+    "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+    "shortRevision": "f691b4b",
+    "label": "example/evidence",
+    "linkMode": "local-only"
+  }
+}

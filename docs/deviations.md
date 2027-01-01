@@ -519,6 +519,11 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   port gives that error, before the placement; in a document with more mistakes it comes first. Pinned by
   `WorkflowModelTests.Automatic_layout_names_the_card_with_an_unknown_lane`. Upstream issue to follow. An automatic workflow that repeats a
   node id and also names an unknown one gives the same `workflow/input-contract` code, with another text in `evidence.reason`.
+- *A category name that is written again shows entities as typed (UPSTREAM-026, found in PORT-066 on v3.5.0):* when the names under a
+  vertical xychart do not fit, `fitXychartCategoryLabels` (charts.mjs) writes them again with its own copy of the entity decoder, which
+  does not read a name with a digit (`&sup2;`, `&frac12;`) or a break in capitals (`<BR>`). Two categories `Area m&sup2;` read "Area m²";
+  eight of them read "Area m&sup2;". A horizontal chart with such a name does not get the height its names need. The port decodes them as Pele does. Pinned by
+  `ChartParityTests.Rebuilt_category_names_decode_what_pele_decodes`. Upstream issue to follow.
 - *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
   `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
   relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind

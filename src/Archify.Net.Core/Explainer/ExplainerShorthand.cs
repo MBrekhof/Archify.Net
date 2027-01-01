@@ -451,9 +451,9 @@ internal static partial class ExplainerShorthand
                     {
                         ["id"] = SafeId(entry.Parts[0], entry.Context), ["label"] = label, ["type"] = Part(entry, 2) is { Length: > 0 } type ? type : "backend",
                     };
-                    // Wide enough that the label stays centred between the corner icon and the opposite edge.
+                    // Room for the same leading column as the native workflow card.
                     var labelWidth = Math.Ceiling(Math.Max(Utils.TextUnits(label) * 6.8 + 12,
-                        TextFit.MinimumNodeTextWidth(label, 11) + 2 * (Utils.SemanticSigilFootprint + 2)));
+                        TextFit.MinimumNodeTextWidth(label, 11) + TextFit.CardTextInset));
                     if (workflow && labelWidth > 92) node["width"] = labelWidth;
                     // A question is a decision point: the native decision mark tells it apart from a step. A node of a declared
                     // role drops its corner icon.

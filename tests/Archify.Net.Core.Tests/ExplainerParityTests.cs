@@ -116,7 +116,7 @@ public partial class ExplainerParityTests
                 case "parseInline":
                     return Json(ExplainerInline.Parse(Arg(0)!.GetValue<string>(),
                         new(Arg(1)?["line"] is JsonValue line && line.GetValueKind() == System.Text.Json.JsonValueKind.Number ? line.D() : null,
-                            Arg(1).Str("component"), Arg(1).Str("panelId"), Arg(1).Str("input"))).ToJson());
+                            Arg(1).Str("component"), Arg(1).Str("panelId"), Arg(1).Str("input"), Arg(1)?["allowRelativeLinks"].Truthy() == true)).ToJson());
                 case "renderInline":
                     if (seed["texts"] is JsonArray texts)
                     {   // the runner's `texts` shape: one call per text with one shared context
@@ -250,7 +250,7 @@ public partial class ExplainerParityTests
         return json;
     }
 
-    static InlineContext Context(JsonNode? context) => new() { PanelId = context.Str("panelId"), Footnotes = context?["footnotes"] as JsonArray };
+    static InlineContext Context(JsonNode? context) => new() { PanelId = context.Str("panelId"), Footnotes = context?["footnotes"] as JsonArray, AllowRelativeLinks = context?["allowRelativeLinks"].Truthy() == true };
     // prepareExplainerDiagrams' `quality = 'showcase'` default; resolveExplainerSources reads no quality.
     static ResourceOptions Resources(JsonNode? o) => new(o.Str("repoRoot"), o.Str("baseDir"), o.Obj("sourceMap"), o.Str("sourcePath"), o.Str("quality") ?? "showcase");
     static PrepareOptions Prepare(JsonNode? o) =>

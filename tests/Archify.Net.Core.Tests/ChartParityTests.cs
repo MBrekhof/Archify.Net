@@ -25,6 +25,7 @@ public class ChartParityTests
         .. LineRemapRows.Select(row => (row.Group, row.Name)),
         .. XmlRows, .. PieMessageRows.Select(row => ("fixes", row.Name)), .. PieMessagePinnedRows.Select(row => ("fixes", row.Name)),
         .. RadarOverflowRows.Select(row => (row.Group, row.Name)),
+        .. LabelEntityRows.Select(name => ("fixes", name)),
     ];
     // Fuzz cases that differ from Node by a stated deviation: index -> the quirk that explains it, checked by
     // Fuzz_deviations_are_the_stated_quirks.
@@ -55,17 +56,16 @@ public class ChartParityTests
             [995] = "Q3",
         },
         ["xychart"] = new() {
-            [2] = "L1", [14] = "X4L1", [15] = "Q1", [16] = "X2X4", [19] = "L1", [26] = "L1", [35] = "L1", [55] = "L1",
-            [95] = "L1", [98] = "X2L1", [106] = "L1", [145] = "X4L1", [149] = "L1", [164] = "L1", [176] = "L1", [180] = "L1",
-            [184] = "L1", [185] = "X2X4", [186] = "L1", [191] = "X2X4L1", [193] = "L1", [200] = "Q1", [208] = "X4",
-            [223] = "Q1L1", [238] = "Q1", [256] = "X3", [284] = "L1", [285] = "L1", [309] = "L1", [327] = "L1", [338] = "X4",
-            [355] = "L1", [367] = "X3", [370] = "L1", [376] = "X2", [383] = "L1", [389] = "L1", [394] = "L1", [401] = "X2X4",
-            [439] = "L1", [477] = "X3", [489] = "L1", [516] = "Q1", [522] = "L1", [524] = "X4", [557] = "X4", [576] = "L1",
-            [583] = "L1", [586] = "X3X4", [592] = "X2X4", [610] = "L1", [612] = "X4L1", [634] = "Q1", [668] = "X2L1",
-            [675] = "L1", [687] = "L1", [692] = "L1", [699] = "L1", [720] = "L1", [743] = "L1", [752] = "L1", [765] = "Q1",
-            [776] = "L1", [780] = "L1", [782] = "Q1", [796] = "L1", [820] = "L1", [848] = "X2", [868] = "L1", [869] = "L1",
-            [871] = "L1", [902] = "L1", [910] = "X4L1", [911] = "L1", [949] = "X4L1", [956] = "X4", [970] = "L1", [973] = "L1",
-            [986] = "X4", [998] = "L1",
+            [2] = "L1", [16] = "X2X4", [17] = "L1", [19] = "L1", [26] = "L1", [35] = "L1", [39] = "X3", [65] = "X4",
+            [89] = "L1", [102] = "L1", [138] = "L1", [140] = "X3X4", [149] = "L1", [154] = "L1", [165] = "L1", [180] = "L1",
+            [186] = "L1", [187] = "L1", [190] = "L1", [193] = "L1", [219] = "L1", [221] = "X3", [222] = "L1", [223] = "Q1L1",
+            [229] = "L1", [236] = "L1", [305] = "L1", [309] = "L1", [312] = "X3", [359] = "X3", [370] = "L1", [375] = "L1",
+            [390] = "X3L1", [394] = "L1", [397] = "L1", [405] = "L1", [421] = "X3", [433] = "L1", [450] = "L1", [465] = "L1",
+            [467] = "X4L1", [488] = "L1", [489] = "L1", [497] = "X3X4", [512] = "L1", [519] = "X2X4", [557] = "X4L1",
+            [558] = "L1", [606] = "X2L1", [660] = "L1", [675] = "L1", [685] = "L1", [689] = "X2", [698] = "X3", [700] = "X4L1",
+            [720] = "L1", [723] = "X3L1", [736] = "X4", [759] = "L1", [776] = "L1", [778] = "C1", [780] = "L1", [794] = "L1",
+            [803] = "L1", [814] = "X4L1", [824] = "L1", [828] = "X4", [831] = "L1", [843] = "L1", [867] = "X2", [868] = "L1",
+            [871] = "L1", [885] = "L1", [910] = "X4L1", [911] = "L1", [912] = "L1", [929] = "C1", [973] = "L1", [975] = "Q1X3",
         },
         ["sankey"] = new() {
             [2] = "S1S4", [3] = "L1", [26] = "S4L1", [28] = "S4L1", [36] = "L1", [42] = "S1S4L1", [47] = "S4L1", [60] = "L1",
@@ -605,6 +605,27 @@ public class ChartParityTests
             .Where(name => name.StartsWith("xml-", StringComparison.Ordinal) && !name.StartsWith("xml-control-", StringComparison.Ordinal))
             .Select(name => ("fixes", name)),
     ];
+
+    // Known deviation (docs/deviations.md, UPSTREAM-026): a category name written again reads entities and breaks as Pele does. Upstream's copy
+    // of the decoder misses names with a digit and a break in capitals. Each row draws what Node draws for its `-reference`.
+    static string[] LabelEntityRows => ["label-entity-digit", "label-break-capitals"];
+
+    [Fact] public void Rebuilt_category_names_decode_what_pele_decodes()
+    {
+        foreach (var name in LabelEntityRows)
+        {
+            var expected = Fixtures.Lf(Golden("fixes", name + "-reference"));
+            Assert.NotEqual(expected, Fixtures.Lf(Golden("fixes", name)));
+            Assert.Equal(expected, Run(Seed("fixes", name)) + "\n");
+        }
+    }
+
+    // The header is looked for again to tell the direction of the chart: many directives before a comment must not make that search explode.
+    [Fact(Timeout = 20_000)] public async Task Many_directives_before_a_comment_keep_the_chart_fast()
+    {
+        var text = string.Concat(Enumerable.Repeat("%%{a}%%\n", 35)) + "%% comment\nxychart-beta\n  x-axis [a, b]\n  bar [1, 2]";
+        Assert.NotNull((await Task.Run(() => ExplainerCharts.Compile(text))).Svg);
+    }
 
     [Fact] public void Xml_invalid_characters_are_dropped()
     {
@@ -1367,7 +1388,8 @@ public class ChartParityTests
         var spec = seed["spec"]!;
         var y = spec["y"]!.AsArray().Select(column => column!.GetValue<string>()).ToList();
         return ExplainerCharts.FromData(Convert.FromBase64String(seed["bytes"]!.GetValue<string>()), seed["file"]!.GetValue<string>(),
-            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>()),
+            new ChartDataSpec(spec["kind"]!.GetValue<string>(), spec["x"]!.GetValue<string>(), y, spec["unit"]?.GetValue<string>(),
+                spec["orientation"]?.GetValue<string>(), spec["series"]?.AsArray().Select(kind => kind!.GetValue<string>()).ToList()),
             seed["quality"]?.GetValue<string>()).ToJson();
     }
 

@@ -8,9 +8,8 @@ namespace Archify.Net;
 // The resource options prepare.mjs passes to resolveExplainerSources and prepareExplainerDiagrams (`common`).
 internal sealed record ResourceOptions(string? RepoRoot, string? BaseDir, JsonObject? SourceMap, string? SourcePath, string Quality = "showcase");
 
-// archify 3.3.5 explainer/sources.mjs: containsExplainerSecret, resolveExplainerSources, which binds pinned Git lines and
-// freezes the bytes of code excerpts, local images and chart data files, and validateRetainedExplainerCharts. Not ported:
-// readPinnedBytes/freezePinnedBytes (#1592, a read reuse with no output change).
+// archify 3.5.0 explainer/sources.mjs: containsExplainerSecret, resolveExplainerSources, which binds pinned Git lines and
+// freezes the bytes of code excerpts, local images and chart data files, and validateRetainedExplainerCharts.
 internal static class ExplainerSources
 {
     const int MaxCodeBytes = 16 * 1024 * 1024, MaxImageBytes = 8 * 1024 * 1024, MaxDataBytes = 2 * 1024 * 1024, MaxAssetBytes = 32 * 1024 * 1024;
@@ -269,11 +268,16 @@ internal static class ExplainerSources
         result["revision"] = revision;
         result["path"] = reference["path"]?.DeepClone();
         result["lines"] = entry["lines"]!.DeepClone();
-        if (reference["href"].Truthy()) result["url"] = reference["href"]!.DeepClone();
+        if ((reference["href"].Truthy() ? reference["href"] : entry["url"]) is { } url && url.Truthy()) result["url"] = url.DeepClone();
         return result;
     }
-    static JsonObject RepositoryDependency(JsonObject entry, string revision, byte[] bytes)
+    // Only the cited lines are frozen: a shared page must not carry the rest of the file. The source gets the same hash and size.
+    static JsonObject RepositoryDependency(JsonObject entry, string revision, JsonObject source, string excerpt)
     {
+        var bytes = Encoding.UTF8.GetBytes(excerpt);
+        source["text"] = excerpt;
+        source["sha256"] = Sha256(bytes);
+        source["bytes"] = bytes.Length;
         var dependency = new JsonObject { ["kind"] = "repository", ["id"] = entry["id"]?.DeepClone(), ["path"] = entry["path"]?.DeepClone(), ["revision"] = revision };
         foreach (var (key, value) in Digest(bytes)) dependency[key] = value!.DeepClone();
         return dependency;
@@ -301,6 +305,14 @@ internal static class ExplainerSources
                 throw Fail(o, pointer, type, "resource-id", "Resource blocks require a unique stable id.", "Give each code or image block its own id.");
             if (type == "code") codeIds.Add(Key(block["source"]));
         }
+        var allowRelativeLinks = ExplainerInline.AllowsRelativeLinks(document);
+        // Each pinned file is read once, however many sources cite it. --no-textconv: no converter of the repository runs.
+        var pinned = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        byte[] PinnedBytes(string blob, int index)
+        {
+            if (!pinned.TryGetValue(blob, out var bytes)) pinned[blob] = bytes = GitBytes(o, o.RepoRoot!, ["show", "--no-textconv", blob], $"/sources/{index}");
+            return bytes;
+        }
         var repositorySources = new List<(JsonObject Entry, int Index)>();
         for (var index = 0; index < entries.Count; index++)
         {
@@ -317,8 +329,11 @@ internal static class ExplainerSources
                         && lines[0]!.D() >= 1 && lines[1]!.D() >= lines[0]!.D()))
                     throw Fail(o, $"{pointer}/lines", "source", "source-lines", "Repository line ranges must be ordered and positive.", "Use lines: [start, end].", "[1, 3]");
             }
-            if (entry["url"].Truthy() && !(entry["url"] is JsonValue url && url.TryGetValue<string>(out var href) && ExplainerInline.CredentialFreeHttpUrl(href)))
-                throw Fail(o, $"{pointer}/url", "source", "source-url", "Source links require credential-free HTTP(S) URLs.", "Use https://example.com/article.");
+            if (entry["url"].Truthy() && !(entry["url"] is JsonValue url && url.TryGetValue<string>(out var href)
+                    && (ExplainerInline.CredentialFreeHttpUrl(href) || allowRelativeLinks && ExplainerInline.IsSafeRelativeLink(href))))
+                throw Fail(o, $"{pointer}/url", "source", "source-url",
+                    allowRelativeLinks ? "Source links require credential-free HTTP(S) URLs or safe relative .html/.md/.svg paths." : "Source links require credential-free HTTP(S) URLs.",
+                    allowRelativeLinks ? "Use ./subpage.html or https://example.com/article." : "Use https://example.com/article.");
             var record = new JsonObject { ["id"] = id };
             if (entry.ContainsKey("title")) record["title"] = entry["title"]?.DeepClone();
             foreach (var key in (string[])["url", "path", "lines", "revision"])
@@ -355,9 +370,8 @@ internal static class ExplainerSources
             foreach (var (entry, index) in repositorySources)
             {
                 var result = RepositorySource(entry, revision, verified["nodes"]![entry.Str("id")!]![0]!.AsObject());
-                var bytes = GitBytes(o, o.RepoRoot!, ["show", $"{revision}:{entry.Str("path")}"], $"/sources/{index}");
                 string text;
-                try { text = DecodeStrict(bytes); }
+                try { text = DecodeStrict(PinnedBytes($"{revision}:{entry.Str("path")}", index)); }
                 catch (DecoderFallbackException)
                 {
                     throw Fail(o, $"/sources/{index}", "code", "source-encoding", "Code sources must contain UTF-8 text.", "Use a UTF-8 text source file.");
@@ -365,10 +379,7 @@ internal static class ExplainerSources
                 if (text.Contains('\0') || ContainsSecret(text, entry.Str("path")))
                     throw Fail(o, $"/sources/{index}", "code", "secret-content", "This source cannot be displayed because it contains sensitive or binary content.",
                         "Use a public source file without secrets.");
-                result["text"] = Excerpt(text, entry);
-                result["sha256"] = Sha256(bytes);
-                result["bytes"] = bytes.Length;
-                dependencies.Add(RepositoryDependency(entry, revision, bytes));
+                dependencies.Add(RepositoryDependency(entry, revision, result, Excerpt(text, entry)));
                 sources[entry.Str("id")!] = result;
             }
         }
@@ -390,15 +401,11 @@ internal static class ExplainerSources
                 {
                     var verified = Verify(metadata!, [(entry, index)], o.RepoRoot);
                     var revision = verified["repository"].Str("revision")!;
-                    var bytes = GitBytes(o, o.RepoRoot, ["show", $"{revision}:{entry.Str("path")}"], $"/sources/{index}");
-                    var text = DecodeStrict(bytes);
+                    var text = DecodeStrict(PinnedBytes($"{revision}:{entry.Str("path")}", index));
                     if (text.Contains('\0') || ContainsSecret(text, entry.Str("path"))) continue;
                     var result = RepositorySource(entry, revision, verified["nodes"]![entry.Str("id")!]![0]!.AsObject());
-                    result["text"] = Excerpt(text, entry);
-                    result["sha256"] = Sha256(bytes);
-                    result["bytes"] = bytes.Length;
+                    dependencies.Add(RepositoryDependency(entry, revision, result, Excerpt(text, entry)));
                     sources[entry.Str("id")!] = result;
-                    dependencies.Add(RepositoryDependency(entry, revision, bytes));
                     repository ??= verified["repository"]!.DeepClone().AsObject();
                 }
                 catch (Exception) { }   // `catch {}`: the citation stays a plain reference
@@ -453,8 +460,9 @@ internal static class ExplainerSources
         return new JsonObject { ["sources"] = sources, ["assets"] = assets, ["charts"] = charts, ["dependencies"] = dependencies, ["repository"] = repository };
     }
 
-    static ChartDataSpec DataSpec(JsonNode data) => new(Key(data["kind"]), Key(data["x"]),
-        [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null);
+    internal static ChartDataSpec DataSpec(JsonNode data) => new(Key(data["kind"]), Key(data["x"]),
+        [.. data["y"].AsArrayOrEmpty().Select(Key)], data["unit"].Truthy() ? Js.String(data["unit"]) : null,
+        data["orientation"] is { } orientation ? Key(orientation) : null, data["series"] is JsonArray series ? [.. series.Select(Key)] : null);
 
     /// <summary>validateRetainedExplainerCharts (sources.mjs:340-373): under showcase, each data chart the patch did not rebuild
     /// is rebuilt from its frozen bytes and must still compile. `locate` maps each diagnostic (patch's replacement span).</summary>
@@ -477,7 +485,9 @@ internal static class ExplainerSources
             var bytes = new byte[base64.Length];
             bytes = Convert.TryFromBase64String(base64, bytes, out var length) ? bytes[..length] : [];
             var relative = frozen["path"].Truthy() ? Js.String(frozen["path"]) : Key(block["data"]!["path"]);
-            var built = ExplainerCharts.FromData(bytes, relative, DataSpec(block["data"]!), quality);
+            // A trimmed page freezes the plotted series, which is the chart text already, in place of the data file.
+            var built = frozen["series"] is JsonValue trimmed && trimmed.GetValueKind() == System.Text.Json.JsonValueKind.True ? new ChartData(Utf8(bytes), null, null, false)
+                : ExplainerCharts.FromData(bytes, relative, DataSpec(block["data"]!), quality);
             var error = built.NotUtf8 ? "The data file is not UTF-8 text." : built.Error ?? ExplainerCharts.Compile(built.Text!).Error;
             if (error is null) continue;
             var failure = (ArchifyDiagnosticException)Fail(o, pointer, "chart", "chart-data", error, built.Fix ?? ChartExample);

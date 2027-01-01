@@ -6806,5 +6806,254 @@
         "text": "service,p50,p99\n\"North, east\",12,40\nA much longer service name,18,95\nAPI,-4,30\n"
       }
     }
+  },
+  {
+    "name": "src-local-only-authored-url",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "meta": {
+          "repository": {
+            "url": "https://github.com/example/evidence",
+            "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+            "link_mode": "local-only"
+          }
+        },
+        "sources": [
+          {
+            "id": "router",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              3
+            ],
+            "url": "https://example.com/router"
+          },
+          {
+            "id": "cited",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              2,
+              2
+            ],
+            "url": "https://example.com/cited"
+          }
+        ],
+        "panels": [
+          {
+            "id": "main",
+            "blocks": [
+              {
+                "id": "code-router",
+                "type": "code",
+                "source": "router"
+              }
+            ]
+          }
+        ]
+      },
+      {}
+    ],
+    "repo": true
+  },
+  {
+    "name": "src-local-only-relative-url",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "meta": {
+          "repository": {
+            "url": "https://github.com/example/evidence",
+            "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+            "link_mode": "local-only"
+          },
+          "allow_relative_links": true
+        },
+        "sources": [
+          {
+            "id": "router",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              3
+            ],
+            "url": "./router.html"
+          },
+          {
+            "id": "cited",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              2,
+              2
+            ],
+            "url": "docs/cited.md#top"
+          }
+        ],
+        "panels": [
+          {
+            "id": "main",
+            "blocks": [
+              {
+                "id": "code-router",
+                "type": "code",
+                "source": "router"
+              }
+            ]
+          }
+        ]
+      },
+      {}
+    ],
+    "repo": true
+  },
+  {
+    "name": "src-relative-url-climbs",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "meta": {
+          "repository": {
+            "url": "https://github.com/example/evidence",
+            "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+            "link_mode": "local-only"
+          },
+          "allow_relative_links": true
+        },
+        "sources": [
+          {
+            "id": "router",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              3
+            ],
+            "url": "../router.html"
+          }
+        ],
+        "panels": [
+          {
+            "id": "main",
+            "blocks": [
+              {
+                "id": "code-router",
+                "type": "code",
+                "source": "router"
+              }
+            ]
+          }
+        ]
+      },
+      {}
+    ],
+    "repo": true
+  },
+  {
+    "name": "src-relative-url-off",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "meta": {
+          "repository": {
+            "url": "https://github.com/example/evidence",
+            "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+            "link_mode": "local-only"
+          }
+        },
+        "sources": [
+          {
+            "id": "router",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              3
+            ],
+            "url": "./router.html"
+          }
+        ],
+        "panels": [
+          {
+            "id": "main",
+            "blocks": [
+              {
+                "id": "code-router",
+                "type": "code",
+                "source": "router"
+              }
+            ]
+          }
+        ]
+      },
+      {}
+    ],
+    "repo": true
+  },
+  {
+    "name": "src-two-ranges-one-file",
+    "call": "resolveExplainerSources",
+    "args": [
+      {
+        "meta": {
+          "repository": {
+            "url": "https://github.com/example/evidence",
+            "revision": "f691b4b9368318ae74b3c16e3bd96e9d33788e34",
+            "link_mode": "local-only"
+          }
+        },
+        "sources": [
+          {
+            "id": "first",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              1
+            ]
+          },
+          {
+            "id": "second",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              2,
+              3
+            ]
+          },
+          {
+            "id": "again",
+            "title": "Router",
+            "path": "src/router.js",
+            "lines": [
+              1,
+              1
+            ]
+          }
+        ],
+        "panels": [
+          {
+            "id": "main",
+            "blocks": [
+              {
+                "id": "code-first",
+                "type": "code",
+                "source": "first"
+              },
+              {
+                "id": "code-again",
+                "type": "code",
+                "source": "again"
+              }
+            ]
+          }
+        ]
+      },
+      {}
+    ],
+    "repo": true
   }
 ]

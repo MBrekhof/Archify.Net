@@ -86,5 +86,9 @@
   {
     "name": "front-matter-title-line-shift",
     "text": "---\ntitle: Share\nconfig:\n  pie:\n    textPosition: 0.5\n---\npie\n  \"A\" : abc"
-  }
+  },
+  {"name":"labels-hangul","text":"xychart-beta\n  x-axis \"서비스\" [\"사용자 인증 서비스\", \"결제 처리 서비스\", \"ok\", \"알림 전송 서비스\", \"API\"]\n  bar [3, 5, 2, 4, 1]\n"},
+  {"name":"labels-repeated","text":"xychart-beta\n  x-axis \"Service\" [\"Checkout service\", \"Checkout service\", \"Checkout service\", \"Checkout service\", \"\", \"Auth\", \"Checkout service\", \"Checkout service\", \"Checkout service\"]\n  y-axis \"Latency in ms\"\n  bar [1, 2, 3, 4, 5, 6, 7, 8, 9]\n"},
+  {"name":"labels-horizontal-negative-mixed","text":"xychart-beta horizontal\n  x-axis \"服务\" [\"数据库\", \"A much longer category name\", \"Auth\", \"R&amp;D\", \"Q1<br/>second line\", \"\", \"API\", \"API\", \"サーバー処理時間\"]\n  y-axis \"延迟\" -60 --> 60\n  line \"p50\" [1, 2, 3, 4, 5, 6, 7, 8, 9]\n  bar [-40, 12, -3, 50, -22, 7, -31, 18, -9]\n"},
+  {"name":"labels-front-matter-horizontal","text":"---\nconfig:\n  xyChart:\n    chartOrientation: horizontal\n    showDataLabel: true\n---\nxychart-beta\n  x-axis [\"Region number 1\", \"Region number 2\", \"Region number 3\", \"Region number 4\", \"Region number 5\", \"Region number 6\", \"Region number 7\", \"Region number 8\", \"Region number 9\", \"Region number 10\", \"Region number 11\", \"Region number 12\", \"Region number 13\", \"Region number 14\"]\n  bar [-17, -14, -11, -8, -5, -2, 1, 4, 7, 10, 13, 16, 19, 22]\n"}
 ]

@@ -5439,5 +5439,298 @@
         ]
       }
     ]
+  },
+  {
+    "name": "chart-data-horizontal-pie",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "pie",
+                  "y": [
+                    "a"
+                  ],
+                  "orientation": "horizontal"
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "https://example.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "chart-data-series-count",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "bar",
+                  "y": [
+                    "a",
+                    "b"
+                  ],
+                  "series": [
+                    "line"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "https://example.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "chart-data-horizontal-series-ok",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation"
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "bar",
+                  "y": [
+                    "a",
+                    "b"
+                  ],
+                  "orientation": "horizontal",
+                  "series": [
+                    "bar",
+                    "line"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "https://example.com"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "relative-links-on",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation",
+          "allow_relative_links": true
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A [page](./a/b.html) and an [image](../x.svg)."
+              },
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "bar",
+                  "y": [
+                    "a"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "./notes.html"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "relative-links-on-source-climbs",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation",
+          "allow_relative_links": true
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A [page](./a/b.html) and an [image](../x.svg)."
+              },
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "bar",
+                  "y": [
+                    "a"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "../notes.html"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "relative-links-off",
+    "call": "validateExplainer",
+    "args": [
+      {
+        "schema_version": 1,
+        "diagram_type": "explainer",
+        "meta": {
+          "id": "artifact",
+          "title": "Cache explanation",
+          "allow_relative_links": false
+        },
+        "answer": {
+          "summary": "Read the cache first."
+        },
+        "panels": [
+          {
+            "id": "reasoning",
+            "title": "Why does it work?",
+            "blocks": [
+              {
+                "id": "claim",
+                "type": "prose",
+                "text": "A [page](./a/b.html) and an [image](../x.svg)."
+              },
+              {
+                "id": "chart",
+                "type": "chart",
+                "data": {
+                  "path": "d.csv",
+                  "x": "n",
+                  "kind": "bar",
+                  "y": [
+                    "a"
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "id": "evidence",
+            "title": "Stated facts",
+            "url": "./notes.html"
+          }
+        ]
+      }
+    ]
   }
 ]

@@ -263,12 +263,13 @@ internal static class ExplainerValidator
         }
         string Prose(JsonArray tokens) => string.Concat(tokens.Cast<JsonObject>().Select(token =>
             token.Str("type") == "code" ? "" : token["children"] is JsonArray children ? Prose(children) : token.Str("type") == "link" ? token.Str("label") : token.Str("value") ?? ""));
+        var allowRelativeLinks = ExplainerInline.AllowsRelativeLinks(document);
         void Text(JsonNode? node, string pointer, string component, string? panelId = null)
         {
             if (node is not JsonValue v || !v.TryGetValue<string>(out var value)) return;
             var where = Location(pointer, component, panelId);
             var parsed = ExplainerInline.Parse(value, new InlineOptions(where["line"] is JsonValue lv && lv.GetValueKind() == System.Text.Json.JsonValueKind.Number ? lv.D() : null,
-                component, where.Str("panelId"), inputPath));
+                component, where.Str("panelId"), inputPath, allowRelativeLinks));
             foreach (var entry in parsed.Diagnostics)
             {
                 var subject = entry.Subject.DeepClone().AsObject();
@@ -302,8 +303,10 @@ internal static class ExplainerValidator
             var pointer = $"/sources/{si}";
             Text(source["title"], $"{pointer}/title", "source");
             if (source.Arr("lines") is { } lines && lines[1]!.D() < lines[0]!.D()) Fail("source-lines", $"{pointer}/lines", "source", "The repository line range must be ordered.", "lines=10:20");
-            if (source.Str("url") is { Length: > 0 } url && !ExplainerInline.CredentialFreeHttpUrl(url))
-                Fail("source-url", $"{pointer}/url", "source", "Source URLs must be credential-free HTTP(S) links.", "url=https://example.com/docs");
+            if (source.Str("url") is { Length: > 0 } url && !ExplainerInline.CredentialFreeHttpUrl(url) && !(allowRelativeLinks && ExplainerInline.IsSafeRelativeLink(url)))
+                Fail("source-url", $"{pointer}/url", "source",
+                    allowRelativeLinks ? "Source URLs must be credential-free HTTP(S) links or safe relative .html/.md/.svg paths." : "Source URLs must be credential-free HTTP(S) links.",
+                    allowRelativeLinks ? "url=./subpage.html" : "url=https://example.com/docs");
         }
         for (var pi = 0; pi < panels.Count; pi++)
         {
@@ -333,6 +336,12 @@ internal static class ExplainerValidator
                         Fail("chart", $"{bp}/text", component, chart.Error, chart.Example!, panelId);
                         if (chart.Line is > 0) diagnostics[before].Subject["line"] = diagnostics[before].Subject["line"]!.D() + chart.Line.Value - 1;
                     }
+                }
+                if (component == "chart" && block["data"] is JsonObject data)
+                {
+                    var spec = ExplainerSources.DataSpec(data);
+                    var plan = ChartSeriesPlan.Of(spec.Kind, spec.Y, spec.Orientation, spec.Series);
+                    if (!plan.Ok) Fail(plan.Code!, $"{bp}/data/{(plan.Code == "chart-orientation" ? "orientation" : "series")}", component, plan.Message!, plan.Example!, panelId);
                 }
                 foreach (var key in new[] { "text", "title", "label", "note", "caption", "alt" })
                     if (component is not ("diff" or "snippet" or "chart") || key != "text") Text(block[key], $"{bp}/{key}", component, panelId);

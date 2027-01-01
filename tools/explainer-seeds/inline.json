@@ -1487,5 +1487,15 @@
     "args": [
       "[page](./a/b.html)"
     ]
+  },
+  {
+    "name": "render-relative-link",
+    "call": "renderInline",
+    "args": [
+      "See [*the* notes](./notes/a.html#part-2).",
+      {
+        "allowRelativeLinks": true
+      }
+    ]
   }
 ]

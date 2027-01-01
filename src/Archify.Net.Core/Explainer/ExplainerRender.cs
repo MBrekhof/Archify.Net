@@ -264,7 +264,7 @@ internal static partial class ExplainerRender
         var footnotes = new JsonArray();
         var citations = new JsMap<string, int>();
         string Inline(JsonNode? text, string? panelId = null, string? blockId = null) => ExplainerInline.Render(Text(text),
-            new InlineContext { Document = document, Sources = sources, Diagrams = diagrams, PanelId = panelId, BlockId = blockId, Footnotes = footnotes, Citations = citations });
+            new InlineContext { Document = document, Sources = sources, Diagrams = diagrams, PanelId = panelId, BlockId = blockId, Footnotes = footnotes, Citations = citations, AllowRelativeLinks = ExplainerInline.AllowsRelativeLinks(document) });
         var panels = document["panels"].AsArrayOrEmpty().ToList();
 
         Exception Unavailable(JsonObject block, int panelIndex, int blockIndex, string message)
