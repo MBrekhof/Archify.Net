@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c0",
+      "type": "messagebus",
+      "label": "order-events.replayer.v2"
+    },
+    {
+      "id": "c1",
+      "type": "security",
+      "label": "Web app"
+    },
+    {
+      "id": "c2",
+      "type": "database",
+      "label": "Search index"
+    },
+    {
+      "id": "s0",
+      "type": "security",
+      "label": "Notification service"
+    },
+    {
+      "id": "s1",
+      "type": "messagebus",
+      "label": "Queue"
+    },
+    {
+      "id": "s2",
+      "type": "security",
+      "label": "Search index"
+    },
+    {
+      "id": "s3",
+      "type": "database",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "o0",
+      "type": "external",
+      "label": "Customer notification orchestration service",
+      "sublabel": "reads · writes · replays"
+    },
+    {
+      "id": "o1",
+      "type": "security",
+      "label": "Feature flags"
+    },
+    {
+      "id": "o2",
+      "type": "security",
+      "label": "CDN",
+      "tag": "Commerce"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "s2",
+      "label": "HTTPS"
+    },
+    {
+      "from": "c1",
+      "to": "s0",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "c2",
+      "to": "s0",
+      "label": "reads"
+    },
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "publishes order events",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "label": "writes",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "label": "gRPC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s3",
+      "to": "o0",
+      "label": "gRPC"
+    },
+    {
+      "from": "s2",
+      "to": "o1",
+      "label": "writes"
+    },
+    {
+      "from": "s0",
+      "to": "o2",
+      "label": "enqueue"
+    },
+    {
+      "from": "s2",
+      "to": "c2",
+      "label": "token exchange",
+      "variant": "dashed"
+    },
+    {
+      "from": "s2",
+      "to": "s0",
+      "label": "token exchange"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Workers 0",
+      "wraps": [
+        "c0",
+        "c1",
+        "c2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Core 1",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Edge zone 2",
+      "wraps": [
+        "o0",
+        "o1",
+        "o2"
+      ]
+    }
+  ]
+}

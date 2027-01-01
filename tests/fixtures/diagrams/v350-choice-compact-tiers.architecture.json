@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c0",
+      "type": "external",
+      "label": "Session store",
+      "sublabel": "packages/core/src/index.ts"
+    },
+    {
+      "id": "c1",
+      "type": "cloud",
+      "label": "Session store",
+      "tag": "Platform"
+    },
+    {
+      "id": "c2",
+      "type": "security",
+      "label": "Billing worker"
+    },
+    {
+      "id": "g0",
+      "type": "messagebus",
+      "label": "Billing worker",
+      "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+      "id": "g1",
+      "type": "external",
+      "label": "Payment orchestration"
+    },
+    {
+      "id": "s0",
+      "type": "external",
+      "label": "API Gateway"
+    },
+    {
+      "id": "s1",
+      "type": "backend",
+      "label": "API Gateway",
+      "tag": "Payments"
+    },
+    {
+      "id": "s2",
+      "type": "backend",
+      "label": "API Gateway",
+      "sublabel": "reads · writes · replays"
+    },
+    {
+      "id": "t0",
+      "type": "messagebus",
+      "label": "Notification service"
+    },
+    {
+      "id": "t1",
+      "type": "external",
+      "label": "Orders"
+    },
+    {
+      "id": "x0",
+      "type": "backend",
+      "label": "CDN"
+    },
+    {
+      "id": "x1",
+      "type": "frontend",
+      "label": "Session store",
+      "tag": "Payments"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "g1",
+      "label": "publishes order events"
+    },
+    {
+      "from": "c1",
+      "to": "g1",
+      "label": "token exchange"
+    },
+    {
+      "from": "c2",
+      "to": "g1",
+      "label": "JSON"
+    },
+    {
+      "from": "g0",
+      "to": "s1",
+      "label": "Verify"
+    },
+    {
+      "from": "g0",
+      "to": "s2",
+      "label": "POST /orders"
+    },
+    {
+      "from": "g1",
+      "to": "s0",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "from": "g1",
+      "to": "s1",
+      "label": "reads"
+    },
+    {
+      "from": "g1",
+      "to": "s2",
+      "label": "Verify",
+      "variant": "dashed"
+    },
+    {
+      "from": "s1",
+      "to": "t0",
+      "label": "publishes order events"
+    },
+    {
+      "from": "s1",
+      "to": "t1",
+      "label": "JSON"
+    },
+    {
+      "from": "s2",
+      "to": "t0",
+      "label": "publishes order events"
+    },
+    {
+      "from": "s2",
+      "to": "x0",
+      "label": "enqueue"
+    },
+    {
+      "from": "s2",
+      "to": "x1",
+      "label": "publishes order events"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Data plane 0",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Core 1",
+      "wraps": [
+        "t0",
+        "t1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Core 2",
+      "wraps": [
+        "x0",
+        "x1"
+      ]
+    }
+  ]
+}

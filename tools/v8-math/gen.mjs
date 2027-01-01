@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Dev-time only. Captures V8's Math.sin/cos/acos/atan2/log10 and `**` as IEEE-754 bit patterns for JsMathTests.
+// Dev-time only. Captures V8's Math.sin/cos/acos/atan2/log10/exp and `**` as IEEE-754 bit patterns for JsMathTests.
 // Usage (from the repo root):
 //   node tools/v8-math/gen.mjs --fixture        writes tests/fixtures/js/v8-math.json (committed)
 //   node tools/v8-math/gen.mjs --full 1000000   writes TestResults/v8-math-full.json (git-ignored, dev run only)
@@ -32,7 +32,7 @@ const SPECIAL = [0, -0, Infinity, -Infinity, NaN];
 
 const FNS = {
   sin: (a) => Math.sin(a), cos: (a) => Math.cos(a), acos: (a) => Math.acos(a), atan2: (y, x) => Math.atan2(y, x),
-  log10: (a) => Math.log10(a), pow: (x, y) => x ** y,
+  log10: (a) => Math.log10(a), pow: (x, y) => x ** y, exp: (a) => Math.exp(a),
 };
 // --full only: pow over random non-integer exponents, outside what Pele reaches; JsMathFull reports it, never fails on it.
 const SAMPLE = { 'pow-sample': (x, y) => x ** y };
@@ -101,6 +101,16 @@ function cases(fn, rnd, randomCount) {
       for (let i = 0; i < randomCount; i++) two.push([(rnd() * 2 - 1) * 1000, 2]);
       break;
     }
+    case 'exp': {
+      // Branch edges: 0.5 ln2, 1.5 ln2, 2^-28, overflow, underflow and the subnormal results (k < -1021).
+      one.push(...SPECIAL, 1, -1, ...signed(around(0.5 * Math.LN2, 3)), ...signed(around(1.5 * Math.LN2, 3)), ...signed(around(p2(-28), 2)));
+      one.push(...around(709.782712893384, 3), ...around(-745.1332191019411, 3), ...signed([1e300, 5e-324, 800, 709, 709.5, 710]));
+      for (let k = -1076; k <= 1024; k += 3) one.push(k * Math.LN2, (k + 0.5) * Math.LN2);
+      for (let i = 0; i < randomCount; i++) one.push(-rnd() * 40); // an acceptance probability
+      for (let i = 0; i < randomCount / 4; i++) one.push((rnd() * 2 - 1) * 745);
+      for (let i = 0; i < randomCount / 8; i++) one.push((rnd() * 2 - 1) * p2(-Math.floor(rnd() * 32)));
+      break;
+    }
     case 'pow-sample': {
       // Random bases Pele never uses: std::pow differs between C libraries here (see README).
       for (let i = 0; i < randomCount / 4; i++) two.push([-(rnd() * 50), Math.floor(rnd() * 61) - 30]);
@@ -121,6 +131,7 @@ function assertReach(fn, list) {
     atan2: [(y, x) => Math.abs(y / x) > p2(60) && Number.isFinite(y / x), (y, x) => Math.abs(y / x) > 0 && Math.abs(y / x) < p2(-60), (y, x) => x < 0 && y < 0],
     log10: [(a) => a > 0 && a < p2(-1022), (a) => Math.abs(a - 1) > 0 && Math.abs(a - 1) < p2(-20), (a) => a < 0],
     pow: [(x, y) => x === 10 && y >= -330 && y <= 310, (x, y) => x < 0 && Number.isInteger(y), (x, y) => Math.abs(x) === 1 && !Number.isFinite(y)],
+    exp: [(a) => a < -708 && a > -745.13, (a) => a > 709.4 && a < 709.78, (a) => Math.abs(a) > 0 && Math.abs(a) < p2(-28), (a) => Math.abs(a) > 0.35 && Math.abs(a) < 1.03 && a !== 1],
   }[fn] ?? [];
   for (let c = 0; c < reach.length; c++) {
     if (!list.some((args) => reach[c](...args))) throw new Error(`${fn}: branch class ${c} not reached`);
@@ -152,8 +163,8 @@ if (mode === '--fixture') {
   console.log(`${count} cases -> ${file}`);
 } else if (mode === '--full') {
   const n = Number(process.argv[3] ?? 1000000);
-  // Exactly n cases over the seven functions (six plus pow-sample), a different seed from the fixture.
-  const { text, count } = emit({ ...FNS, ...SAMPLE }, Math.ceil(n / 7), 777, n);
+  // Exactly n cases over the eight functions (seven plus pow-sample), a different seed from the fixture.
+  const { text, count } = emit({ ...FNS, ...SAMPLE }, Math.ceil(n / 8), 777, n);
   const file = path.join(ROOT, 'TestResults', 'v8-math-full.json');
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);

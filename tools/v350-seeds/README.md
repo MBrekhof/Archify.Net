@@ -29,7 +29,6 @@ folder before the seeds are written to it. The recorder of `architecture-router.
   `workflow-return-fan.mjs#blockedReturnBranch`.
 - `ordered-lanes.mjs` from `throughTracks` on, `row-bypasses.mjs#swapBranches`, `through-lanes.mjs#crowdedFork`,
   `dataflow-tracks.mjs#relayDiagonals`.
-- `architecture-channels.mjs#arrangeBanks`, `automatic-placement.mjs#sweepColumns`.
 - Sequence, 20 conditions of `render-sequence.mjs` that change no known document, 15,000 random ones included; the port was read against upstream there.
   Another 32 change some document, and three only a document from the PORT-054 review; those were compared with Node once and have no seed.
 - Lifecycle, 12 conditions of `render-lifecycle.mjs`, read against upstream as well. Another 25 were compared with Node once and have no seed.
@@ -41,5 +40,8 @@ folder before the seeds are written to it. The recorder of `architecture-router.
 - Automatic architecture diagrams, 444 of the 1,172 changed conditions that some document reaches: flipping them changes none of the (up to
   nine) documents tried. Most are guards against input that is not valid or limits that only save time. Another 70 were compared with Node
   once and have no seed. 219 of 2,913 outcomes were never reached: such guards, and options of PORT-059. Read against upstream.
+- The chooser of showcase architecture diagrams, 246 of the 1,254 conditions that some document reaches: flipping them changes none of the
+  (up to seven) documents tried; most are guards and limits. Another 36 were compared with Node once and have no seed. 408 of 3,149 outcomes
+  were never reached. Read against upstream, and once more by the PORT-059 implementation review.
 - Reached at v3.3.5 by a seed in `tools/v335-seeds`, and by no known document since: a simplified class route that is accepted
   (`simplify-accepted`), spread dataflow rows that the check then refuses (`spread-rejected-verifier`).

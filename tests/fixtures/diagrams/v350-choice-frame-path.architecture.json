@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "a0",
+      "type": "backend",
+      "label": "Cross-region reconciliation worker",
+      "sublabel": "handles retries and dead letters POST /orders"
+    },
+    {
+      "id": "a1",
+      "type": "security",
+      "label": "Web app",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "b0",
+      "type": "external",
+      "label": "Search index",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "b1",
+      "type": "messagebus",
+      "label": "Identity and access policy decision point"
+    },
+    {
+      "id": "b2",
+      "type": "database",
+      "label": "order-events.replayer.v2",
+      "sublabel": "handles retries and dead letters Verify"
+    },
+    {
+      "id": "d0",
+      "type": "messagebus",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "d1",
+      "type": "backend",
+      "label": "Customer notification orchestration service"
+    },
+    {
+      "id": "d2",
+      "type": "database",
+      "label": "Identity and access policy decision point"
+    },
+    {
+      "id": "e0",
+      "type": "messagebus",
+      "label": "CDN"
+    },
+    {
+      "id": "e1",
+      "type": "frontend",
+      "label": "Identity and access policy decision point"
+    },
+    {
+      "id": "o0",
+      "type": "external",
+      "label": "Feature flags",
+      "tag": "Payments"
+    }
+  ],
+  "connections": [
+    {
+      "from": "a1",
+      "to": "b0",
+      "label": "writes"
+    },
+    {
+      "from": "a1",
+      "to": "b1",
+      "label": "writes"
+    },
+    {
+      "from": "a1",
+      "to": "b2",
+      "label": "reads"
+    },
+    {
+      "from": "b2",
+      "to": "d0",
+      "label": "token exchange"
+    },
+    {
+      "from": "b0",
+      "to": "d1",
+      "label": "HTTPS"
+    },
+    {
+      "from": "b2",
+      "to": "d2",
+      "label": "HTTPS"
+    },
+    {
+      "from": "d2",
+      "to": "e0",
+      "label": "JSON"
+    },
+    {
+      "from": "d1",
+      "to": "e1",
+      "label": "Verify",
+      "variant": "emphasis"
+    },
+    {
+      "from": "b1",
+      "to": "a0",
+      "label": "gRPC",
+      "variant": "dashed"
+    },
+    {
+      "from": "b0",
+      "to": "b1",
+      "label": "writes",
+      "variant": "emphasis"
+    },
+    {
+      "from": "b1",
+      "to": "b2",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "from": "d1",
+      "to": "e0",
+      "label": "writes"
+    },
+    {
+      "from": "o0",
+      "to": "a1",
+      "label": "writes"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Workers 0",
+      "wraps": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Edge zone 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "b2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 2",
+      "wraps": [
+        "d0",
+        "d1",
+        "d2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private subnet 3",
+      "wraps": [
+        "e0",
+        "e1"
+      ]
+    }
+  ]
+}

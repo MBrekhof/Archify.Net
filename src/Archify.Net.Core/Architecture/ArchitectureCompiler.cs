@@ -7,8 +7,23 @@ namespace Archify.Net;
 // createArchitectureValidator, createArchitectureOutput) share the compiler's locals and its `state` through closures; here
 // they are partial files of this class and the locals are fields. The repair-only members (compiler:307-463) are the
 // object validateWithRepairs (ArchitectureRepairs.cs) and the reference probes read: IRepairCompiled.
+//
+// What a proposal of the chooser (ArchitectureChoice.cs) asks for: `{ placementStrategy, alternateAxis, prepared, placementMemo }`.
+sealed record CompileOptions(string? Strategy = null, bool AlternateAxis = false, PreparedPlacement? Prepared = null, PlacementMemo? Memo = null);
+
+// `placementMemo`: proposals that start from the same cards end in the same drawing.
+sealed class PlacementMemo(Dictionary<string, ChoiceRow> cache)
+{
+    public Dictionary<string, ChoiceRow> Cache { get; } = cache;   // lookup only
+    public string? Key;
+    public bool Hit;
+}
+
 public sealed partial class ArchitectureCompiler : IRepairCompiled
 {
+    // compileArchitecture returned null: the proposal is a repeat, or its banks have no valid routes.
+    sealed class NotPlacedException : Exception;
+
     readonly RenderContext ctx;
     // `compileArchitecture(arch, { discoverFixes })`: a repair probe's candidate compile passes false.
     readonly bool discoverFixes;
@@ -38,6 +53,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     readonly JsonObject? placementInput;
     readonly JsMap<string, Pt>? automaticPositions;
     readonly JsMap<string, Box> components = new();
+    // `channelRows` of the overfull cards measured before placement, by component.
+    readonly Dictionary<JsonObject, CardLayout> wrappedRows = [];   // lookup only
     readonly JsMap<string, double> componentSteps = new();
     readonly List<LegendEntry> architectureLegendEntries;
     readonly List<JsonObject> connections;
@@ -58,6 +75,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     // `state.router` when the grid (tryGridRoutes) or the shared trunks (tryHubTrunks) planned every route without a Router.
     RouteSource? plannedRoutes;
     RouteSource Routes => plannedRoutes ?? RouteSource.Of(router);
+    // `composition.trunks`: relationships share route geometry.
+    readonly bool hasTrunks;
     // The initial placement is final: refinePlacement is skipped.
     bool placementSettled;
     int remainingPlacementRoutes;
@@ -72,8 +91,18 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     readonly double[] viewBox;
     readonly JsMap<JsonObject, LabelRect> labelBoxes = new();
 
-    public ArchitectureCompiler(RenderContext ctx, bool discoverFixes = true)
+    public ArchitectureCompiler(RenderContext ctx, bool discoverFixes = true) : this(ctx, discoverFixes, new()) { }
+
+    // compileArchitecture for a proposal; null when it has nothing to draw.
+    internal static ArchitectureCompiler? TryCreate(RenderContext ctx, CompileOptions options)
     {
+        try { return new(ctx, discoverFixes: false, options); }
+        catch (NotPlacedException) { return null; }
+    }
+
+    internal ArchitectureCompiler(RenderContext ctx, bool discoverFixes, CompileOptions options)
+    {
+        var (strategy, alternateAxis, prepared, memo) = options;
         this.ctx = ctx;
         this.discoverFixes = discoverFixes;
         arch = ctx.Diagram;
@@ -104,6 +133,9 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             && new[] { "fromSide", "toSide" }.All(key => !conn[key].Truthy() || conn.Str(key) == "auto")
             && !Geometry.HasAuthoredLabelPlacement(conn));
         inferredStructure = whollyInferred && automaticRoutes;
+        // Boundaries and loops cannot move to the open side channels. Size
+        // their overfull cards before the enclosing frames and ports are built.
+        if (prepared is null && inferredStructure && qualityProfile == "showcase" && strategy is not null) WrapOverfullCards();
         var declaredBoundaries = arch["boundaries"].AsArrayOrEmpty().OfType<JsonObject>().ToList();
         if (auto)
         {
@@ -120,15 +152,32 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
                 return copy;
             }).ToList();
             // Keep authored order for animation, diagnostics and output.
-            if (inferredStructure && qualityProfile == "showcase") cards = AutomaticPlacement.FrameComponentOrder(cards, declaredBoundaries, connections);
+            if (prepared is null && inferredStructure && qualityProfile == "showcase") cards = AutomaticPlacement.FrameComponentOrder(cards, declaredBoundaries, connections);
             plan = AutomaticPlacement.ConnectionPlan(cards, declaredBoundaries, connections, inferredStructure);
             placementInput["components"] = new JsonArray([.. cards]);
             placementInput["connections"] = new JsonArray([.. plan.Select(entry => entry.Relation.DeepClone())]);
-            automaticPositions = AutomaticPlacement.AutomaticComponentPositions(placementInput);
+            if (prepared is not null)
+            {
+                automaticPositions = new();
+                foreach (var (id, box) in prepared.Boxes.Entries) automaticPositions.Set(id, new(box.X, box.Y));
+            }
+            else automaticPositions = AutomaticPlacement.AutomaticComponentPositions(placementInput, balanceFanOut: strategy == "balanced-hub",
+                orderFrames: strategy == "packed-frames", alternateAxis: alternateAxis, medianOrder: strategy == "median-ranks", compactLayers: strategy == "compact-layers");
+            if (strategy == "wrapped-ranks") WrapRanks(cards, automaticPositions);
         }
         plan ??= AutomaticPlacement.ConnectionPlan([], declaredBoundaries, connections, inferredStructure: false);
         planningOrder = plan.Select(entry => entry.Relation).ToList();
-        foreach (var (c, w, h) in sizedComponents) components.Set(c.Str("id") ?? "undefined", MeasureComponent(c, w, h));
+        if (prepared is not null) foreach (var (id, box) in prepared.Boxes.Entries) components.Set(id, box);
+        else foreach (var (c, w, h) in sizedComponents) components.Set(c.Str("id") ?? "undefined", MeasureComponent(c, w, h));
+        var banks = strategy is "compact-banks" or "paired-banks" or "ordered-banks";
+        if (memo is not null && prepared is null && !banks && strategy != "wrapped-ranks"
+            && components.Values.All(b => Geometry.IsFinitePoint(b.X, b.Y, b.Width, b.Height)))
+        {
+            // Wrapped rows follow from the card and its width.
+            memo.Key = $"{strategy is not null}|{strategy is null or "balanced-hub"}|" + string.Join('|', components.Values.Select(b =>
+                string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{b.Id.Length}:{b.Id}@{b.X:R},{b.Y:R},{b.Width:R},{b.Height:R},{b.ChannelRows is not null}")));
+            if (memo.Hit = memo.Cache.ContainsKey(memo.Key)) throw new NotPlacedException();
+        }
         enforcesBoundaryTitleComposition = adaptiveGrid || !string.IsNullOrEmpty(meta.Str("quality_profile"));
         changeMarkedDiagram = arch["components"].AsArrayOrEmpty().Concat(arch["connections"].AsArrayOrEmpty())
             .Concat(arch["boundaries"].AsArrayOrEmpty()).Any(item => ChangeMarks.IsChangeMarked(item as JsonObject));
@@ -173,7 +222,10 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         var routable = new JsMap<string, Box>();
         foreach (var (id, box) in components.Entries)
             if (Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height)) routable.Set(id, box);
-        router = MakeRouter(routable);
+        // The bank planners supply their own boxes, ports and routes. A search
+        // on the unrelated ranked placement cannot improve any of them.
+        plannedRoutes = prepared?.Router;
+        router = prepared is null && !banks ? MakeRouter(routable) : null!;
 
         // The ordinary placement passes share this allowance. Larger scenes
         // already spend more on each routing call.
@@ -186,16 +238,46 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         routedStructuredCandidates = 0;
         routedAuthoredSideCandidates = 0;
         routedPinnedLabelCandidates = 0;
-        if (automaticPositions is not null && !meta["viewBox"].Truthy()) PlaceCrossedLeaves(routable, routingFrames);
+        if (prepared is null && !banks && automaticPositions is not null && !meta["viewBox"].Truthy()) PlaceCrossedLeaves(routable, routingFrames);
         foreach (var id in routable.Keys) routedEndpointIds.Add(id);
 
         // Settled frame plans own their ports and labels. Always run validation.
-        automaticComposition = automaticRoutes ? TryGridRoutes(stations, routable.Count) : null;
-        var trunks = automaticComposition is null && automaticRoutes ? TryHubTrunks() : null;
-        automaticComposition ??= trunks ?? ChooseAutomaticPlacement();
+        if (prepared is not null)
+        {
+            automaticComposition = ResolveConnectionComposition(components, PathFor, rawBoundaries) with { ChannelFont = prepared.ChannelFont };
+            placementSettled = true;
+        }
+        else if (banks)
+        {
+            var ordered = strategy != "paired-banks";
+            var tight = strategy == "compact-banks";
+            if (!connections.All(CanRoute) || (MeasuredChannels(true, SharedRail.None, ordered, tight) ?? MeasuredChannels(true, SharedRail.Right, ordered, tight)
+                ?? MeasuredChannels(true, SharedRail.Left, ordered, tight)) is not var (next, candidate)) throw new NotPlacedException();
+            (automaticComposition, plannedRoutes, placementSettled) = (next, candidate, true);
+        }
+        else if (strategy == "wrapped-ranks" && connections.All(CanRoute))
+        {
+            automaticComposition = FinishAutomaticLabels(ResolveConnectionComposition(components, PathFor, rawBoundaries));
+            placementSettled = true;
+        }
+        else
+        {
+            automaticComposition = automaticRoutes ? TryGridRoutes(stations, routable.Count) : null;
+            if (automaticComposition is null && automaticRoutes && strategy is null or "balanced-hub") automaticComposition = TryHubTrunks();
+            hasTrunks = automaticComposition is not null && !adaptiveGrid;
+            automaticComposition ??= ChooseAutomaticPlacement();
+        }
         planned = placementSettled ? automaticComposition! : RefinePlacement();
+        // A single-line title that exceeds its measured rail cannot be
+        // repaired by trying another edge order. Measure wrapped cards first.
+        var canFold = prepared is null && strategy is null && inferredStructure && qualityProfile == "showcase" && declaredBoundaries.Count == 0
+            && !sizedComponents.Any(entry => entry.Component["size"].Truthy()) && connections.Count is > 0 and <= 64
+            && connections.All(c => CanRoute(c) && c.Str("from") != c.Str("to"));
+        if (canFold && ArchitectureChannels.NeedsTextChannels(planned)
+            && MeasuredChannels(paired: false, SharedRail.None, ordered: false, tight: false) is var (folded, channels))
+            (planned, plannedRoutes, hasTrunks) = (folded, channels, false);
         // The caption is automatic even when a card or port has a fixed position.
-        if (trunks is null && auto && !meta["viewBox"].Truthy() && enforcesBoundaryTitleComposition && !changeMarkedDiagram) FinishFrameTitles(planned);
+        if (!hasTrunks && auto && !meta["viewBox"].Truthy() && enforcesBoundaryTitleComposition && !changeMarkedDiagram) FinishFrameTitles(planned);
         // Diagnostics, repair paths and serialized output use declaration order.
         composition = !inferredStructure ? planned : planned with
         {
@@ -214,6 +296,56 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             labelBoxes.Set(rect.Relation, rect);
         }
     }
+
+    void WrapOverfullCards()
+    {
+        for (var index = 0; index < sizedComponents.Count; index++)
+        {
+            var (c, width, height) = sizedComponents[index];
+            var brand = ctx.Brands.BrandMarkFor(c);
+            if (c["size"].Truthy()
+                || (TextFit.MinimumNodeTextWidth(c.Str("label"), 8) <= BrandMarks.BrandLabelFitWidth(brand, width) - NodeTextFit.HorizontalPadding
+                    && TextFit.MinimumNodeTextWidth(c.Str("sublabel"), 10) <= width - NodeTextFit.HorizontalPadding)) continue;
+            var card = new Box { Id = c.Str("id")!, Source = c, Width = width, Height = height, Brand = brand };
+            if (!LayeredText.StackCardRows(card, 14))
+            {
+                card.Width = 340;
+                if (!LayeredText.StackCardRows(card, 14)) continue;
+            }
+            wrappedRows[c] = card.ChannelRows!;
+            sizedComponents[index] = (c, card.Width, card.Height);
+        }
+    }
+
+    // Preserve the ranked planner's major axis. Wrap adjacent ranks into
+    // serpentine rows to keep the last and first cards of each run close.
+    static void WrapRanks(List<JsonObject> ordered, JsMap<string, Pt> positions)
+    {
+        var cards = ordered.Select(c => (Id: c.Str("id")!, Width: c["size"]![0]!.D(), Height: c["size"]![1]!.D())).ToList();
+        var columns = (int)Math.Max(2, Math.Ceiling(Math.Sqrt(cards.Count * 0.8)));
+        var spots = cards.Select(c => positions.Get(c.Id)).ToList();
+        var alongX = spots.Max(p => p.X) - spots.Min(p => p.X) >= spots.Max(p => p.Y) - spots.Min(p => p.Y);
+        Js.Sort(cards, (a, b) =>
+        {
+            var (p, q) = (positions.Get(a.Id), positions.Get(b.Id));
+            var (major, minor) = alongX ? (p.X - q.X, p.Y - q.Y) : (p.Y - q.Y, p.X - q.X);
+            return major != 0 ? major : minor;
+        });
+        var pitch = cards.Max(c => c.Width) + 112;
+        var step = cards.Max(c => c.Height) + 116;
+        for (var i = 0; i < cards.Count; i++)
+        {
+            var row = i / columns;
+            var col = row % 2 != 0 ? columns - 1 - i % columns : i % columns;
+            positions.Set(cards[i].Id, new(48 + col * pitch + (pitch - 112 - cards[i].Width) / 2, 66 + row * step));
+        }
+    }
+
+    (ArchScene Next, RouteSource Candidate)? MeasuredChannels(bool paired, SharedRail compact, bool ordered, bool tight) =>
+        ArchitectureChannels.TextChannels([.. sizedComponents.Select(entry => entry.Component)], connections,
+            [.. arch["boundaries"].AsArrayOrEmpty().OfType<JsonObject>()], (boxes, pathFor) => ResolveConnectionComposition(boxes, pathFor),
+            ctx.Brands.BrandMarkFor, paired, compact, ordered, tight) is var (next, candidate)
+        && !FrameConflicts(next.Boxes, next.Titles.Boundaries) && ValidatesCandidateScene(next, candidate) ? (next, candidate) : null;
 
     // Plan ports and captions together on the authored rows. Fall back to
     // the general router when a lane cannot be assigned or validated.
@@ -309,7 +441,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     Box MeasureComponent(JsonObject c, double w, double h, JsMap<string, Pt>? positions)
     {
         var (x, y) = positions is not null ? positions.Get(c.Str("id") ?? "undefined") : Grid.ResolveComponentPos(c, grid);
-        return new Box { Id = c.Str("id") ?? "undefined", X = x, Y = y, Width = w, Height = h, Source = c, Brand = ctx.Brands.BrandMarkFor(c) };
+        return new Box { Id = c.Str("id") ?? "undefined", X = x, Y = y, Width = w, Height = h, Source = c, Brand = ctx.Brands.BrandMarkFor(c),
+            ChannelRows = wrappedRows.GetValueOrDefault(c) };
     }
 
     bool PreservesDirectedColumns(JsMap<string, Box> boxes) =>
@@ -339,7 +472,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
     }
 
     int CountRoutedPlacementCandidates() => placementRouteLimit - remainingPlacementRoutes + routedFrameLaneCandidates
-        + routedStructuredCandidates + routedAuthoredSideCandidates + routedPinnedLabelCandidates;
+        + routedStructuredCandidates + routedAuthoredSideCandidates + routedPinnedLabelCandidates + inheritedPlacementCandidates;
 
     bool CanRoute(JsonObject conn) =>
         conn.Str("from") is { } from && routedEndpointIds.Has(from) && conn.Str("to") is { } to && routedEndpointIds.Has(to);
@@ -381,7 +514,7 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
         var size = authored.Arr("size")!;
         var (width, height) = (size[0]!.D(), size[1]!.D());
         var probeWidth = Math.Max(256, width);
-        var probe = new Box { Id = component.Id, X = component.X, Y = component.Y, Width = probeWidth, Height = heightOverflow ? 60 : height, Source = component.Source, Brand = component.Brand };
+        var probe = new Box { Id = component.Id, X = component.X, Y = component.Y, Width = probeWidth, Height = heightOverflow ? 60 : height, Source = component.Source, Brand = component.Brand, ChannelRows = component.ChannelRows };
         var rows = ComponentTextRows(probe).Rows;
         double Required(CardRow? row, double font) => row is null ? 0 : TextFit.CardTextWidth(row.Text, font) + probeWidth - row.Limit;
         var nextWidth = Math.Ceiling(new[]
@@ -495,6 +628,8 @@ public sealed partial class ArchitectureCompiler : IRepairCompiled
             return clearance <= (oldDistance <= 20 ? 20 : oldDistance + 0.5);
         });
     }
+
+    internal int LegendRows => Legend.LegendFootprint(architectureLegendEntries, ArchitectureLegendLayout(composition, []).Width).RowCount;
 
     // endpointRoute(index) (compiler:424-431).
     public EndpointRoute EndpointRoute(int index)

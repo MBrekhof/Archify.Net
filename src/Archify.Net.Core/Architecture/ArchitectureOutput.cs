@@ -250,7 +250,8 @@ public sealed partial class ArchitectureCompiler
         var fitCards = arch["cards"].AsArrayOrEmpty().Any() && viewBox[0] <= DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH
             && viewBox[1] <= DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height / 2 && composition.Titles.Boundaries.Count == 0
             && qualityProfile == "showcase" && AutomaticGeometry(arch) ? " data-reader-fit-cards=\"\"" : "";
-        sb.Append($"      <svg viewBox=\"0 0 {Js.Num(viewBox[0])} {Js.Num(viewBox[1])}\" {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}{(StudioCraft ? $" {NodeCardStyle.GRID_CRAFT_ATTR}" : "")}{readerFit}{readerMinimumText}{readerPrimaryText}{fitCards}>\n");
+        var degraded = composition.ChannelFont is not null || composition.Boxes.Values.Any(c => c.ChannelRows is not null) ? " data-degradation-rung=\"1\"" : "";
+        sb.Append($"      <svg viewBox=\"0 0 {Js.Num(viewBox[0])} {Js.Num(viewBox[1])}\" {SvgAttrs.SvgRootAttrs(ctx)} {NodeCardStyle.NODE_CARD_ATTR}{(StudioCraft ? $" {NodeCardStyle.GRID_CRAFT_ATTR}" : "")}{readerFit}{readerMinimumText}{readerPrimaryText}{fitCards}{degraded}>\n");
         sb.Append(SvgAttrs.SvgAccessibleText(ctx, "architecture")).Append('\n');
         sb.Append(Utils.RenderDefinitions(string.Concat(markerDefinitions), connector: true)).Append('\n');
         sb.Append(NodeCardStyle.Style()).Append('\n');
@@ -261,7 +262,7 @@ public sealed partial class ArchitectureCompiler
                 + "          svg[data-node-ui] [data-frame-tone=\"external\"] { --cloud-stroke: var(--messagebus-stroke); }\n"
                 + "        </style>\n");
         if (fonts is not null)
-            sb.Append($"        <style>svg[data-node-ui] [data-legend] text {{ font-size: {Js.Num(fonts.Detail)}px }} svg[data-node-ui] [data-legend] > text {{ font-size: {Js.Num(Math.Max(fonts.Detail, 12))}px }}</style>\n");
+            sb.Append($"        <style>svg[data-node-ui] [data-legend] text {{ font-size: {Js.Num(composition.ChannelFont ?? fonts.Detail)}px }} svg[data-node-ui] [data-legend] > text {{ font-size: {Js.Num(Math.Max(fonts.Detail, 12))}px }}</style>\n");
         sb.Append('\n');
         sb.Append("        <!-- Background Grid -->\n");
         sb.Append("        <rect width=\"100%\" height=\"100%\" fill=\"url(#grid)\" />\n");

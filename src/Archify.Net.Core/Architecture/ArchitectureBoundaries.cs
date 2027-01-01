@@ -34,6 +34,11 @@ public sealed class BoundaryTitle
 // `{ boundaries, readabilityProblem }` as resolveBoundaryTitles returns it.
 public sealed record BoundaryTitles(List<ArchBoundary> Boundaries, string? ReadabilityProblem);
 
+// The options frameBounds (architecture-boundaries.mjs) and its nesting pass read. The tiers of `layout.mode: auto` measure
+// with whollyInferred and enforcesBoundaryTitleComposition alone.
+sealed record FrameOptions(bool WhollyInferred, bool EnforcesTitle, bool AdaptiveGrid = false, bool FitCanvas = false,
+    bool ChangeMarked = false, bool RequiresNested = false);
+
 // The scene the boundary-title layout reads: `{ boxes, connectionLabels, titleRouteSegments, fixedMarkers, arrowBounds, allowBottomRail, clearsInk }`.
 sealed record TitleScene(JsMap<string, Box> Boxes, IReadOnlyList<LabelRect> ConnectionLabels, IReadOnlyList<Segment> TitleRouteSegments,
     IReadOnlyList<ArrowheadMarker>? FixedMarkers = null, IReadOnlyList<Rect>? ArrowBounds = null, bool? AllowBottomRail = null, Func<Rect, bool>? ClearsInk = null);
@@ -151,8 +156,9 @@ public sealed partial class ArchitectureCompiler
         Radius: boundary.Kind == "security-group" ? 8 : 12, Kind: boundary.Kind, Label: boundary.Label, Id: boundary.Source["id"]?.DeepClone())).ToList();
 
     // ---- Boundaries computed from the `wraps` id list ---------------------------
-    ArchBoundary? BoundaryRect(JsonObject boundary, int authoredIndex, JsMap<string, Box> boxes, IReadOnlyList<SceneRoute>? internalRoutes)
+    static ArchBoundary? BoundaryRect(JsonObject boundary, int authoredIndex, JsMap<string, Box> boxes, FrameOptions options, IReadOnlyList<SceneRoute>? internalRoutes)
     {
+        var (whollyInferred, enforcesTitle, adaptiveGrid, fitCanvas, changeMarkedDiagram, _) = options;
         var members = boundary["wraps"].AsArrayOrEmpty().Select(id => id.Str0() is { } key ? boxes.Get(key) : null).OfType<Box>().ToList();
         if (members.Count == 0 || members.Any(m => !Geometry.IsFinitePoint(m.X, m.Y, m.Width, m.Height))) return null;
         var minX = double.PositiveInfinity;
@@ -168,7 +174,7 @@ public sealed partial class ArchitectureCompiler
         }
         // `pad = 30` defaults only an absent pad; an explicit null reads as 0 in the arithmetic.
         double? authoredPad = boundary.ContainsKey("pad") ? (boundary["pad"] is null ? 0 : boundary["pad"]!.D()) : null;
-        var (pad, top, bottom) = adaptiveGrid ? GridBoundaryInsets(authoredPad) : BoundaryInsets(authoredPad ?? 30, enforcesBoundaryTitleComposition);
+        var (pad, top, bottom) = adaptiveGrid ? GridBoundaryInsets(authoredPad) : BoundaryInsets(authoredPad ?? 30, enforcesTitle);
         // Once a bypass has a lane around an intervening card, its turns are
         // also contents of the frame. Leave the top title rail above that lane.
         if (internalRoutes is not null && whollyInferred && authoredPad is null)
@@ -212,9 +218,9 @@ public sealed partial class ArchitectureCompiler
         public JsSet<string> Members { get; } = members;
     }
 
-    List<ArchBoundary> ContainNestedBoundaryFrames(List<ArchBoundary> boundaries)
+    static List<ArchBoundary> ContainNestedBoundaryFrames(List<ArchBoundary> boundaries, FrameOptions options)
     {
-        if (!whollyInferred || boundaries.Count < 2) return boundaries;
+        if (!options.WhollyInferred || boundaries.Count < 2) return boundaries;
         var entries = boundaries.Select(boundary =>
         {
             var members = new JsSet<string>();
@@ -233,7 +239,7 @@ public sealed partial class ArchitectureCompiler
                 var inner = child.Boundary;
                 // Explicit padding keeps the deployment profile's existing overflow repair only.
                 var autoPad = !outer.Source.ContainsKey("pad");
-                if (!autoPad && (!requiresNestedBoundaryMembership || RectContains(outer, inner))) continue;
+                if (!autoPad && (!options.RequiresNested || RectContains(outer, inner))) continue;
                 var gap = autoPad ? Layout.NestedFrameGap : 2 * Layout.BoundaryLabelFrameInset;
                 var titleSpace = Layout.BoundaryLabelFrameInset + Layout.BoundaryLabelMaskHeight + outer.TitleGap;
                 var x = Math.Min(outer.X, inner.X - gap);
@@ -489,23 +495,29 @@ public sealed partial class ArchitectureCompiler
                 if (markers.Any(marker => Arrowhead.MaskCoversArrowhead(frame.Title!, marker)))
                     SlideTitleOffRoutes(frame, frame.Title!, placedTitles.Where(title => !ReferenceEquals(title, frame.Title)).ToList(), retry);
         }
-        return ContainNestedBoundaryFrames(measuredFrames);
+        return ContainNestedBoundaryFrames(measuredFrames, FrameOptionsOf);
     }
 
     // ---- Routing state ----------------------------------------------------------
     // Routing reads components, connections and the member-derived boundary frames (so an
     // automatic route never borrows a frame border as its corridor), never the
     // title-expanded frames or the viewBox.
-    List<ArchBoundary> BoundsFor(JsMap<string, Box> boxes, IReadOnlyList<SceneRoute>? internalRoutes = null)
+    FrameOptions FrameOptionsOf => new(whollyInferred, enforcesBoundaryTitleComposition, adaptiveGrid, fitCanvas, changeMarkedDiagram, requiresNestedBoundaryMembership);
+
+    List<ArchBoundary> BoundsFor(JsMap<string, Box> boxes, IReadOnlyList<SceneRoute>? internalRoutes = null) =>
+        FrameBounds(arch["boundaries"].AsArrayOrEmpty(), boxes, FrameOptionsOf, internalRoutes);
+
+    internal static List<ArchBoundary> FrameBounds(IEnumerable<JsonNode?> boundaries, JsMap<string, Box> boxes, FrameOptions options,
+        IReadOnlyList<SceneRoute>? internalRoutes = null)
     {
         var bounds = new List<ArchBoundary>();
         var authoredIndex = 0;
-        foreach (var node in arch["boundaries"].AsArrayOrEmpty())
+        foreach (var node in boundaries)
         {
-            if (node is JsonObject boundary && BoundaryRect(boundary, authoredIndex, boxes, internalRoutes) is { } rect) bounds.Add(rect);
+            if (node is JsonObject boundary && BoundaryRect(boundary, authoredIndex, boxes, options, internalRoutes) is { } rect) bounds.Add(rect);
             authoredIndex++;
         }
-        return ContainNestedBoundaryFrames(bounds);
+        return ContainNestedBoundaryFrames(bounds, options);
     }
 
     BoundaryTitles ResolveBoundaryTitles(TitleScene scene, IReadOnlyList<Rect> connectionGeometry, List<ArchBoundary> rawBoundaries)

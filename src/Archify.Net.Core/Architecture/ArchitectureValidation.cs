@@ -440,7 +440,7 @@ public sealed partial class ArchitectureCompiler
                         remainingOverlapRouteProbes -= 1;
                         var ((x, y), box) = (placement.Pos, placement.Box);
                         // `{ ...box, pos: [x, y], x, y, cx, cy }`: the authored node stays the source; a movable box has a pos.
-                        var moved = new Box { Id = box.Id, X = x, Y = y, Width = box.Width, Height = box.Height, Source = box.Source, Brand = box.Brand };
+                        var moved = new Box { Id = box.Id, X = x, Y = y, Width = box.Width, Height = box.Height, Source = box.Source, Brand = box.Brand, ChannelRows = box.ChannelRows };
                         var boxes = components.Clone();
                         boxes.Set(box.Id, moved);
                         if (reflowAutoPositions)

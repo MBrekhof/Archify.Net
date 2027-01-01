@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Client Gateway",
+    "quality_profile": "showcase",
+    "output": "x.html"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web"
+    },
+    {
+      "id": "mobile",
+      "type": "frontend",
+      "label": "Mobile"
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "Gateway"
+    },
+    {
+      "id": "auth",
+      "type": "security",
+      "label": "Auth"
+    },
+    {
+      "id": "orders",
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Orders DB"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Clients",
+      "wraps": [
+        "web",
+        "mobile"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Backend",
+      "wraps": [
+        "auth",
+        "orders",
+        "db"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "gateway",
+      "label": "HTTPS"
+    },
+    {
+      "from": "mobile",
+      "to": "gateway",
+      "label": "HTTPS"
+    },
+    {
+      "from": "gateway",
+      "to": "auth",
+      "label": "Verify",
+      "variant": "emphasis"
+    },
+    {
+      "from": "gateway",
+      "to": "orders",
+      "label": "Route",
+      "variant": "emphasis"
+    },
+    {
+      "from": "auth",
+      "to": "orders",
+      "label": "Token",
+      "variant": "emphasis"
+    },
+    {
+      "from": "orders",
+      "to": "db",
+      "label": "Save",
+      "variant": "emphasis"
+    },
+    {
+      "from": "auth",
+      "to": "db",
+      "label": "Audit"
+    },
+    {
+      "from": "orders",
+      "to": "gateway",
+      "label": "Ack",
+      "variant": "dashed"
+    }
+  ]
+}

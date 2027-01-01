@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Event Fanout",
+    "output": "fanout.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "client",
+      "type": "external",
+      "label": "Client"
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "label": "Router"
+    },
+    {
+      "id": "audit",
+      "type": "backend",
+      "label": "Audit"
+    },
+    {
+      "id": "writer",
+      "type": "backend",
+      "label": "Dispatcher"
+    },
+    {
+      "id": "email",
+      "type": "messagebus",
+      "label": "Email"
+    },
+    {
+      "id": "sms",
+      "type": "messagebus",
+      "label": "SMS"
+    },
+    {
+      "id": "ledger",
+      "type": "database",
+      "label": "Ledger"
+    },
+    {
+      "id": "archive",
+      "type": "database",
+      "label": "Archive"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Alerts",
+      "wraps": [
+        "email",
+        "sms"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Stores",
+      "wraps": [
+        "ledger",
+        "archive"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "client",
+      "to": "router",
+      "label": "Submit",
+      "variant": "emphasis"
+    },
+    {
+      "from": "router",
+      "to": "writer",
+      "label": "Dispatch",
+      "variant": "emphasis"
+    },
+    {
+      "from": "router",
+      "to": "audit",
+      "label": "Log",
+      "variant": "emphasis"
+    },
+    {
+      "from": "writer",
+      "to": "email",
+      "label": "Send"
+    },
+    {
+      "from": "writer",
+      "to": "sms",
+      "label": "Text"
+    },
+    {
+      "from": "writer",
+      "to": "ledger",
+      "label": "Record"
+    },
+    {
+      "from": "writer",
+      "to": "archive",
+      "label": "Store"
+    },
+    {
+      "from": "audit",
+      "to": "ledger",
+      "label": "Verify"
+    },
+    {
+      "from": "audit",
+      "to": "archive",
+      "label": "Copy"
+    }
+  ]
+}

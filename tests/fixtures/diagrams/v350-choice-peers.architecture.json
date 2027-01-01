@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "h0",
+      "type": "backend",
+      "label": "Feature flags",
+      "sublabel": "gRPC, protobuf, mTLS",
+      "tag": "Commerce"
+    },
+    {
+      "id": "h1",
+      "type": "messagebus",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "a0",
+      "type": "security",
+      "label": "Queue"
+    },
+    {
+      "id": "a1",
+      "type": "database",
+      "label": "Orders"
+    },
+    {
+      "id": "a2",
+      "type": "database",
+      "label": "Audit log"
+    },
+    {
+      "id": "a3",
+      "type": "messagebus",
+      "label": "API Gateway",
+      "sublabel": "gRPC, protobuf, mTLS",
+      "tag": "Platform"
+    },
+    {
+      "id": "k0",
+      "type": "database",
+      "label": "Search index"
+    }
+  ],
+  "connections": [
+    {
+      "from": "h0",
+      "to": "a0",
+      "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+      "from": "h0",
+      "to": "a3",
+      "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service"
+    },
+    {
+      "from": "h1",
+      "to": "a0",
+      "label": "writes"
+    },
+    {
+      "from": "h1",
+      "to": "a2",
+      "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+      "from": "h1",
+      "to": "a3",
+      "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service",
+      "variant": "dashed"
+    },
+    {
+      "from": "a0",
+      "to": "k0",
+      "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service"
+    },
+    {
+      "from": "a1",
+      "to": "k0",
+      "label": "HTTPS"
+    },
+    {
+      "from": "a2",
+      "to": "k0",
+      "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+      "from": "h0",
+      "to": "h1",
+      "label": "publishes order events"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Clients 0",
+      "wraps": [
+        "h0",
+        "h1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Core 1",
+      "wraps": [
+        "a0",
+        "a1",
+        "a2",
+        "a3",
+        "k0"
+      ]
+    }
+  ]
+}

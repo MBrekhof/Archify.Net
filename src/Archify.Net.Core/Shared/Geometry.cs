@@ -46,6 +46,8 @@ public sealed class Box
     public required JsonObject Source { get; init; }
     public ResolvedBrand? Brand { get; set; }
     public JsonObject? Relation { get; set; }
+    // `channelRows`: wrapped rows measured at display size (layered-text.mjs stackCardRows); they replace the fitted rows.
+    public CardLayout? ChannelRows { get; set; }
 }
 
 // A relationship label record: `{ relation, relationIndex, label, x, y, width, height, lx, ly }` (render-architecture.mjs:169-180).

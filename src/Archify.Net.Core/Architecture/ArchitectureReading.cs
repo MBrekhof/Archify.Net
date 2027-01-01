@@ -9,9 +9,9 @@ static class ArchitectureReading
     public const double TitleFloor = 12, DetailFloor = 10;   // ARCHITECTURE_TEXT_FLOOR
 
     // Reserve the reader margins, title and controls before using document scroll.
-    static readonly double AreaWidth = DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Width
+    public static readonly double AreaWidth = DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Width
         - DesktopReadability.DECLARED_WIDE_REFERENCE_BODY_HORIZONTAL_PX - DesktopReadability.DECLARED_WIDE_REFERENCE_DIAGRAM_HORIZONTAL_PX;
-    static readonly double AreaHeight = DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height - 160;
+    public static readonly double AreaHeight = DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height - 160;
 
     // Convert the desktop display budget back into SVG units.
     public static ReadingFonts? Fonts(double[] viewBox, bool isFixed)
@@ -37,7 +37,7 @@ static class ArchitectureReading
     // Never enlarge a fixed-baseline row past its card border or adjacent row.
     public static CardLayout Card(Box card, CardLayout layout, ReadingFonts fonts)
     {
-        if (card.Source["size"].Truthy()) return layout;
+        if (card.ChannelRows is not null || card.Source["size"].Truthy()) return layout;
         var (title, sublabel, tag) = (layout.Rows.Title, layout.Rows.Sublabel, layout.Rows.Tag);
         // ponytail: architecture cards have no step row; the class and erd cards that do never come here.
         var rows = new[] { title, sublabel, tag }.OfType<CardRow>().Where(row => row.Parts is null && double.IsFinite(row.Y)).ToList();

@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c0",
+      "type": "backend",
+      "label": "Session store",
+      "tag": "Data"
+    },
+    {
+      "id": "c1",
+      "type": "frontend",
+      "label": "Billing worker"
+    },
+    {
+      "id": "s0",
+      "type": "database",
+      "label": "Orders"
+    },
+    {
+      "id": "s1",
+      "type": "frontend",
+      "label": "Ledger",
+      "tag": "Data"
+    },
+    {
+      "id": "s2",
+      "type": "cloud",
+      "label": "Feature flags",
+      "sublabel": "handles retries and dead letters",
+      "tag": "Payments"
+    },
+    {
+      "id": "s3",
+      "type": "security",
+      "label": "Queue",
+      "tag": "Commerce"
+    },
+    {
+      "id": "o0",
+      "type": "database",
+      "label": "Notification service"
+    },
+    {
+      "id": "o1",
+      "type": "frontend",
+      "label": "Payment orchestration"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "s0"
+    },
+    {
+      "from": "c1",
+      "to": "s1"
+    },
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "token exchange",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "label": "publishes order events",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s3",
+      "to": "o0",
+      "label": "enqueue"
+    },
+    {
+      "from": "s1",
+      "to": "o1",
+      "label": "publishes order events"
+    },
+    {
+      "from": "s1",
+      "to": "c0",
+      "label": "HTTPS",
+      "variant": "dashed"
+    },
+    {
+      "from": "s3",
+      "to": "s2"
+    },
+    {
+      "from": "s1",
+      "to": "s0",
+      "label": "gRPC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s2",
+      "to": "s0"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Clients 0",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2",
+        "s3"
+      ]
+    }
+  ]
+}

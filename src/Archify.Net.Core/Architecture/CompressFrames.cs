@@ -82,7 +82,7 @@ static class CompressFrames
             compact.Set(id, new Box
             {
                 Id = box.Id, X = box.X, Y = box.Y, Width = Math.Min(box.Width, 4 * Math.Ceiling(target / 4)), Height = 74,
-                Cx = box.Cx, Cy = box.Cy, Source = c, Brand = box.Brand, Relation = box.Relation,
+                Cx = box.Cx, Cy = box.Cy, Source = c, Brand = box.Brand, Relation = box.Relation, ChannelRows = box.ChannelRows,
             });
         }
         var variants = new List<(double Score, JsMap<string, GridCell> Positions)>();

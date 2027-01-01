@@ -56,11 +56,13 @@ Updated 2026-12-31 (after PORT-056): **PORT-057 (C8: architecture adaptive grid)
 
 Updated 2026-12-31 (after PORT-057): **PORT-058 (C9: architecture `layout.mode: auto`)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-058): **PORT-059 (C10: architecture `auto` at showcase)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-059 (C10: `auto` at showcase: the chooser, text and frame channels) is next**, on `repin-350`. The cards C10, C13, C14, C17 and
+- **PORT-060 (C11: ERD) is next**, on `repin-350`. The cards C11, C13, C14, C17 and
   C19 do not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
@@ -70,6 +72,17 @@ Updated 2026-12-31 (after PORT-057): **PORT-058 (C9: architecture `layout.mode: 
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+
+## State: PORT-059 (2027-01-01)
+
+- **The branch is red by design: 1125 of 9395 tests** (without the Browser category). No test that was green turned red. The
+  architecture renderer is complete; its red rows that are left are CLI and guide rows (PORT-065).
+- `ArchitectureChoice` runs the proposals of `LayeredPlacement.Plans` and then the compiler strategies, and keeps the cheapest drawing that
+  passes the checker. A prepared proposal has its own router (`plannedRoutes`); `router` is null there.
+- **Use `DistinctBy` or an indexer before `ToDictionary` on card ids**: a repeated id reaches the planners, and validation reports it later.
+  PORT-058 and PORT-059 both had this mistake. ERD and class planners will see the same input.
+- Some showcase drawings take the port up to twice as long as Node (9.3 s against 4.9 s for `v350-477ac1`, on a busy computer); the time is
+  spread over the router and the label search.
 
 ## State: PORT-058 (2026-12-31)
 

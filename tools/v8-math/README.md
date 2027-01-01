@@ -1,6 +1,6 @@
 # tools/v8-math
 
-`gen.mjs` captures V8's `Math.sin`, `Math.cos`, `Math.acos`, `Math.atan2`, `Math.log10` and `**` as IEEE-754 bit
+`gen.mjs` captures V8's `Math.sin`, `Math.cos`, `Math.acos`, `Math.atan2`, `Math.log10`, `Math.exp` and `**` as IEEE-754 bit
 patterns, so that `JsMathTests` can check `JsMath` (src/Archify.Net.Core/Js/JsMath.cs) bit for bit.
 
 - `node tools/v8-math/gen.mjs --fixture` writes `tests/fixtures/js/v8-math.json`, which is committed (minted on Windows with Node 24.12.0). It holds chart

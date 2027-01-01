@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "s0",
+      "type": "cloud",
+      "label": "order-events.replayer.v2",
+      "sublabel": "reads · writes · replays reads"
+    },
+    {
+      "id": "s1",
+      "type": "cloud",
+      "label": "order-events.replayer.v2",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "s2",
+      "type": "messagebus",
+      "label": "order-events.replayer.v2",
+      "tag": "Commerce"
+    },
+    {
+      "id": "s3",
+      "type": "messagebus",
+      "label": "Identity and access policy decision point",
+      "sublabel": "Node.js, TypeScript, Redis cache POST /orders"
+    },
+    {
+      "id": "s4",
+      "type": "frontend",
+      "label": "API Gateway",
+      "sublabel": "Node.js, TypeScript, Redis cache enqueue",
+      "tag": "Data"
+    }
+  ],
+  "connections": [
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "writes"
+    },
+    {
+      "from": "s1",
+      "to": "s2",
+      "label": "reads"
+    },
+    {
+      "from": "s2",
+      "to": "s3",
+      "label": "gRPC"
+    },
+    {
+      "from": "s3",
+      "to": "s4",
+      "label": "gRPC"
+    }
+  ]
+}

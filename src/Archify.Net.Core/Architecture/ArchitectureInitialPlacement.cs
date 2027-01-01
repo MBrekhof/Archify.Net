@@ -344,8 +344,8 @@ public sealed partial class ArchitectureCompiler
         static bool Truthy(double value) => value != 0 && !double.IsNaN(value);
     }
 
-    // layered-placement.mjs#automaticGeometry(arch).
-    static bool AutomaticGeometry(JsonObject arch) =>
+    // layered-placement.mjs#automaticGeometry(arch, allowOffsets).
+    internal static bool AutomaticGeometry(JsonObject arch, bool allowOffsets = false) =>
         arch["layout"].Str("mode") == "auto" && !arch["meta"]!["viewBox"].Truthy()
         && ((JsonObject)arch["layout"]!).All(entry => entry.Key == "mode")
         && !arch["boundaries"].AsArrayOrEmpty().Any(frame => ((JsonObject)frame!).ContainsKey("pad"))
@@ -353,7 +353,7 @@ public sealed partial class ArchitectureCompiler
             && (c["pos"].Truthy() || c["size"].Truthy() || c.ContainsKey("row") || c.ContainsKey("col")))
         && arch["connections"].AsArrayOrEmpty().All(node => node is JsonObject e && HasAutomaticRouteGeometry(e)
             && new[] { "fromSide", "toSide" }.All(key => !e[key].Truthy() || e.Str(key) == "auto")
-            && !new[] { "width", "labelAt", "labelSegment" }.Any(e.ContainsKey) && !Geometry.HasAuthoredLabelPlacement(e));
+            && !new[] { "width", "labelAt", "labelSegment" }.Any(e.ContainsKey) && (allowOffsets || !Geometry.HasAuthoredLabelPlacement(e)));
 
     // fixedCanvasComposition's `passing` and `fewestErrors` entries.
     sealed record CanvasAssessment(ArchScene Scene, Router Candidate, int Errors);

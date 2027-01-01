@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "a0",
+      "type": "messagebus",
+      "label": "Notification service"
+    },
+    {
+      "id": "a1",
+      "type": "frontend",
+      "label": "Feature flags"
+    },
+    {
+      "id": "b0",
+      "type": "backend",
+      "label": "Customer notification orchestration service",
+      "tag": "Data"
+    },
+    {
+      "id": "b1",
+      "type": "external",
+      "label": "Search index",
+      "sublabel": "packages/core/src/index.ts",
+      "tag": "Data"
+    },
+    {
+      "id": "b2",
+      "type": "database",
+      "label": "Search index",
+      "sublabel": "reads · writes · replays Verify"
+    },
+    {
+      "id": "d0",
+      "type": "messagebus",
+      "label": "Payment orchestration",
+      "tag": "Platform"
+    },
+    {
+      "id": "d1",
+      "type": "external",
+      "label": "Auth",
+      "tag": "Platform"
+    },
+    {
+      "id": "d2",
+      "type": "cloud",
+      "label": "Cross-region reconciliation worker",
+      "sublabel": "PostgreSQL 16"
+    },
+    {
+      "id": "e0",
+      "type": "frontend",
+      "label": "Queue"
+    }
+  ],
+  "connections": [
+    {
+      "from": "a1",
+      "to": "b0",
+      "label": "writes"
+    },
+    {
+      "from": "a1",
+      "to": "b1",
+      "label": "POST /orders"
+    },
+    {
+      "from": "a1",
+      "to": "b2",
+      "label": "Verify"
+    },
+    {
+      "from": "b1",
+      "to": "d0",
+      "label": "token exchange"
+    },
+    {
+      "from": "b0",
+      "to": "d1",
+      "label": "JSON"
+    },
+    {
+      "from": "b0",
+      "to": "d2",
+      "label": "writes"
+    },
+    {
+      "from": "d1",
+      "to": "e0"
+    },
+    {
+      "from": "b0",
+      "to": "a1",
+      "label": "TLS 5432",
+      "variant": "dashed"
+    },
+    {
+      "from": "b0",
+      "to": "b1",
+      "label": "Verify"
+    },
+    {
+      "from": "b1",
+      "to": "b2",
+      "label": "publishes order events"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Private subnet 0",
+      "wraps": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Clients 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "b2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Core 2",
+      "wraps": [
+        "d0",
+        "d1",
+        "d2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Edge zone 3",
+      "wraps": [
+        "e0"
+      ]
+    }
+  ]
+}

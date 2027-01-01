@@ -15,8 +15,8 @@ sealed record LayerCard(Box Box, double Rank)
 }
 
 // layered-routing.mjs at v3.5.0: ports, paths and captions of all relationships planned together on rows of cards. The
-// adaptive grid calls it with `grid: true`. The tiers of `layout.mode: auto` (PORT-059) call it without; the branches for
-// them are here, but frameBounds and labelStation come with that card.
+// adaptive grid calls it with `grid: true`. The tiers of `layout.mode: auto` (LayeredPlacement) call it without, and pass
+// their own measured frames.
 static class LayeredRouting
 {
     const double OuterGap = 24;
@@ -592,7 +592,7 @@ static class LayeredRouting
             var (a, b) = (boxes.Get(edge.Str("from")!)!, boxes.Get(edge.Str("to")!)!);
             var span = Math.Abs(b.Cx - a.Cx) - a.Width;
             var narrow = span < 142;
-            var label = stations.Get(edge);
+            var label = stations.Get(edge) ?? LayeredText.LabelStation(edge, !narrow && span < 204 ? span : 0);
             // Even a wide gutter can lose both side slots to the frame rims.
             // Reserve aligned request and reply captions on their own shafts.
             var tightRow = a.Cy == b.Cy && (grid || narrow || entries.Any(f => f.Wraps(a.Id) != f.Wraps(b.Id)));

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "h0",
+      "type": "external",
+      "label": "Web app"
+    },
+    {
+      "id": "a0",
+      "type": "messagebus",
+      "label": "Search index"
+    },
+    {
+      "id": "a1",
+      "type": "database",
+      "label": "Session store"
+    },
+    {
+      "id": "a2",
+      "type": "cloud",
+      "label": "CDN",
+      "sublabel": "handles retries and dead letters",
+      "tag": "Payments"
+    },
+    {
+      "id": "a3",
+      "type": "frontend",
+      "label": "Ledger"
+    },
+    {
+      "id": "a4",
+      "type": "frontend",
+      "label": "Notification service",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "a5",
+      "type": "frontend",
+      "label": "Audit log",
+      "sublabel": "Node.js, TypeScript, Redis cache Verify"
+    },
+    {
+      "id": "a6",
+      "type": "external",
+      "label": "Customer notification orchestration service",
+      "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+      "id": "b0",
+      "type": "backend",
+      "label": "Audit log"
+    },
+    {
+      "id": "b1",
+      "type": "backend",
+      "label": "API Gateway"
+    },
+    {
+      "id": "c0",
+      "type": "backend",
+      "label": "CDN"
+    },
+    {
+      "id": "c1",
+      "type": "messagebus",
+      "label": "Notification service",
+      "tag": "Payments"
+    }
+  ],
+  "connections": [
+    {
+      "from": "a0",
+      "to": "h0"
+    },
+    {
+      "from": "h0",
+      "to": "a1",
+      "label": "publishes order events"
+    },
+    {
+      "from": "h0",
+      "to": "a2",
+      "variant": "emphasis"
+    },
+    {
+      "from": "h0",
+      "to": "a3",
+      "label": "gRPC"
+    },
+    {
+      "from": "h0",
+      "to": "a4",
+      "label": "Verify"
+    },
+    {
+      "from": "h0",
+      "to": "a5"
+    },
+    {
+      "from": "h0",
+      "to": "a6",
+      "label": "POST /orders"
+    },
+    {
+      "from": "h0",
+      "to": "b0"
+    },
+    {
+      "from": "h0",
+      "to": "b1",
+      "label": "POST /orders"
+    },
+    {
+      "from": "c0",
+      "to": "h0"
+    },
+    {
+      "from": "c1",
+      "to": "h0"
+    }
+  ]
+}

@@ -54,7 +54,7 @@ static class HubTrunks
                 moved.Set(group[i], new Box
                 {
                     Id = box.Id, X = x, Y = y, Width = width, Height = heights[i], Cx = x + width / 2, Cy = y + heights[i] / 2,
-                    Source = box.Source, Brand = box.Brand, Relation = box.Relation,
+                    Source = box.Source, Brand = box.Brand, Relation = box.Relation, ChannelRows = box.ChannelRows,
                 });
                 y += heights[i] + gap;
             }
@@ -201,7 +201,7 @@ static class HubTrunks
                 oriented.Set(id, new Box
                 {
                     Id = b.Id, X = b.Y, Y = b.X, Width = b.Height, Height = b.Width, Cx = b.Cy, Cy = b.Cx,
-                    Source = b.Source, Brand = b.Brand, Relation = b.Relation,
+                    Source = b.Source, Brand = b.Brand, Relation = b.Relation, ChannelRows = b.ChannelRows,
                 });
         }
         var peer = oriented.Get(first.Id)!;

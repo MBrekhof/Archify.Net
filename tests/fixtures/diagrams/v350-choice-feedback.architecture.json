@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "frontend",
+      "label": "Session store",
+      "tag": "Commerce"
+    },
+    {
+      "id": "m1",
+      "type": "security",
+      "label": "Orders",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "m2",
+      "type": "frontend",
+      "label": "Billing worker"
+    },
+    {
+      "id": "m3",
+      "type": "cloud",
+      "label": "Web app",
+      "sublabel": "handles retries and dead letters"
+    },
+    {
+      "id": "m4",
+      "type": "cloud",
+      "label": "Billing worker",
+      "sublabel": "Node.js, TypeScript, Redis cache enqueue"
+    },
+    {
+      "id": "t0",
+      "type": "messagebus",
+      "label": "Orders",
+      "sublabel": "packages/core/src/index.ts"
+    },
+    {
+      "id": "t1",
+      "type": "cloud",
+      "label": "Orders"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "TLS 5432",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "Verify",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "token exchange",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "Verify",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m4",
+      "to": "m1",
+      "label": "HTTPS",
+      "variant": "dashed"
+    },
+    {
+      "from": "m1",
+      "to": "t0",
+      "label": "token exchange"
+    },
+    {
+      "from": "m2",
+      "to": "t0",
+      "label": "token exchange"
+    },
+    {
+      "from": "m3",
+      "to": "t0",
+      "label": "token exchange"
+    },
+    {
+      "from": "m3",
+      "to": "t1",
+      "label": "token exchange"
+    },
+    {
+      "from": "m2",
+      "to": "t1",
+      "label": "JSON"
+    },
+    {
+      "from": "m3",
+      "to": "m0",
+      "label": "reads",
+      "variant": "dashed"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Workers 0",
+      "wraps": [
+        "m1",
+        "m2",
+        "m3"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Workers 1",
+      "wraps": [
+        "t0",
+        "t1"
+      ]
+    }
+  ]
+}

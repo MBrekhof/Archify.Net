@@ -9,6 +9,9 @@ public sealed record ChannelMeasure(double Width, double Height, IReadOnlyList<s
 // The corner a route leaves or enters a card by when its side is full (stacked-routes.mjs fanPorts).
 public sealed record ChannelTurn(double Inset, int Dy);
 
+// The top or bottom of a card an outer port of a wrapped layout is folded to (architecture-channels.mjs fitPorts).
+public sealed record ChannelCorner(double X, int Direction);
+
 public sealed class ChannelTrack(JsonObject edge, ChannelMeasure measure)
 {
     public JsonObject Edge { get; } = edge;
@@ -31,6 +34,8 @@ public sealed class ChannelTrack(JsonObject edge, ChannelMeasure measure)
     public double End { get; set; }
     public ChannelTurn? StartTurn { get; set; }
     public ChannelTurn? EndTurn { get; set; }
+    public ChannelCorner? StartCorner { get; set; }
+    public ChannelCorner? EndCorner { get; set; }
 
     public string From => Edge.Str("from")!;
     public string To => Edge.Str("to")!;

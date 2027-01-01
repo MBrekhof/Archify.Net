@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "g0",
+      "type": "messagebus",
+      "label": "API Gateway"
+    },
+    {
+      "id": "g1",
+      "type": "frontend",
+      "label": "Search index",
+      "tag": "Data"
+    },
+    {
+      "id": "s1",
+      "type": "messagebus",
+      "label": "Feature flags"
+    },
+    {
+      "id": "s0",
+      "type": "frontend",
+      "label": "Identity and access policy decision point"
+    },
+    {
+      "id": "c0",
+      "type": "messagebus",
+      "label": "Search index",
+      "sublabel": "PostgreSQL 16"
+    },
+    {
+      "id": "x0",
+      "type": "database",
+      "label": "Search index"
+    },
+    {
+      "id": "x1",
+      "type": "security",
+      "label": "Billing worker"
+    },
+    {
+      "id": "t0",
+      "type": "backend",
+      "label": "CDN",
+      "sublabel": "handles retries and dead letters HTTPS",
+      "tag": "Commerce"
+    },
+    {
+      "id": "c1",
+      "type": "external",
+      "label": "Billing worker"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "g1",
+      "label": "enqueue",
+      "variant": "emphasis"
+    },
+    {
+      "from": "c1",
+      "to": "g1",
+      "label": "TLS 5432",
+      "variant": "dashed"
+    },
+    {
+      "from": "g0",
+      "to": "s1"
+    },
+    {
+      "from": "g1",
+      "to": "s0",
+      "label": "TLS 5432",
+      "variant": "emphasis"
+    },
+    {
+      "from": "s0",
+      "to": "t0",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "s1",
+      "to": "x0",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "s1",
+      "to": "x1",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "s1",
+      "to": "c1",
+      "label": "Verify",
+      "variant": "dashed"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Edge zone 0",
+      "wraps": [
+        "s0",
+        "s1"
+      ]
+    }
+  ]
+}

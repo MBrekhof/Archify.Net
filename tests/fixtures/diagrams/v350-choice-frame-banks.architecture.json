@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "a0",
+      "type": "backend",
+      "label": "Ledger",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "a1",
+      "type": "backend",
+      "label": "Billing worker",
+      "sublabel": "gRPC, protobuf, mTLS",
+      "tag": "Payments"
+    },
+    {
+      "id": "a2",
+      "type": "security",
+      "label": "Web app",
+      "tag": "Platform"
+    },
+    {
+      "id": "b0",
+      "type": "messagebus",
+      "label": "CDN"
+    },
+    {
+      "id": "b1",
+      "type": "frontend",
+      "label": "Auth",
+      "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+      "id": "d0",
+      "type": "cloud",
+      "label": "API Gateway",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "d1",
+      "type": "messagebus",
+      "label": "Payment orchestration",
+      "tag": "Commerce"
+    },
+    {
+      "id": "d2",
+      "type": "database",
+      "label": "Notification service",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "e0",
+      "type": "security",
+      "label": "Orders"
+    },
+    {
+      "id": "e1",
+      "type": "frontend",
+      "label": "Ledger",
+      "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+      "id": "e2",
+      "type": "database",
+      "label": "Payment orchestration"
+    },
+    {
+      "id": "o0",
+      "type": "cloud",
+      "label": "Orders",
+      "sublabel": "eu-west-1 | eu-central-1"
+    }
+  ],
+  "connections": [
+    {
+      "from": "b0",
+      "to": "d1",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "d0",
+      "to": "e0",
+      "label": "HTTPS"
+    },
+    {
+      "from": "d0",
+      "to": "e2",
+      "label": "HTTPS"
+    },
+    {
+      "from": "b1",
+      "to": "a2",
+      "label": "POST /orders",
+      "variant": "dashed"
+    },
+    {
+      "from": "a1",
+      "to": "b1"
+    },
+    {
+      "from": "b0",
+      "to": "b1",
+      "variant": "emphasis"
+    },
+    {
+      "from": "b1",
+      "to": "d0",
+      "label": "reads"
+    },
+    {
+      "from": "b1",
+      "to": "d2",
+      "label": "publishes order events",
+      "variant": "dashed"
+    },
+    {
+      "from": "e1",
+      "to": "d1",
+      "label": "reads"
+    },
+    {
+      "from": "a1",
+      "to": "b0",
+      "label": "Verify"
+    },
+    {
+      "from": "d0",
+      "to": "e1",
+      "label": "writes"
+    },
+    {
+      "from": "o0",
+      "to": "a0",
+      "label": "POST /orders"
+    },
+    {
+      "from": "b0",
+      "to": "e1",
+      "label": "POST /orders"
+    },
+    {
+      "from": "b0",
+      "to": "a1",
+      "label": "enqueue",
+      "variant": "dashed"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Core 0",
+      "wraps": [
+        "a0",
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Core 1",
+      "wraps": [
+        "b0",
+        "b1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Data plane 2",
+      "wraps": [
+        "d0",
+        "d1",
+        "d2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Workers 3",
+      "wraps": [
+        "e0",
+        "e1",
+        "e2"
+      ]
+    }
+  ]
+}

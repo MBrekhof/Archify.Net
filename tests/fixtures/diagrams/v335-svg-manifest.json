@@ -2016,6 +2016,174 @@
     "card": "v350 C10"
   },
   {
+    "name": "v350-choice-text-channels.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-text-channels.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-text-channels.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-three-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-three-frames.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-three-frames.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-wide-card.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-wide-card.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-wide-card.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-tiers.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-tiers.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-tiers.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-facing-banks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-facing-banks.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-facing-banks.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-folded-tiers.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-folded-tiers.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-folded-tiers.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-feedback.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-feedback.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-feedback.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-frame-path.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-frame-path.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-frame-path.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-feedback-rows.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-feedback-rows.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-feedback-rows.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-packed-siblings.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-packed-siblings.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-packed-siblings.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-tier-rows.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-tier-rows.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-tier-rows.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-entries.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-entries.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-entries.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-frame-banks.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-frame-banks.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-frame-banks.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-peers.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-peers.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-peers.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-frame-rows.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-frame-rows.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-frame-rows.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-long-text.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-long-text.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-long-text.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-frame-order.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-frame-order.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-frame-order.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-peer-columns.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-peer-columns.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-peer-columns.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-hub-frames.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-hub-frames.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-hub-frames.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-busy.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-busy.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-busy.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-feedback-side.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-feedback-side.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-feedback-side.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-compact-tiers.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-compact-tiers.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-compact-tiers.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-event-fanout.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-event-fanout.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-event-fanout.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
+    "name": "v350-choice-entry-row.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-entry-row.architecture.json",
+    "svg": "tests/goldens/v350-svg/choice-entry-row.architecture.svg",
+    "card": "v350 C10"
+  },
+  {
     "name": "v350-6f75ea.erd",
     "type": "erd",
     "input": "tests/fixtures/diagrams/v350-6f75ea.erd.json",

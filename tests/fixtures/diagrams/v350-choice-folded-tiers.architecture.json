@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c0",
+      "type": "database",
+      "label": "order-events.replayer.v2"
+    },
+    {
+      "id": "c1",
+      "type": "frontend",
+      "label": "Identity and access policy decision point",
+      "sublabel": "PostgreSQL 16"
+    },
+    {
+      "id": "g0",
+      "type": "backend",
+      "label": "Customer notification orchestration service",
+      "tag": "Platform"
+    },
+    {
+      "id": "g1",
+      "type": "external",
+      "label": "API Gateway",
+      "sublabel": "Node.js, TypeScript, Redis cache gRPC",
+      "tag": "Data"
+    },
+    {
+      "id": "s0",
+      "type": "database",
+      "label": "Customer notification orchestration service"
+    },
+    {
+      "id": "s1",
+      "type": "frontend",
+      "label": "CDN"
+    },
+    {
+      "id": "s2",
+      "type": "messagebus",
+      "label": "Billing worker"
+    },
+    {
+      "id": "t0",
+      "type": "messagebus",
+      "label": "order-events.replayer.v2",
+      "sublabel": "handles retries and dead letters publishes order events"
+    },
+    {
+      "id": "x0",
+      "type": "database",
+      "label": "Feature flags"
+    },
+    {
+      "id": "x1",
+      "type": "messagebus",
+      "label": "Identity and access policy decision point",
+      "tag": "Data"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "g0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "c1",
+      "to": "g1"
+    },
+    {
+      "from": "g0",
+      "to": "s0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "g0",
+      "to": "s1",
+      "label": "JSON"
+    },
+    {
+      "from": "g0",
+      "to": "s2"
+    },
+    {
+      "from": "g1",
+      "to": "s0",
+      "label": "token exchange",
+      "variant": "emphasis"
+    },
+    {
+      "from": "g1",
+      "to": "s1",
+      "variant": "security"
+    },
+    {
+      "from": "g1",
+      "to": "s2",
+      "label": "reads"
+    },
+    {
+      "from": "s0",
+      "to": "t0"
+    },
+    {
+      "from": "s1",
+      "to": "x0",
+      "label": "Verify"
+    },
+    {
+      "from": "s2",
+      "to": "x1",
+      "label": "JSON"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Edge zone 0",
+      "wraps": [
+        "s0",
+        "s1",
+        "s2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Clients 1",
+      "wraps": [
+        "t0"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Component ids must be unique.",
+    "subject": {
+      "diagramType": "architecture",
+      "path": "/components/5/id"
+    },
+    "evidence": {
+      "duplicateId": "web",
+      "firstPath": "/components/0/id",
+      "duplicatePath": "/components/5/id"
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "architecture/component-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"PostgreSQL 16 primary cluster with streaming read replicas and WAL archival\" needs ~275px at the 6px legible minimum, but component \"api\" provides 244px — shorten the sublabel or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "api"
+    },
+    "evidence": {
+      "text": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 275,
+      "availableWidthPx": 244
+    },
+    "supportedFixes": [
+      "shorten component \"api\" sublabel \"PostgreSQL 16 primary cluster with streaming read replicas and WAL archival\" while preserving its meaning",
+      "or widen component \"api\" so the sublabel keeps at least 275px of text width at the 6px legible minimum"
+    ]
+  },
+  {
+    "code": "architecture/component-sublabel-overflow",
+    "severity": "error",
+    "message": "Sublabel \"PostgreSQL 16 primary cluster with streaming read replicas and WAL archival\" needs ~275px at the 6px legible minimum, but component \"db\" provides 244px — shorten the sublabel or widen size.",
+    "subject": {
+      "diagramType": "architecture",
+      "nodeId": "db"
+    },
+    "evidence": {
+      "text": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival",
+      "minimumFontPx": 6,
+      "requiredWidthPx": 275,
+      "availableWidthPx": 244
+    },
+    "supportedFixes": [
+      "shorten component \"db\" sublabel \"PostgreSQL 16 primary cluster with streaming read replicas and WAL archival\" while preserving its meaning",
+      "or widen component \"db\" so the sublabel keeps at least 275px of text width at the 6px legible minimum"
+    ]
+  }
+]

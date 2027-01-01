@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "backend",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "m1",
+      "type": "backend",
+      "label": "Cross-region reconciliation worker",
+      "sublabel": "Node.js, TypeScript, Redis cache reads"
+    },
+    {
+      "id": "m2",
+      "type": "database",
+      "label": "order-events.replayer.v2",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "m3",
+      "type": "messagebus",
+      "label": "Notification service",
+      "tag": "Data"
+    },
+    {
+      "id": "m4",
+      "type": "frontend",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "m5",
+      "type": "messagebus",
+      "label": "Auth",
+      "sublabel": "handles retries and dead letters"
+    },
+    {
+      "id": "t0",
+      "type": "database",
+      "label": "CDN"
+    },
+    {
+      "id": "t1",
+      "type": "database",
+      "label": "Customer notification orchestration service"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "reads",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "HTTPS",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m3",
+      "to": "m4",
+      "label": "POST /orders",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m4",
+      "to": "m5",
+      "label": "JSON",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m5",
+      "to": "m1",
+      "label": "publishes order events",
+      "variant": "dashed"
+    },
+    {
+      "from": "m1",
+      "to": "t0",
+      "label": "publishes order events"
+    },
+    {
+      "from": "m3",
+      "to": "t0",
+      "label": "TLS 5432",
+      "variant": "security"
+    },
+    {
+      "from": "m4",
+      "to": "t0",
+      "label": "token exchange"
+    },
+    {
+      "from": "m5",
+      "to": "t0",
+      "label": "POST /orders"
+    },
+    {
+      "from": "m2",
+      "to": "t1",
+      "label": "POST /orders"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Workers 0",
+      "wraps": [
+        "t0",
+        "t1"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "m0",
+      "type": "security",
+      "label": "Notification service"
+    },
+    {
+      "id": "m1",
+      "type": "frontend",
+      "label": "Search index",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "m2",
+      "type": "external",
+      "label": "Auth"
+    },
+    {
+      "id": "m3",
+      "type": "database",
+      "label": "Notification service",
+      "sublabel": "PostgreSQL 16",
+      "tag": "Data"
+    },
+    {
+      "id": "t0",
+      "type": "external",
+      "label": "Session store",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "t1",
+      "type": "cloud",
+      "label": "Notification service"
+    }
+  ],
+  "connections": [
+    {
+      "from": "m0",
+      "to": "m1",
+      "label": "publishes order events",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m1",
+      "to": "m2",
+      "label": "reads",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m2",
+      "to": "m3",
+      "label": "gRPC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "m3",
+      "to": "m0",
+      "label": "writes",
+      "variant": "dashed"
+    },
+    {
+      "from": "m0",
+      "to": "t1",
+      "label": "POST /orders"
+    },
+    {
+      "from": "m1",
+      "to": "t1",
+      "label": "writes"
+    },
+    {
+      "from": "m3",
+      "to": "t0",
+      "label": "JSON"
+    },
+    {
+      "from": "m2",
+      "to": "t1",
+      "label": "enqueue"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Private subnet 0",
+      "wraps": [
+        "m0",
+        "m1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 1",
+      "wraps": [
+        "m2",
+        "m3"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 2",
+      "wraps": [
+        "t0",
+        "t1"
+      ]
+    }
+  ]
+}

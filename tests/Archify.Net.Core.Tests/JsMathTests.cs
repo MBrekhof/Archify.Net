@@ -11,7 +11,7 @@ public class JsMathTests(Xunit.Abstractions.ITestOutputHelper output)
     static double Call(string fn, double a, double b) => fn switch
     {
         "sin" => JsMath.Sin(a), "cos" => JsMath.Cos(a), "acos" => JsMath.Acos(a), "atan2" => JsMath.Atan2(a, b),
-        "log10" => JsMath.Log10(a), "pow" or "pow-sample" => JsMath.Pow(a, b), _ => throw new ArgumentException(fn),
+        "log10" => JsMath.Log10(a), "exp" => JsMath.Exp(a), "pow" or "pow-sample" => JsMath.Pow(a, b), _ => throw new ArgumentException(fn),
     };
 
     // Returns (cases of fn, differences as "fn(in) v8=… got=…"). NaN payloads are unobservable in JS, so NaN matches NaN.
@@ -33,7 +33,7 @@ public class JsMathTests(Xunit.Abstractions.ITestOutputHelper output)
         return (total, diffs);
     }
 
-    public static TheoryData<string> Fns => new() { "sin", "cos", "acos", "atan2", "log10", "pow" };
+    public static TheoryData<string> Fns => new() { "sin", "cos", "acos", "atan2", "log10", "pow", "exp" };
 
     [Theory, MemberData(nameof(Fns))]
     public void Matches_V8_bit_for_bit(string fn)
@@ -46,7 +46,7 @@ public class JsMathTests(Xunit.Abstractions.ITestOutputHelper output)
     // Dev-time 1,000,000-case run: `node tools/v8-math/gen.mjs --full 1000000`, then `dotnet test --filter JsMathFull`.
     // xunit 2 has no dynamic skip: without the git-ignored file this returns early (the plan's one allowed skip).
     // "pow-sample" (random non-integer exponents, outside what Pele reaches) is informational: its count is printed only.
-    public static TheoryData<string> FullFns => new() { "sin", "cos", "acos", "atan2", "log10", "pow", "pow-sample" };
+    public static TheoryData<string> FullFns => new() { "sin", "cos", "acos", "atan2", "log10", "pow", "exp", "pow-sample" };
     [Theory, MemberData(nameof(FullFns)), Trait("Category", "Dev")]
     public void JsMathFull_matches_V8_bit_for_bit(string fn)
     {

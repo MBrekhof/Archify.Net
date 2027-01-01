@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "s0",
+      "type": "external",
+      "label": "order-events.replayer.v2"
+    },
+    {
+      "id": "s7",
+      "type": "frontend",
+      "label": "CDN"
+    },
+    {
+      "id": "s1",
+      "type": "backend",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "s3",
+      "type": "backend",
+      "label": "Search index",
+      "tag": "Platform"
+    },
+    {
+      "id": "s6",
+      "type": "database",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "s5",
+      "type": "cloud",
+      "label": "Identity and access policy decision point",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "s4",
+      "type": "security",
+      "label": "Identity and access policy decision point",
+      "sublabel": "eu-west-1 | eu-central-1",
+      "tag": "Platform"
+    },
+    {
+      "id": "s2",
+      "type": "external",
+      "label": "Cross-region reconciliation worker",
+      "tag": "Payments"
+    }
+  ],
+  "connections": [
+    {
+      "from": "s1",
+      "to": "s0",
+      "label": "POST /orders"
+    },
+    {
+      "from": "s2",
+      "to": "s0"
+    },
+    {
+      "from": "s3",
+      "to": "s0"
+    },
+    {
+      "from": "s4",
+      "to": "s0",
+      "label": "POST /orders"
+    },
+    {
+      "from": "s0",
+      "to": "s5",
+      "variant": "security"
+    },
+    {
+      "from": "s6",
+      "to": "s0",
+      "label": "TLS 5432"
+    },
+    {
+      "from": "s0",
+      "to": "s7",
+      "label": "gRPC"
+    },
+    {
+      "from": "s0",
+      "to": "s1",
+      "label": "enqueue"
+    },
+    {
+      "from": "s2",
+      "to": "s0"
+    },
+    {
+      "from": "s3",
+      "to": "s0",
+      "label": "token exchange"
+    },
+    {
+      "from": "s0",
+      "to": "s4"
+    },
+    {
+      "from": "s5",
+      "to": "s0",
+      "label": "Verify"
+    },
+    {
+      "from": "s0",
+      "to": "s6",
+      "label": "HTTPS"
+    },
+    {
+      "from": "s0",
+      "to": "s7",
+      "label": "writes",
+      "variant": "security"
+    },
+    {
+      "from": "s1",
+      "to": "s0"
+    },
+    {
+      "from": "s0",
+      "to": "s2",
+      "label": "writes"
+    },
+    {
+      "from": "s3",
+      "to": "s0",
+      "label": "publishes order events"
+    },
+    {
+      "from": "s1",
+      "to": "s4"
+    },
+    {
+      "from": "s3",
+      "to": "s2",
+      "label": "writes"
+    },
+    {
+      "from": "s7",
+      "to": "s6"
+    },
+    {
+      "from": "s3",
+      "to": "s5",
+      "label": "POST /orders"
+    },
+    {
+      "from": "s5",
+      "to": "s1",
+      "label": "enqueue"
+    }
+  ]
+}

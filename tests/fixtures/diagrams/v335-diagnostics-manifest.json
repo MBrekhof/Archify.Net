@@ -584,6 +584,13 @@
     "card": "C8"
   },
   {
+    "name": "v350-choice-repeated-id.architecture",
+    "type": "architecture",
+    "input": "tests/fixtures/diagrams/v350-choice-repeated-id.architecture.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/choice-repeated-id.architecture.json",
+    "card": "v350 C10"
+  },
+  {
     "name": "v350-4518e7.erd",
     "type": "erd",
     "input": "tests/fixtures/diagrams/v350-4518e7.erd.json",

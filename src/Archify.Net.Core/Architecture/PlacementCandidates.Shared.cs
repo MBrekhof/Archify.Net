@@ -15,7 +15,7 @@ public static partial class PlacementCandidates
     internal static Box At(Box box, double x, double y, double cx, double cy) => new()
     {
         Id = box.Id, X = x, Y = y, Width = box.Width, Height = box.Height, Cx = cx, Cy = cy,
-        Source = box.Source, Brand = box.Brand, Relation = box.Relation,
+        Source = box.Source, Brand = box.Brand, Relation = box.Relation, ChannelRows = box.ChannelRows,
     };
 
     // structured-subtree-candidates.mjs `move(box, x, y)`.

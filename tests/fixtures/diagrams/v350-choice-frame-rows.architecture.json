@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "a0",
+      "type": "cloud",
+      "label": "Audit log"
+    },
+    {
+      "id": "a1",
+      "type": "cloud",
+      "label": "CDN",
+      "tag": "Payments"
+    },
+    {
+      "id": "b0",
+      "type": "security",
+      "label": "Web app"
+    },
+    {
+      "id": "b1",
+      "type": "cloud",
+      "label": "CDN"
+    },
+    {
+      "id": "b2",
+      "type": "backend",
+      "label": "Billing worker"
+    },
+    {
+      "id": "b3",
+      "type": "external",
+      "label": "Billing worker",
+      "sublabel": "packages/core/src/index.ts"
+    },
+    {
+      "id": "d0",
+      "type": "cloud",
+      "label": "Auth"
+    }
+  ],
+  "connections": [
+    {
+      "from": "a0",
+      "to": "b0"
+    },
+    {
+      "from": "a1",
+      "to": "b1"
+    },
+    {
+      "from": "a0",
+      "to": "b2"
+    },
+    {
+      "from": "a0",
+      "to": "b3"
+    },
+    {
+      "from": "b0",
+      "to": "d0",
+      "label": "Verify",
+      "variant": "security"
+    },
+    {
+      "from": "b0",
+      "to": "b1",
+      "label": "publishes order events"
+    },
+    {
+      "from": "b1",
+      "to": "b2",
+      "label": "enqueue"
+    },
+    {
+      "from": "b2",
+      "to": "b3",
+      "variant": "emphasis"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "security-group",
+      "label": "Private subnet 0",
+      "wraps": [
+        "a0",
+        "a1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private subnet 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "b2",
+        "b3"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Private subnet 2",
+      "wraps": [
+        "d0"
+      ]
+    }
+  ]
+}

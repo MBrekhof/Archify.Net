@@ -24,8 +24,8 @@ public sealed record RouteChange(JsonObject Conn, Sides Sides, RoutedPath Routed
 
 // `{ d, points }` as pathFor returns it; the automatic readability passes add `labelAt` (the label anchor they verified).
 // D is empty until the path becomes part of a plan (Router.CachePath): trial routes are measured from their points.
-// Station: the caption a grid route was planned with, measured and in place.
-public sealed record RoutedPath(string D, List<Pt> Points, Pt? LabelAt = null, LabelRect? Station = null);
+// Station: the caption a grid route was planned with, measured and in place. LabelBox: a finished label moved with its route.
+public sealed record RoutedPath(string D, List<Pt> Points, Pt? LabelAt = null, LabelRect? Station = null, LabelRect? LabelBox = null);
 // `{ fromSide, toSide }`; candidateSidePairs' entries also carry `deviationCount`.
 public record Sides(string FromSide, string ToSide, int? DeviationCount = null)
 {

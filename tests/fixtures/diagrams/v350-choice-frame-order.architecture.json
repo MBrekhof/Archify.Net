@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "d0",
+      "type": "external",
+      "label": "Customer notification orchestration service",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "b2",
+      "type": "backend",
+      "label": "Billing worker",
+      "sublabel": "gRPC, protobuf, mTLS",
+      "tag": "Payments"
+    },
+    {
+      "id": "a1",
+      "type": "frontend",
+      "label": "API Gateway",
+      "sublabel": "gRPC, protobuf, mTLS",
+      "tag": "Commerce"
+    },
+    {
+      "id": "a0",
+      "type": "backend",
+      "label": "Customer notification orchestration service",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "a2",
+      "type": "security",
+      "label": "Auth",
+      "sublabel": "packages/core/src/index.ts"
+    },
+    {
+      "id": "b1",
+      "type": "messagebus",
+      "label": "Ledger",
+      "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+      "id": "b0",
+      "type": "security",
+      "label": "Auth"
+    }
+  ],
+  "connections": [
+    {
+      "from": "a2",
+      "to": "b0",
+      "label": "writes"
+    },
+    {
+      "from": "a1",
+      "to": "b1",
+      "label": "writes"
+    },
+    {
+      "from": "a0",
+      "to": "b2"
+    },
+    {
+      "from": "b2",
+      "to": "d0",
+      "label": "token exchange"
+    },
+    {
+      "from": "b1",
+      "to": "a1",
+      "label": "publishes order events",
+      "variant": "dashed"
+    },
+    {
+      "from": "b0",
+      "to": "a2",
+      "label": "POST /orders",
+      "variant": "dashed"
+    },
+    {
+      "from": "b0",
+      "to": "b1",
+      "label": "reads"
+    },
+    {
+      "from": "b1",
+      "to": "b2",
+      "variant": "dashed"
+    },
+    {
+      "from": "a1",
+      "to": "a0",
+      "label": "token exchange"
+    },
+    {
+      "from": "b1",
+      "to": "d0",
+      "label": "reads"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Private subnet 0",
+      "wraps": [
+        "a0",
+        "a1",
+        "a2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Private subnet 1",
+      "wraps": [
+        "b0",
+        "b1",
+        "b2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 2",
+      "wraps": [
+        "d0"
+      ]
+    }
+  ]
+}

@@ -96,7 +96,7 @@ public sealed partial class ArchitectureCompiler
     }
 
     // `refitBoxesToMargin(boxes, boundaries, { margin = [40, 40], axes = [0, 1], minimumShift = -Infinity, maximumShift = Infinity })`.
-    static JsMap<string, Box> RefitBoxesToMargin(JsMap<string, Box> boxes, IEnumerable<Rect> boundaries, (double X, double Y)? margin = null,
+    internal static JsMap<string, Box> RefitBoxesToMargin(JsMap<string, Box> boxes, IEnumerable<Rect> boundaries, (double X, double Y)? margin = null,
         int[]? axes = null, double minimumShift = double.NegativeInfinity, double maximumShift = double.PositiveInfinity)
     {
         var (marginX, marginY) = margin ?? (Layout.Margin, Layout.Margin);

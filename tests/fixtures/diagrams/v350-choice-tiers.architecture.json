@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "c0",
+      "type": "messagebus",
+      "label": "CDN"
+    },
+    {
+      "id": "g0",
+      "type": "messagebus",
+      "label": "Feature flags"
+    },
+    {
+      "id": "s0",
+      "type": "security",
+      "label": "Audit log"
+    },
+    {
+      "id": "s1",
+      "type": "cloud",
+      "label": "Payment orchestration",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "t0",
+      "type": "messagebus",
+      "label": "Queue",
+      "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+      "id": "t1",
+      "type": "frontend",
+      "label": "Cross-region reconciliation worker"
+    },
+    {
+      "id": "t2",
+      "type": "database",
+      "label": "Session store"
+    },
+    {
+      "id": "x0",
+      "type": "external",
+      "label": "Queue",
+      "sublabel": "PostgreSQL 16"
+    },
+    {
+      "id": "x1",
+      "type": "external",
+      "label": "Auth"
+    }
+  ],
+  "connections": [
+    {
+      "from": "c0",
+      "to": "g0",
+      "label": "gRPC",
+      "variant": "emphasis"
+    },
+    {
+      "from": "g0",
+      "to": "s0",
+      "variant": "emphasis"
+    },
+    {
+      "from": "g0",
+      "to": "s1"
+    },
+    {
+      "from": "s0",
+      "to": "t0",
+      "label": "publishes order events",
+      "variant": "dashed"
+    },
+    {
+      "from": "s0",
+      "to": "t1",
+      "label": "gRPC",
+      "variant": "security"
+    },
+    {
+      "from": "s1",
+      "to": "t1"
+    },
+    {
+      "from": "s1",
+      "to": "x0",
+      "label": "JSON"
+    },
+    {
+      "from": "s1",
+      "to": "x1"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Data plane 0",
+      "wraps": [
+        "s0",
+        "s1"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Edge zone 1",
+      "wraps": [
+        "t0",
+        "t1",
+        "t2"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Core 2",
+      "wraps": [
+        "x0",
+        "x1"
+      ]
+    }
+  ]
+}

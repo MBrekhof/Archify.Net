@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "layout": {
+    "mode": "auto"
+  },
+  "meta": {
+    "title": "Shared Services",
+    "output": "facing.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    {
+      "id": "web",
+      "type": "frontend",
+      "label": "Web"
+    },
+    {
+      "id": "mobile",
+      "type": "frontend",
+      "label": "Mobile",
+      "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival"
+    },
+    {
+      "id": "cli",
+      "type": "external",
+      "label": "CLI"
+    },
+    {
+      "id": "partner",
+      "type": "external",
+      "label": "Partner"
+    },
+    {
+      "id": "svc1",
+      "type": "backend",
+      "label": "Orders"
+    },
+    {
+      "id": "svc2",
+      "type": "backend",
+      "label": "Billing"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Postgres"
+    },
+    {
+      "id": "cache",
+      "type": "database",
+      "label": "Redis"
+    },
+    {
+      "id": "queue",
+      "type": "messagebus",
+      "label": "Kafka"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Clients",
+      "wraps": [
+        "web",
+        "mobile",
+        "cli",
+        "partner"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Services",
+      "wraps": [
+        "svc1",
+        "svc2"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Stores",
+      "wraps": [
+        "db",
+        "cache",
+        "queue"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "web",
+      "to": "svc1",
+      "label": "Order"
+    },
+    {
+      "from": "mobile",
+      "to": "svc1",
+      "label": "Checkout"
+    },
+    {
+      "from": "cli",
+      "to": "svc2",
+      "label": "Invoice"
+    },
+    {
+      "from": "partner",
+      "to": "svc2",
+      "label": "Settle"
+    },
+    {
+      "from": "svc1",
+      "to": "db",
+      "label": "Write"
+    },
+    {
+      "from": "svc1",
+      "to": "cache",
+      "label": "Read"
+    },
+    {
+      "from": "svc1",
+      "to": "queue",
+      "label": "Emit"
+    },
+    {
+      "from": "svc2",
+      "to": "db",
+      "label": "Query"
+    },
+    {
+      "from": "svc2",
+      "to": "cache",
+      "label": "Lookup"
+    },
+    {
+      "from": "svc2",
+      "to": "queue",
+      "label": "Publish"
+    },
+    {
+      "from": "web",
+      "to": "svc1",
+      "label": "Order"
+    }
+  ]
+}

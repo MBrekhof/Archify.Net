@@ -152,7 +152,7 @@ public sealed partial class ArchitectureCompiler
                 if (width > box.Width) updates.Add(new Box
                 {
                     Id = box.Id, X = box.Cx - width / 2, Y = box.Y, Width = width, Height = box.Height, Cx = box.Cx, Cy = box.Cy,
-                    Source = box.Source, Brand = box.Brand, Relation = box.Relation,
+                    Source = box.Source, Brand = box.Brand, Relation = box.Relation, ChannelRows = box.ChannelRows,
                 });
             }
             return updates.Count > 0 ? [.. updates, .. peerNudges.Values] : [];

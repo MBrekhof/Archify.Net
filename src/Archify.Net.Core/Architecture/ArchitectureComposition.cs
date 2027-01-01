@@ -12,16 +12,17 @@ public sealed class SceneRoute(JsonObject relation, int relationIndex, RoutedPat
     public List<Pt> Points { get; } = routed.Points;
     public Pt? LabelAt { get; } = routed.LabelAt;
     public LabelRect? Station { get; } = routed.Station;
+    public LabelRect? LabelBox { get; } = routed.LabelBox;
     public SceneRoute Rerouted(RoutedPath next) => new(Relation, RelationIndex, next);
 }
 
 // `{ routes, labels, titles, viewBox, boxes, protectedEndpoints, arrowheads }` (resolveConnectionComposition). A record for
 // `{ ...scene, labels }` (`with`); scenes are compared by identity (ReferenceEquals), never by the record's value equality.
 // `routingOptions` rides on an automatic composition (chooseAutomaticPlacement, evaluateCandidateScene) and `with` keeps it,
-// as the spread does; a freshly resolved scene has none.
+// as the spread does; a freshly resolved scene has none. `ChannelFont`: the caption size of a prepared placement.
 public sealed record ArchScene(List<SceneRoute> Routes, List<LabelRect> Labels, BoundaryTitles Titles, double[] ViewBox,
     JsMap<string, Box> Boxes, JsMap<int, IReadOnlyList<Rect>> ProtectedEndpoints, List<LabelArrowhead> Arrowheads,
-    RouterOptions? RoutingOptions = null);
+    RouterOptions? RoutingOptions = null, double? ChannelFont = null);
 
 // A straight shaft a label may sit beside (labelShaftSlots).
 sealed record ShaftSlot(Pt Start, Pt End, int Axis, double Low, double High);
@@ -30,7 +31,7 @@ sealed record ShaftSlot(Pt Start, Pt End, int Axis, double Low, double High);
 // measureCandidateScene, pinnedLabelsPreserved) and drawnLabelProblems are in ArchitectureMeasures.cs.
 public sealed partial class ArchitectureCompiler
 {
-    static class ComponentTextFit
+    internal static class ComponentTextFit
     {
         public const double TitleCornerClearance = 40;
         public const double DrilldownInset = 19;
@@ -237,7 +238,7 @@ public sealed partial class ArchitectureCompiler
 
     // A placement can expand a frame across a card without enclosing it.
     // Nested and partially shared scopes may overlap each other by design.
-    static bool FrameConflicts(JsMap<string, Box> boxes, List<ArchBoundary> frames)
+    internal static bool FrameConflicts(JsMap<string, Box> boxes, List<ArchBoundary> frames)
     {
         for (var index = 0; index < frames.Count; index++)
         {
@@ -359,6 +360,7 @@ public sealed partial class ArchitectureCompiler
 
     CardLayout ComponentTextRows(Box c, JsonArray? drilldowns = null)
     {
+        if (c.ChannelRows is { } wrappedRows) return wrappedRows;
         drilldowns ??= Drilldowns(c);
         var spaciousTile = SpaciousCard(c);
         var scalableSublabel = ScalableComponentText(c.Source.Str("sublabel") ?? "");
@@ -527,9 +529,9 @@ public sealed partial class ArchitectureCompiler
         foreach (var route in routes)
         {
             if (!route.Relation["label"].Truthy()) continue;
-            var rect = route.Station?.Clone()
+            var rect = route.LabelBox?.Clone() ?? route.Station?.Clone()
                 ?? RoutingGeometry.ConnectionLabelBoxAt(route.Relation, route.LabelAt ?? Geometry.LabelPoint(route.Relation, route.Points), adaptiveGrid);
-            if (route.Station is not null) rect.Leading = adaptiveGrid ? 15 : 16;
+            if (route.LabelBox is null && route.Station is not null) rect.Leading = adaptiveGrid ? 15 : 16;
             rect.RelationIndex = route.RelationIndex;
             labels.Add(rect);
         }

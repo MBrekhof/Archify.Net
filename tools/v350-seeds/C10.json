@@ -5580,5 +5580,3403 @@
     }
    ]
   }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-text-channels",
+  "source": "PORT-059 implementation review; architecture-channels.mjs: a subtitle too long for its card, without boundaries",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Storage Pipeline",
+    "output": "storage.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web App",
+     "sublabel": "Browser UI",
+     "tag": "Edge"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "Orders API",
+     "sublabel": "REST gateway",
+     "tag": "Core"
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "label": "Ingest Worker",
+     "sublabel": "Batch loader",
+     "tag": "Core"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "Primary DB",
+     "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival",
+     "tag": "Data"
+    },
+    {
+     "id": "archive",
+     "type": "cloud",
+     "label": "Cold Archive",
+     "sublabel": "Object store",
+     "tag": "Data"
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "api",
+     "label": "HTTPS"
+    },
+    {
+     "from": "api",
+     "to": "worker",
+     "label": "Enqueue"
+    },
+    {
+     "from": "worker",
+     "to": "db",
+     "label": "Write"
+    },
+    {
+     "from": "db",
+     "to": "archive",
+     "label": "Snapshot"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-three-frames",
+  "source": "random search; component-ranks.mjs: frames as columns",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "a0",
+     "type": "messagebus",
+     "label": "Notification service"
+    },
+    {
+     "id": "a1",
+     "type": "frontend",
+     "label": "Feature flags"
+    },
+    {
+     "id": "b0",
+     "type": "backend",
+     "label": "Customer notification orchestration service",
+     "tag": "Data"
+    },
+    {
+     "id": "b1",
+     "type": "external",
+     "label": "Search index",
+     "sublabel": "packages/core/src/index.ts",
+     "tag": "Data"
+    },
+    {
+     "id": "b2",
+     "type": "database",
+     "label": "Search index",
+     "sublabel": "reads · writes · replays Verify"
+    },
+    {
+     "id": "d0",
+     "type": "messagebus",
+     "label": "Payment orchestration",
+     "tag": "Platform"
+    },
+    {
+     "id": "d1",
+     "type": "external",
+     "label": "Auth",
+     "tag": "Platform"
+    },
+    {
+     "id": "d2",
+     "type": "cloud",
+     "label": "Cross-region reconciliation worker",
+     "sublabel": "PostgreSQL 16"
+    },
+    {
+     "id": "e0",
+     "type": "frontend",
+     "label": "Queue"
+    }
+   ],
+   "connections": [
+    {
+     "from": "a1",
+     "to": "b0",
+     "label": "writes"
+    },
+    {
+     "from": "a1",
+     "to": "b1",
+     "label": "POST /orders"
+    },
+    {
+     "from": "a1",
+     "to": "b2",
+     "label": "Verify"
+    },
+    {
+     "from": "b1",
+     "to": "d0",
+     "label": "token exchange"
+    },
+    {
+     "from": "b0",
+     "to": "d1",
+     "label": "JSON"
+    },
+    {
+     "from": "b0",
+     "to": "d2",
+     "label": "writes"
+    },
+    {
+     "from": "d1",
+     "to": "e0"
+    },
+    {
+     "from": "b0",
+     "to": "a1",
+     "label": "TLS 5432",
+     "variant": "dashed"
+    },
+    {
+     "from": "b0",
+     "to": "b1",
+     "label": "Verify"
+    },
+    {
+     "from": "b1",
+     "to": "b2",
+     "label": "publishes order events"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Private subnet 0",
+     "wraps": [
+      "a0",
+      "a1"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Clients 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "b2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core 2",
+     "wraps": [
+      "d0",
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Edge zone 3",
+     "wraps": [
+      "e0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-wide-card",
+  "source": "PORT-059 implementation review; architecture-compiler.mjs#wrapOverfullCards with a card widened to 340, and two equal relationships",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Settlement Platform",
+    "output": "settlement.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Merchant Portal"
+    },
+    {
+     "id": "mobile",
+     "type": "frontend",
+     "label": "Mobile POS",
+     "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival"
+    },
+    {
+     "id": "gateway",
+     "type": "backend",
+     "label": "Enterprise Multi-Region Payment Settlement and Ledger Reconciliation Platform"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Auth Service"
+    },
+    {
+     "id": "ledger",
+     "type": "database",
+     "label": "Ledger DB"
+    },
+    {
+     "id": "notify",
+     "type": "messagebus",
+     "label": "Notifications"
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "gateway",
+     "label": "HTTPS"
+    },
+    {
+     "from": "mobile",
+     "to": "gateway",
+     "label": "HTTPS"
+    },
+    {
+     "from": "gateway",
+     "to": "auth",
+     "label": "Verify"
+    },
+    {
+     "from": "gateway",
+     "to": "ledger",
+     "label": "Post"
+    },
+    {
+     "from": "gateway",
+     "to": "notify",
+     "label": "Emit"
+    },
+    {
+     "from": "auth",
+     "to": "ledger",
+     "label": "Audit"
+    },
+    {
+     "from": "notify",
+     "to": "web",
+     "label": "Alert"
+    },
+    {
+     "from": "notify",
+     "to": "mobile",
+     "label": "Push"
+    },
+    {
+     "from": "web",
+     "to": "gateway",
+     "label": "HTTPS"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-tiers",
+  "source": "random search; component-ranks.mjs and layered-text.mjs: tiers without frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c0",
+     "type": "messagebus",
+     "label": "CDN"
+    },
+    {
+     "id": "g0",
+     "type": "messagebus",
+     "label": "Feature flags"
+    },
+    {
+     "id": "s0",
+     "type": "security",
+     "label": "Audit log"
+    },
+    {
+     "id": "s1",
+     "type": "cloud",
+     "label": "Payment orchestration",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "t0",
+     "type": "messagebus",
+     "label": "Queue",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "t1",
+     "type": "frontend",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "t2",
+     "type": "database",
+     "label": "Session store"
+    },
+    {
+     "id": "x0",
+     "type": "external",
+     "label": "Queue",
+     "sublabel": "PostgreSQL 16"
+    },
+    {
+     "id": "x1",
+     "type": "external",
+     "label": "Auth"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "g0",
+     "label": "gRPC",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g0",
+     "to": "s0",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g0",
+     "to": "s1"
+    },
+    {
+     "from": "s0",
+     "to": "t0",
+     "label": "publishes order events",
+     "variant": "dashed"
+    },
+    {
+     "from": "s0",
+     "to": "t1",
+     "label": "gRPC",
+     "variant": "security"
+    },
+    {
+     "from": "s1",
+     "to": "t1"
+    },
+    {
+     "from": "s1",
+     "to": "x0",
+     "label": "JSON"
+    },
+    {
+     "from": "s1",
+     "to": "x1"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Data plane 0",
+     "wraps": [
+      "s0",
+      "s1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 1",
+     "wraps": [
+      "t0",
+      "t1",
+      "t2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 2",
+     "wraps": [
+      "x0",
+      "x1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-facing-banks",
+  "source": "PORT-059 implementation review; peer-columns.mjs: the larger bank on the other side",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Shared Services",
+    "output": "facing.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web"
+    },
+    {
+     "id": "mobile",
+     "type": "frontend",
+     "label": "Mobile",
+     "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival"
+    },
+    {
+     "id": "cli",
+     "type": "external",
+     "label": "CLI"
+    },
+    {
+     "id": "partner",
+     "type": "external",
+     "label": "Partner"
+    },
+    {
+     "id": "svc1",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "svc2",
+     "type": "backend",
+     "label": "Billing"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "Postgres"
+    },
+    {
+     "id": "cache",
+     "type": "database",
+     "label": "Redis"
+    },
+    {
+     "id": "queue",
+     "type": "messagebus",
+     "label": "Kafka"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Clients",
+     "wraps": [
+      "web",
+      "mobile",
+      "cli",
+      "partner"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Services",
+     "wraps": [
+      "svc1",
+      "svc2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Stores",
+     "wraps": [
+      "db",
+      "cache",
+      "queue"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "svc1",
+     "label": "Order"
+    },
+    {
+     "from": "mobile",
+     "to": "svc1",
+     "label": "Checkout"
+    },
+    {
+     "from": "cli",
+     "to": "svc2",
+     "label": "Invoice"
+    },
+    {
+     "from": "partner",
+     "to": "svc2",
+     "label": "Settle"
+    },
+    {
+     "from": "svc1",
+     "to": "db",
+     "label": "Write"
+    },
+    {
+     "from": "svc1",
+     "to": "cache",
+     "label": "Read"
+    },
+    {
+     "from": "svc1",
+     "to": "queue",
+     "label": "Emit"
+    },
+    {
+     "from": "svc2",
+     "to": "db",
+     "label": "Query"
+    },
+    {
+     "from": "svc2",
+     "to": "cache",
+     "label": "Lookup"
+    },
+    {
+     "from": "svc2",
+     "to": "queue",
+     "label": "Publish"
+    },
+    {
+     "from": "web",
+     "to": "svc1",
+     "label": "Order"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-folded-tiers",
+  "source": "random search; component-ranks.mjs: folded tiers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c0",
+     "type": "database",
+     "label": "order-events.replayer.v2"
+    },
+    {
+     "id": "c1",
+     "type": "frontend",
+     "label": "Identity and access policy decision point",
+     "sublabel": "PostgreSQL 16"
+    },
+    {
+     "id": "g0",
+     "type": "backend",
+     "label": "Customer notification orchestration service",
+     "tag": "Platform"
+    },
+    {
+     "id": "g1",
+     "type": "external",
+     "label": "API Gateway",
+     "sublabel": "Node.js, TypeScript, Redis cache gRPC",
+     "tag": "Data"
+    },
+    {
+     "id": "s0",
+     "type": "database",
+     "label": "Customer notification orchestration service"
+    },
+    {
+     "id": "s1",
+     "type": "frontend",
+     "label": "CDN"
+    },
+    {
+     "id": "s2",
+     "type": "messagebus",
+     "label": "Billing worker"
+    },
+    {
+     "id": "t0",
+     "type": "messagebus",
+     "label": "order-events.replayer.v2",
+     "sublabel": "handles retries and dead letters publishes order events"
+    },
+    {
+     "id": "x0",
+     "type": "database",
+     "label": "Feature flags"
+    },
+    {
+     "id": "x1",
+     "type": "messagebus",
+     "label": "Identity and access policy decision point",
+     "tag": "Data"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "g0",
+     "variant": "emphasis"
+    },
+    {
+     "from": "c1",
+     "to": "g1"
+    },
+    {
+     "from": "g0",
+     "to": "s0",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g0",
+     "to": "s1",
+     "label": "JSON"
+    },
+    {
+     "from": "g0",
+     "to": "s2"
+    },
+    {
+     "from": "g1",
+     "to": "s0",
+     "label": "token exchange",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g1",
+     "to": "s1",
+     "variant": "security"
+    },
+    {
+     "from": "g1",
+     "to": "s2",
+     "label": "reads"
+    },
+    {
+     "from": "s0",
+     "to": "t0"
+    },
+    {
+     "from": "s1",
+     "to": "x0",
+     "label": "Verify"
+    },
+    {
+     "from": "s2",
+     "to": "x1",
+     "label": "JSON"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Edge zone 0",
+     "wraps": [
+      "s0",
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Clients 1",
+     "wraps": [
+      "t0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-feedback",
+  "source": "random search; component-ranks.mjs: a loop through the tiers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "frontend",
+     "label": "Session store",
+     "tag": "Commerce"
+    },
+    {
+     "id": "m1",
+     "type": "security",
+     "label": "Orders",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "m2",
+     "type": "frontend",
+     "label": "Billing worker"
+    },
+    {
+     "id": "m3",
+     "type": "cloud",
+     "label": "Web app",
+     "sublabel": "handles retries and dead letters"
+    },
+    {
+     "id": "m4",
+     "type": "cloud",
+     "label": "Billing worker",
+     "sublabel": "Node.js, TypeScript, Redis cache enqueue"
+    },
+    {
+     "id": "t0",
+     "type": "messagebus",
+     "label": "Orders",
+     "sublabel": "packages/core/src/index.ts"
+    },
+    {
+     "id": "t1",
+     "type": "cloud",
+     "label": "Orders"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "TLS 5432",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "Verify",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "token exchange",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m3",
+     "to": "m4",
+     "label": "Verify",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m4",
+     "to": "m1",
+     "label": "HTTPS",
+     "variant": "dashed"
+    },
+    {
+     "from": "m1",
+     "to": "t0",
+     "label": "token exchange"
+    },
+    {
+     "from": "m2",
+     "to": "t0",
+     "label": "token exchange"
+    },
+    {
+     "from": "m3",
+     "to": "t0",
+     "label": "token exchange"
+    },
+    {
+     "from": "m3",
+     "to": "t1",
+     "label": "token exchange"
+    },
+    {
+     "from": "m2",
+     "to": "t1",
+     "label": "JSON"
+    },
+    {
+     "from": "m3",
+     "to": "m0",
+     "label": "reads",
+     "variant": "dashed"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Workers 0",
+     "wraps": [
+      "m1",
+      "m2",
+      "m3"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Workers 1",
+     "wraps": [
+      "t0",
+      "t1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-frame-path",
+  "source": "random search; component-ranks.mjs: a path through frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "a0",
+     "type": "backend",
+     "label": "Cross-region reconciliation worker",
+     "sublabel": "handles retries and dead letters POST /orders"
+    },
+    {
+     "id": "a1",
+     "type": "security",
+     "label": "Web app",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "b0",
+     "type": "external",
+     "label": "Search index",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "b1",
+     "type": "messagebus",
+     "label": "Identity and access policy decision point"
+    },
+    {
+     "id": "b2",
+     "type": "database",
+     "label": "order-events.replayer.v2",
+     "sublabel": "handles retries and dead letters Verify"
+    },
+    {
+     "id": "d0",
+     "type": "messagebus",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "d1",
+     "type": "backend",
+     "label": "Customer notification orchestration service"
+    },
+    {
+     "id": "d2",
+     "type": "database",
+     "label": "Identity and access policy decision point"
+    },
+    {
+     "id": "e0",
+     "type": "messagebus",
+     "label": "CDN"
+    },
+    {
+     "id": "e1",
+     "type": "frontend",
+     "label": "Identity and access policy decision point"
+    },
+    {
+     "id": "o0",
+     "type": "external",
+     "label": "Feature flags",
+     "tag": "Payments"
+    }
+   ],
+   "connections": [
+    {
+     "from": "a1",
+     "to": "b0",
+     "label": "writes"
+    },
+    {
+     "from": "a1",
+     "to": "b1",
+     "label": "writes"
+    },
+    {
+     "from": "a1",
+     "to": "b2",
+     "label": "reads"
+    },
+    {
+     "from": "b2",
+     "to": "d0",
+     "label": "token exchange"
+    },
+    {
+     "from": "b0",
+     "to": "d1",
+     "label": "HTTPS"
+    },
+    {
+     "from": "b2",
+     "to": "d2",
+     "label": "HTTPS"
+    },
+    {
+     "from": "d2",
+     "to": "e0",
+     "label": "JSON"
+    },
+    {
+     "from": "d1",
+     "to": "e1",
+     "label": "Verify",
+     "variant": "emphasis"
+    },
+    {
+     "from": "b1",
+     "to": "a0",
+     "label": "gRPC",
+     "variant": "dashed"
+    },
+    {
+     "from": "b0",
+     "to": "b1",
+     "label": "writes",
+     "variant": "emphasis"
+    },
+    {
+     "from": "b1",
+     "to": "b2",
+     "label": "enqueue",
+     "variant": "emphasis"
+    },
+    {
+     "from": "d1",
+     "to": "e0",
+     "label": "writes"
+    },
+    {
+     "from": "o0",
+     "to": "a1",
+     "label": "writes"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Workers 0",
+     "wraps": [
+      "a0",
+      "a1"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Edge zone 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "b2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 2",
+     "wraps": [
+      "d0",
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private subnet 3",
+     "wraps": [
+      "e0",
+      "e1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-feedback-rows",
+  "source": "random search; component-ranks.mjs: a loop over several rows",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "backend",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "m1",
+     "type": "backend",
+     "label": "Cross-region reconciliation worker",
+     "sublabel": "Node.js, TypeScript, Redis cache reads"
+    },
+    {
+     "id": "m2",
+     "type": "database",
+     "label": "order-events.replayer.v2",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "m3",
+     "type": "messagebus",
+     "label": "Notification service",
+     "tag": "Data"
+    },
+    {
+     "id": "m4",
+     "type": "frontend",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "m5",
+     "type": "messagebus",
+     "label": "Auth",
+     "sublabel": "handles retries and dead letters"
+    },
+    {
+     "id": "t0",
+     "type": "database",
+     "label": "CDN"
+    },
+    {
+     "id": "t1",
+     "type": "database",
+     "label": "Customer notification orchestration service"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "reads",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "HTTPS",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "HTTPS",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m3",
+     "to": "m4",
+     "label": "POST /orders",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m4",
+     "to": "m5",
+     "label": "JSON",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m5",
+     "to": "m1",
+     "label": "publishes order events",
+     "variant": "dashed"
+    },
+    {
+     "from": "m1",
+     "to": "t0",
+     "label": "publishes order events"
+    },
+    {
+     "from": "m3",
+     "to": "t0",
+     "label": "TLS 5432",
+     "variant": "security"
+    },
+    {
+     "from": "m4",
+     "to": "t0",
+     "label": "token exchange"
+    },
+    {
+     "from": "m5",
+     "to": "t0",
+     "label": "POST /orders"
+    },
+    {
+     "from": "m2",
+     "to": "t1",
+     "label": "POST /orders"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Workers 0",
+     "wraps": [
+      "t0",
+      "t1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-packed-siblings",
+  "source": "PORT-059 plan review; packed siblings",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Client Gateway",
+    "quality_profile": "showcase",
+    "output": "x.html"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web"
+    },
+    {
+     "id": "mobile",
+     "type": "frontend",
+     "label": "Mobile"
+    },
+    {
+     "id": "gateway",
+     "type": "backend",
+     "label": "Gateway"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Auth"
+    },
+    {
+     "id": "orders",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "Orders DB"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Clients",
+     "wraps": [
+      "web",
+      "mobile"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Backend",
+     "wraps": [
+      "auth",
+      "orders",
+      "db"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "gateway",
+     "label": "HTTPS"
+    },
+    {
+     "from": "mobile",
+     "to": "gateway",
+     "label": "HTTPS"
+    },
+    {
+     "from": "gateway",
+     "to": "auth",
+     "label": "Verify",
+     "variant": "emphasis"
+    },
+    {
+     "from": "gateway",
+     "to": "orders",
+     "label": "Route",
+     "variant": "emphasis"
+    },
+    {
+     "from": "auth",
+     "to": "orders",
+     "label": "Token",
+     "variant": "emphasis"
+    },
+    {
+     "from": "orders",
+     "to": "db",
+     "label": "Save",
+     "variant": "emphasis"
+    },
+    {
+     "from": "auth",
+     "to": "db",
+     "label": "Audit"
+    },
+    {
+     "from": "orders",
+     "to": "gateway",
+     "label": "Ack",
+     "variant": "dashed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-tier-rows",
+  "source": "random search; component-ranks.mjs and layered-placement.mjs: tiers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "g0",
+     "type": "messagebus",
+     "label": "API Gateway"
+    },
+    {
+     "id": "g1",
+     "type": "frontend",
+     "label": "Search index",
+     "tag": "Data"
+    },
+    {
+     "id": "s1",
+     "type": "messagebus",
+     "label": "Feature flags"
+    },
+    {
+     "id": "s0",
+     "type": "frontend",
+     "label": "Identity and access policy decision point"
+    },
+    {
+     "id": "c0",
+     "type": "messagebus",
+     "label": "Search index",
+     "sublabel": "PostgreSQL 16"
+    },
+    {
+     "id": "x0",
+     "type": "database",
+     "label": "Search index"
+    },
+    {
+     "id": "x1",
+     "type": "security",
+     "label": "Billing worker"
+    },
+    {
+     "id": "t0",
+     "type": "backend",
+     "label": "CDN",
+     "sublabel": "handles retries and dead letters HTTPS",
+     "tag": "Commerce"
+    },
+    {
+     "id": "c1",
+     "type": "external",
+     "label": "Billing worker"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "g1",
+     "label": "enqueue",
+     "variant": "emphasis"
+    },
+    {
+     "from": "c1",
+     "to": "g1",
+     "label": "TLS 5432",
+     "variant": "dashed"
+    },
+    {
+     "from": "g0",
+     "to": "s1"
+    },
+    {
+     "from": "g1",
+     "to": "s0",
+     "label": "TLS 5432",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s0",
+     "to": "t0",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "s1",
+     "to": "x0",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "s1",
+     "to": "x1",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "s1",
+     "to": "c1",
+     "label": "Verify",
+     "variant": "dashed"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Edge zone 0",
+     "wraps": [
+      "s0",
+      "s1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-entries",
+  "source": "random search; component-ranks.mjs: several entries",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c0",
+     "type": "messagebus",
+     "label": "order-events.replayer.v2"
+    },
+    {
+     "id": "c1",
+     "type": "security",
+     "label": "Web app"
+    },
+    {
+     "id": "c2",
+     "type": "database",
+     "label": "Search index"
+    },
+    {
+     "id": "s0",
+     "type": "security",
+     "label": "Notification service"
+    },
+    {
+     "id": "s1",
+     "type": "messagebus",
+     "label": "Queue"
+    },
+    {
+     "id": "s2",
+     "type": "security",
+     "label": "Search index"
+    },
+    {
+     "id": "s3",
+     "type": "database",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "o0",
+     "type": "external",
+     "label": "Customer notification orchestration service",
+     "sublabel": "reads · writes · replays"
+    },
+    {
+     "id": "o1",
+     "type": "security",
+     "label": "Feature flags"
+    },
+    {
+     "id": "o2",
+     "type": "security",
+     "label": "CDN",
+     "tag": "Commerce"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "s2",
+     "label": "HTTPS"
+    },
+    {
+     "from": "c1",
+     "to": "s0",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "c2",
+     "to": "s0",
+     "label": "reads"
+    },
+    {
+     "from": "s0",
+     "to": "s1",
+     "label": "publishes order events",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s1",
+     "to": "s2",
+     "label": "writes",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s2",
+     "to": "s3",
+     "label": "gRPC",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s3",
+     "to": "o0",
+     "label": "gRPC"
+    },
+    {
+     "from": "s2",
+     "to": "o1",
+     "label": "writes"
+    },
+    {
+     "from": "s0",
+     "to": "o2",
+     "label": "enqueue"
+    },
+    {
+     "from": "s2",
+     "to": "c2",
+     "label": "token exchange",
+     "variant": "dashed"
+    },
+    {
+     "from": "s2",
+     "to": "s0",
+     "label": "token exchange"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Workers 0",
+     "wraps": [
+      "c0",
+      "c1",
+      "c2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 1",
+     "wraps": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Edge zone 2",
+     "wraps": [
+      "o0",
+      "o1",
+      "o2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-frame-banks",
+  "source": "random search; architecture-channels.mjs: frames in two banks",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "a0",
+     "type": "backend",
+     "label": "Ledger",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "a1",
+     "type": "backend",
+     "label": "Billing worker",
+     "sublabel": "gRPC, protobuf, mTLS",
+     "tag": "Payments"
+    },
+    {
+     "id": "a2",
+     "type": "security",
+     "label": "Web app",
+     "tag": "Platform"
+    },
+    {
+     "id": "b0",
+     "type": "messagebus",
+     "label": "CDN"
+    },
+    {
+     "id": "b1",
+     "type": "frontend",
+     "label": "Auth",
+     "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+     "id": "d0",
+     "type": "cloud",
+     "label": "API Gateway",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "d1",
+     "type": "messagebus",
+     "label": "Payment orchestration",
+     "tag": "Commerce"
+    },
+    {
+     "id": "d2",
+     "type": "database",
+     "label": "Notification service",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "e0",
+     "type": "security",
+     "label": "Orders"
+    },
+    {
+     "id": "e1",
+     "type": "frontend",
+     "label": "Ledger",
+     "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+     "id": "e2",
+     "type": "database",
+     "label": "Payment orchestration"
+    },
+    {
+     "id": "o0",
+     "type": "cloud",
+     "label": "Orders",
+     "sublabel": "eu-west-1 | eu-central-1"
+    }
+   ],
+   "connections": [
+    {
+     "from": "b0",
+     "to": "d1",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "d0",
+     "to": "e0",
+     "label": "HTTPS"
+    },
+    {
+     "from": "d0",
+     "to": "e2",
+     "label": "HTTPS"
+    },
+    {
+     "from": "b1",
+     "to": "a2",
+     "label": "POST /orders",
+     "variant": "dashed"
+    },
+    {
+     "from": "a1",
+     "to": "b1"
+    },
+    {
+     "from": "b0",
+     "to": "b1",
+     "variant": "emphasis"
+    },
+    {
+     "from": "b1",
+     "to": "d0",
+     "label": "reads"
+    },
+    {
+     "from": "b1",
+     "to": "d2",
+     "label": "publishes order events",
+     "variant": "dashed"
+    },
+    {
+     "from": "e1",
+     "to": "d1",
+     "label": "reads"
+    },
+    {
+     "from": "a1",
+     "to": "b0",
+     "label": "Verify"
+    },
+    {
+     "from": "d0",
+     "to": "e1",
+     "label": "writes"
+    },
+    {
+     "from": "o0",
+     "to": "a0",
+     "label": "POST /orders"
+    },
+    {
+     "from": "b0",
+     "to": "e1",
+     "label": "POST /orders"
+    },
+    {
+     "from": "b0",
+     "to": "a1",
+     "label": "enqueue",
+     "variant": "dashed"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Core 0",
+     "wraps": [
+      "a0",
+      "a1",
+      "a2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core 1",
+     "wraps": [
+      "b0",
+      "b1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Data plane 2",
+     "wraps": [
+      "d0",
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Workers 3",
+     "wraps": [
+      "e0",
+      "e1",
+      "e2"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-peers",
+  "source": "random search; component-ranks.mjs and layered-text.mjs: peers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "h0",
+     "type": "backend",
+     "label": "Feature flags",
+     "sublabel": "gRPC, protobuf, mTLS",
+     "tag": "Commerce"
+    },
+    {
+     "id": "h1",
+     "type": "messagebus",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "a0",
+     "type": "security",
+     "label": "Queue"
+    },
+    {
+     "id": "a1",
+     "type": "database",
+     "label": "Orders"
+    },
+    {
+     "id": "a2",
+     "type": "database",
+     "label": "Audit log"
+    },
+    {
+     "id": "a3",
+     "type": "messagebus",
+     "label": "API Gateway",
+     "sublabel": "gRPC, protobuf, mTLS",
+     "tag": "Platform"
+    },
+    {
+     "id": "k0",
+     "type": "database",
+     "label": "Search index"
+    }
+   ],
+   "connections": [
+    {
+     "from": "h0",
+     "to": "a0",
+     "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+     "from": "h0",
+     "to": "a3",
+     "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service"
+    },
+    {
+     "from": "h1",
+     "to": "a0",
+     "label": "writes"
+    },
+    {
+     "from": "h1",
+     "to": "a2",
+     "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+     "from": "h1",
+     "to": "a3",
+     "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service",
+     "variant": "dashed"
+    },
+    {
+     "from": "a0",
+     "to": "k0",
+     "label": "streams the full set of customer facing notification events including retries, failures and delivery receipts back to the calling service"
+    },
+    {
+     "from": "a1",
+     "to": "k0",
+     "label": "HTTPS"
+    },
+    {
+     "from": "a2",
+     "to": "k0",
+     "label": "forwards signed webhook payloads after validating the tenant, the schema version and the remaining rate limit budget"
+    },
+    {
+     "from": "h0",
+     "to": "h1",
+     "label": "publishes order events"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Clients 0",
+     "wraps": [
+      "h0",
+      "h1"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core 1",
+     "wraps": [
+      "a0",
+      "a1",
+      "a2",
+      "a3",
+      "k0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-frame-rows",
+  "source": "random search; layered-placement.mjs: frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "a0",
+     "type": "cloud",
+     "label": "Audit log"
+    },
+    {
+     "id": "a1",
+     "type": "cloud",
+     "label": "CDN",
+     "tag": "Payments"
+    },
+    {
+     "id": "b0",
+     "type": "security",
+     "label": "Web app"
+    },
+    {
+     "id": "b1",
+     "type": "cloud",
+     "label": "CDN"
+    },
+    {
+     "id": "b2",
+     "type": "backend",
+     "label": "Billing worker"
+    },
+    {
+     "id": "b3",
+     "type": "external",
+     "label": "Billing worker",
+     "sublabel": "packages/core/src/index.ts"
+    },
+    {
+     "id": "d0",
+     "type": "cloud",
+     "label": "Auth"
+    }
+   ],
+   "connections": [
+    {
+     "from": "a0",
+     "to": "b0"
+    },
+    {
+     "from": "a1",
+     "to": "b1"
+    },
+    {
+     "from": "a0",
+     "to": "b2"
+    },
+    {
+     "from": "a0",
+     "to": "b3"
+    },
+    {
+     "from": "b0",
+     "to": "d0",
+     "label": "Verify",
+     "variant": "security"
+    },
+    {
+     "from": "b0",
+     "to": "b1",
+     "label": "publishes order events"
+    },
+    {
+     "from": "b1",
+     "to": "b2",
+     "label": "enqueue"
+    },
+    {
+     "from": "b2",
+     "to": "b3",
+     "variant": "emphasis"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Private subnet 0",
+     "wraps": [
+      "a0",
+      "a1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private subnet 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "b2",
+      "b3"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Private subnet 2",
+     "wraps": [
+      "d0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-long-text",
+  "source": "random search; architecture-reading.mjs and layered-text.mjs: long texts",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "s0",
+     "type": "cloud",
+     "label": "order-events.replayer.v2",
+     "sublabel": "reads · writes · replays reads"
+    },
+    {
+     "id": "s1",
+     "type": "cloud",
+     "label": "order-events.replayer.v2",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "s2",
+     "type": "messagebus",
+     "label": "order-events.replayer.v2",
+     "tag": "Commerce"
+    },
+    {
+     "id": "s3",
+     "type": "messagebus",
+     "label": "Identity and access policy decision point",
+     "sublabel": "Node.js, TypeScript, Redis cache POST /orders"
+    },
+    {
+     "id": "s4",
+     "type": "frontend",
+     "label": "API Gateway",
+     "sublabel": "Node.js, TypeScript, Redis cache enqueue",
+     "tag": "Data"
+    }
+   ],
+   "connections": [
+    {
+     "from": "s0",
+     "to": "s1",
+     "label": "writes"
+    },
+    {
+     "from": "s1",
+     "to": "s2",
+     "label": "reads"
+    },
+    {
+     "from": "s2",
+     "to": "s3",
+     "label": "gRPC"
+    },
+    {
+     "from": "s3",
+     "to": "s4",
+     "label": "gRPC"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-frame-order",
+  "source": "random search; component-ranks.mjs: the order of frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "d0",
+     "type": "external",
+     "label": "Customer notification orchestration service",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "b2",
+     "type": "backend",
+     "label": "Billing worker",
+     "sublabel": "gRPC, protobuf, mTLS",
+     "tag": "Payments"
+    },
+    {
+     "id": "a1",
+     "type": "frontend",
+     "label": "API Gateway",
+     "sublabel": "gRPC, protobuf, mTLS",
+     "tag": "Commerce"
+    },
+    {
+     "id": "a0",
+     "type": "backend",
+     "label": "Customer notification orchestration service",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "a2",
+     "type": "security",
+     "label": "Auth",
+     "sublabel": "packages/core/src/index.ts"
+    },
+    {
+     "id": "b1",
+     "type": "messagebus",
+     "label": "Ledger",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "b0",
+     "type": "security",
+     "label": "Auth"
+    }
+   ],
+   "connections": [
+    {
+     "from": "a2",
+     "to": "b0",
+     "label": "writes"
+    },
+    {
+     "from": "a1",
+     "to": "b1",
+     "label": "writes"
+    },
+    {
+     "from": "a0",
+     "to": "b2"
+    },
+    {
+     "from": "b2",
+     "to": "d0",
+     "label": "token exchange"
+    },
+    {
+     "from": "b1",
+     "to": "a1",
+     "label": "publishes order events",
+     "variant": "dashed"
+    },
+    {
+     "from": "b0",
+     "to": "a2",
+     "label": "POST /orders",
+     "variant": "dashed"
+    },
+    {
+     "from": "b0",
+     "to": "b1",
+     "label": "reads"
+    },
+    {
+     "from": "b1",
+     "to": "b2",
+     "variant": "dashed"
+    },
+    {
+     "from": "a1",
+     "to": "a0",
+     "label": "token exchange"
+    },
+    {
+     "from": "b1",
+     "to": "d0",
+     "label": "reads"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Private subnet 0",
+     "wraps": [
+      "a0",
+      "a1",
+      "a2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Private subnet 1",
+     "wraps": [
+      "b0",
+      "b1",
+      "b2"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 2",
+     "wraps": [
+      "d0"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-peer-columns",
+  "source": "random search; peer-columns.mjs",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "h0",
+     "type": "external",
+     "label": "Web app"
+    },
+    {
+     "id": "a0",
+     "type": "messagebus",
+     "label": "Search index"
+    },
+    {
+     "id": "a1",
+     "type": "database",
+     "label": "Session store"
+    },
+    {
+     "id": "a2",
+     "type": "cloud",
+     "label": "CDN",
+     "sublabel": "handles retries and dead letters",
+     "tag": "Payments"
+    },
+    {
+     "id": "a3",
+     "type": "frontend",
+     "label": "Ledger"
+    },
+    {
+     "id": "a4",
+     "type": "frontend",
+     "label": "Notification service",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "a5",
+     "type": "frontend",
+     "label": "Audit log",
+     "sublabel": "Node.js, TypeScript, Redis cache Verify"
+    },
+    {
+     "id": "a6",
+     "type": "external",
+     "label": "Customer notification orchestration service",
+     "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+     "id": "b0",
+     "type": "backend",
+     "label": "Audit log"
+    },
+    {
+     "id": "b1",
+     "type": "backend",
+     "label": "API Gateway"
+    },
+    {
+     "id": "c0",
+     "type": "backend",
+     "label": "CDN"
+    },
+    {
+     "id": "c1",
+     "type": "messagebus",
+     "label": "Notification service",
+     "tag": "Payments"
+    }
+   ],
+   "connections": [
+    {
+     "from": "a0",
+     "to": "h0"
+    },
+    {
+     "from": "h0",
+     "to": "a1",
+     "label": "publishes order events"
+    },
+    {
+     "from": "h0",
+     "to": "a2",
+     "variant": "emphasis"
+    },
+    {
+     "from": "h0",
+     "to": "a3",
+     "label": "gRPC"
+    },
+    {
+     "from": "h0",
+     "to": "a4",
+     "label": "Verify"
+    },
+    {
+     "from": "h0",
+     "to": "a5"
+    },
+    {
+     "from": "h0",
+     "to": "a6",
+     "label": "POST /orders"
+    },
+    {
+     "from": "h0",
+     "to": "b0"
+    },
+    {
+     "from": "h0",
+     "to": "b1",
+     "label": "POST /orders"
+    },
+    {
+     "from": "c0",
+     "to": "h0"
+    },
+    {
+     "from": "c1",
+     "to": "h0"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-hub-frames",
+  "source": "PORT-059 plan review; frames around a hub",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Core Hub",
+    "quality_profile": "showcase",
+    "output": "x.html"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web App"
+    },
+    {
+     "id": "mobile",
+     "type": "frontend",
+     "label": "Mobile App"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "API"
+    },
+    {
+     "id": "auth",
+     "type": "security",
+     "label": "Auth"
+    },
+    {
+     "id": "orders",
+     "type": "backend",
+     "label": "Orders"
+    },
+    {
+     "id": "billing",
+     "type": "external",
+     "label": "Billing"
+    },
+    {
+     "id": "shipping",
+     "type": "external",
+     "label": "Shipping"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Clients",
+     "wraps": [
+      "web",
+      "mobile"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core",
+     "wraps": [
+      "api",
+      "auth",
+      "orders"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Partners",
+     "wraps": [
+      "billing",
+      "shipping"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "api",
+     "label": "HTTPS"
+    },
+    {
+     "from": "api",
+     "to": "web",
+     "label": "JSON"
+    },
+    {
+     "from": "mobile",
+     "to": "auth",
+     "label": "OAuth"
+    },
+    {
+     "from": "api",
+     "to": "auth",
+     "label": "Verify"
+    },
+    {
+     "from": "api",
+     "to": "orders",
+     "label": "Create"
+    },
+    {
+     "from": "orders",
+     "to": "billing",
+     "label": "Charge"
+    },
+    {
+     "from": "billing",
+     "to": "orders",
+     "label": "Receipt"
+    },
+    {
+     "from": "orders",
+     "to": "shipping",
+     "label": "Dispatch"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-busy",
+  "source": "random search; component-ranks.mjs: many relationships",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "s0",
+     "type": "external",
+     "label": "order-events.replayer.v2"
+    },
+    {
+     "id": "s7",
+     "type": "frontend",
+     "label": "CDN"
+    },
+    {
+     "id": "s1",
+     "type": "backend",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "s3",
+     "type": "backend",
+     "label": "Search index",
+     "tag": "Platform"
+    },
+    {
+     "id": "s6",
+     "type": "database",
+     "label": "Cross-region reconciliation worker"
+    },
+    {
+     "id": "s5",
+     "type": "cloud",
+     "label": "Identity and access policy decision point",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "s4",
+     "type": "security",
+     "label": "Identity and access policy decision point",
+     "sublabel": "eu-west-1 | eu-central-1",
+     "tag": "Platform"
+    },
+    {
+     "id": "s2",
+     "type": "external",
+     "label": "Cross-region reconciliation worker",
+     "tag": "Payments"
+    }
+   ],
+   "connections": [
+    {
+     "from": "s1",
+     "to": "s0",
+     "label": "POST /orders"
+    },
+    {
+     "from": "s2",
+     "to": "s0"
+    },
+    {
+     "from": "s3",
+     "to": "s0"
+    },
+    {
+     "from": "s4",
+     "to": "s0",
+     "label": "POST /orders"
+    },
+    {
+     "from": "s0",
+     "to": "s5",
+     "variant": "security"
+    },
+    {
+     "from": "s6",
+     "to": "s0",
+     "label": "TLS 5432"
+    },
+    {
+     "from": "s0",
+     "to": "s7",
+     "label": "gRPC"
+    },
+    {
+     "from": "s0",
+     "to": "s1",
+     "label": "enqueue"
+    },
+    {
+     "from": "s2",
+     "to": "s0"
+    },
+    {
+     "from": "s3",
+     "to": "s0",
+     "label": "token exchange"
+    },
+    {
+     "from": "s0",
+     "to": "s4"
+    },
+    {
+     "from": "s5",
+     "to": "s0",
+     "label": "Verify"
+    },
+    {
+     "from": "s0",
+     "to": "s6",
+     "label": "HTTPS"
+    },
+    {
+     "from": "s0",
+     "to": "s7",
+     "label": "writes",
+     "variant": "security"
+    },
+    {
+     "from": "s1",
+     "to": "s0"
+    },
+    {
+     "from": "s0",
+     "to": "s2",
+     "label": "writes"
+    },
+    {
+     "from": "s3",
+     "to": "s0",
+     "label": "publishes order events"
+    },
+    {
+     "from": "s1",
+     "to": "s4"
+    },
+    {
+     "from": "s3",
+     "to": "s2",
+     "label": "writes"
+    },
+    {
+     "from": "s7",
+     "to": "s6"
+    },
+    {
+     "from": "s3",
+     "to": "s5",
+     "label": "POST /orders"
+    },
+    {
+     "from": "s5",
+     "to": "s1",
+     "label": "enqueue"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-feedback-side",
+  "source": "random search; component-ranks.mjs: a loop beside the tiers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "m0",
+     "type": "security",
+     "label": "Notification service"
+    },
+    {
+     "id": "m1",
+     "type": "frontend",
+     "label": "Search index",
+     "sublabel": "Node.js, TypeScript, Redis cache"
+    },
+    {
+     "id": "m2",
+     "type": "external",
+     "label": "Auth"
+    },
+    {
+     "id": "m3",
+     "type": "database",
+     "label": "Notification service",
+     "sublabel": "PostgreSQL 16",
+     "tag": "Data"
+    },
+    {
+     "id": "t0",
+     "type": "external",
+     "label": "Session store",
+     "sublabel": "eu-west-1 | eu-central-1"
+    },
+    {
+     "id": "t1",
+     "type": "cloud",
+     "label": "Notification service"
+    }
+   ],
+   "connections": [
+    {
+     "from": "m0",
+     "to": "m1",
+     "label": "publishes order events",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m1",
+     "to": "m2",
+     "label": "reads",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m2",
+     "to": "m3",
+     "label": "gRPC",
+     "variant": "emphasis"
+    },
+    {
+     "from": "m3",
+     "to": "m0",
+     "label": "writes",
+     "variant": "dashed"
+    },
+    {
+     "from": "m0",
+     "to": "t1",
+     "label": "POST /orders"
+    },
+    {
+     "from": "m1",
+     "to": "t1",
+     "label": "writes"
+    },
+    {
+     "from": "m3",
+     "to": "t0",
+     "label": "JSON"
+    },
+    {
+     "from": "m2",
+     "to": "t1",
+     "label": "enqueue"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "security-group",
+     "label": "Private subnet 0",
+     "wraps": [
+      "m0",
+      "m1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 1",
+     "wraps": [
+      "m2",
+      "m3"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Edge zone 2",
+     "wraps": [
+      "t0",
+      "t1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-compact-tiers",
+  "source": "random search; component-ranks.mjs: compact tiers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c0",
+     "type": "external",
+     "label": "Session store",
+     "sublabel": "packages/core/src/index.ts"
+    },
+    {
+     "id": "c1",
+     "type": "cloud",
+     "label": "Session store",
+     "tag": "Platform"
+    },
+    {
+     "id": "c2",
+     "type": "security",
+     "label": "Billing worker"
+    },
+    {
+     "id": "g0",
+     "type": "messagebus",
+     "label": "Billing worker",
+     "sublabel": "gRPC, protobuf, mTLS"
+    },
+    {
+     "id": "g1",
+     "type": "external",
+     "label": "Payment orchestration"
+    },
+    {
+     "id": "s0",
+     "type": "external",
+     "label": "API Gateway"
+    },
+    {
+     "id": "s1",
+     "type": "backend",
+     "label": "API Gateway",
+     "tag": "Payments"
+    },
+    {
+     "id": "s2",
+     "type": "backend",
+     "label": "API Gateway",
+     "sublabel": "reads · writes · replays"
+    },
+    {
+     "id": "t0",
+     "type": "messagebus",
+     "label": "Notification service"
+    },
+    {
+     "id": "t1",
+     "type": "external",
+     "label": "Orders"
+    },
+    {
+     "id": "x0",
+     "type": "backend",
+     "label": "CDN"
+    },
+    {
+     "id": "x1",
+     "type": "frontend",
+     "label": "Session store",
+     "tag": "Payments"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "g1",
+     "label": "publishes order events"
+    },
+    {
+     "from": "c1",
+     "to": "g1",
+     "label": "token exchange"
+    },
+    {
+     "from": "c2",
+     "to": "g1",
+     "label": "JSON"
+    },
+    {
+     "from": "g0",
+     "to": "s1",
+     "label": "Verify"
+    },
+    {
+     "from": "g0",
+     "to": "s2",
+     "label": "POST /orders"
+    },
+    {
+     "from": "g1",
+     "to": "s0",
+     "label": "enqueue",
+     "variant": "emphasis"
+    },
+    {
+     "from": "g1",
+     "to": "s1",
+     "label": "reads"
+    },
+    {
+     "from": "g1",
+     "to": "s2",
+     "label": "Verify",
+     "variant": "dashed"
+    },
+    {
+     "from": "s1",
+     "to": "t0",
+     "label": "publishes order events"
+    },
+    {
+     "from": "s1",
+     "to": "t1",
+     "label": "JSON"
+    },
+    {
+     "from": "s2",
+     "to": "t0",
+     "label": "publishes order events"
+    },
+    {
+     "from": "s2",
+     "to": "x0",
+     "label": "enqueue"
+    },
+    {
+     "from": "s2",
+     "to": "x1",
+     "label": "publishes order events"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Data plane 0",
+     "wraps": [
+      "s0",
+      "s1",
+      "s2"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Core 1",
+     "wraps": [
+      "t0",
+      "t1"
+     ]
+    },
+    {
+     "kind": "security-group",
+     "label": "Core 2",
+     "wraps": [
+      "x0",
+      "x1"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-event-fanout",
+  "source": "PORT-059 implementation review; component-ranks.mjs: one writer behind two frames",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Event Fanout",
+    "output": "fanout.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "client",
+     "type": "external",
+     "label": "Client"
+    },
+    {
+     "id": "router",
+     "type": "backend",
+     "label": "Router"
+    },
+    {
+     "id": "audit",
+     "type": "backend",
+     "label": "Audit"
+    },
+    {
+     "id": "writer",
+     "type": "backend",
+     "label": "Dispatcher"
+    },
+    {
+     "id": "email",
+     "type": "messagebus",
+     "label": "Email"
+    },
+    {
+     "id": "sms",
+     "type": "messagebus",
+     "label": "SMS"
+    },
+    {
+     "id": "ledger",
+     "type": "database",
+     "label": "Ledger"
+    },
+    {
+     "id": "archive",
+     "type": "database",
+     "label": "Archive"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Alerts",
+     "wraps": [
+      "email",
+      "sms"
+     ]
+    },
+    {
+     "kind": "region",
+     "label": "Stores",
+     "wraps": [
+      "ledger",
+      "archive"
+     ]
+    }
+   ],
+   "connections": [
+    {
+     "from": "client",
+     "to": "router",
+     "label": "Submit",
+     "variant": "emphasis"
+    },
+    {
+     "from": "router",
+     "to": "writer",
+     "label": "Dispatch",
+     "variant": "emphasis"
+    },
+    {
+     "from": "router",
+     "to": "audit",
+     "label": "Log",
+     "variant": "emphasis"
+    },
+    {
+     "from": "writer",
+     "to": "email",
+     "label": "Send"
+    },
+    {
+     "from": "writer",
+     "to": "sms",
+     "label": "Text"
+    },
+    {
+     "from": "writer",
+     "to": "ledger",
+     "label": "Record"
+    },
+    {
+     "from": "writer",
+     "to": "archive",
+     "label": "Store"
+    },
+    {
+     "from": "audit",
+     "to": "ledger",
+     "label": "Verify"
+    },
+    {
+     "from": "audit",
+     "to": "archive",
+     "label": "Copy"
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-entry-row",
+  "source": "random search; component-ranks.mjs: an entry row",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "meta": {
+    "title": "Tiers",
+    "output": "t.html",
+    "quality_profile": "showcase"
+   },
+   "layout": {
+    "mode": "auto"
+   },
+   "components": [
+    {
+     "id": "c0",
+     "type": "backend",
+     "label": "Session store",
+     "tag": "Data"
+    },
+    {
+     "id": "c1",
+     "type": "frontend",
+     "label": "Billing worker"
+    },
+    {
+     "id": "s0",
+     "type": "database",
+     "label": "Orders"
+    },
+    {
+     "id": "s1",
+     "type": "frontend",
+     "label": "Ledger",
+     "tag": "Data"
+    },
+    {
+     "id": "s2",
+     "type": "cloud",
+     "label": "Feature flags",
+     "sublabel": "handles retries and dead letters",
+     "tag": "Payments"
+    },
+    {
+     "id": "s3",
+     "type": "security",
+     "label": "Queue",
+     "tag": "Commerce"
+    },
+    {
+     "id": "o0",
+     "type": "database",
+     "label": "Notification service"
+    },
+    {
+     "id": "o1",
+     "type": "frontend",
+     "label": "Payment orchestration"
+    }
+   ],
+   "connections": [
+    {
+     "from": "c0",
+     "to": "s0"
+    },
+    {
+     "from": "c1",
+     "to": "s1"
+    },
+    {
+     "from": "s0",
+     "to": "s1",
+     "label": "token exchange",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s1",
+     "to": "s2",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s2",
+     "to": "s3",
+     "label": "publishes order events",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s3",
+     "to": "o0",
+     "label": "enqueue"
+    },
+    {
+     "from": "s1",
+     "to": "o1",
+     "label": "publishes order events"
+    },
+    {
+     "from": "s1",
+     "to": "c0",
+     "label": "HTTPS",
+     "variant": "dashed"
+    },
+    {
+     "from": "s3",
+     "to": "s2"
+    },
+    {
+     "from": "s1",
+     "to": "s0",
+     "label": "gRPC",
+     "variant": "emphasis"
+    },
+    {
+     "from": "s2",
+     "to": "s0"
+    }
+   ],
+   "boundaries": [
+    {
+     "kind": "region",
+     "label": "Clients 0",
+     "wraps": [
+      "s0",
+      "s1",
+      "s2",
+      "s3"
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "type": "architecture",
+  "name": "choice-repeated-id",
+  "source": "PORT-059 implementation review; architecture-channels.mjs#textChannels with two cards with one id",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "architecture",
+   "layout": {
+    "mode": "auto"
+   },
+   "meta": {
+    "title": "Storage Pipeline",
+    "output": "storage.html",
+    "quality_profile": "showcase"
+   },
+   "components": [
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web App",
+     "sublabel": "Browser UI",
+     "tag": "Edge"
+    },
+    {
+     "id": "api",
+     "type": "backend",
+     "label": "Orders API",
+     "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival",
+     "tag": "Core"
+    },
+    {
+     "id": "worker",
+     "type": "backend",
+     "label": "Ingest Worker",
+     "sublabel": "Batch loader",
+     "tag": "Core"
+    },
+    {
+     "id": "db",
+     "type": "database",
+     "label": "Primary DB",
+     "sublabel": "PostgreSQL 16 primary cluster with streaming read replicas and WAL archival",
+     "tag": "Data"
+    },
+    {
+     "id": "archive",
+     "type": "cloud",
+     "label": "Cold Archive",
+     "sublabel": "Object store",
+     "tag": "Data"
+    },
+    {
+     "id": "web",
+     "type": "frontend",
+     "label": "Web App",
+     "sublabel": "Browser UI",
+     "tag": "Edge"
+    }
+   ],
+   "connections": [
+    {
+     "from": "web",
+     "to": "api",
+     "label": "HTTPS"
+    },
+    {
+     "from": "api",
+     "to": "worker",
+     "label": "Enqueue"
+    },
+    {
+     "from": "worker",
+     "to": "db",
+     "label": "Write"
+    },
+    {
+     "from": "db",
+     "to": "archive",
+     "label": "Snapshot"
+    }
+   ]
+  }
  }
 ]

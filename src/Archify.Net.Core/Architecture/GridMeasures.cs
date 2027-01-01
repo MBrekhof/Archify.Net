@@ -8,8 +8,8 @@ public sealed record CaptionStation(IReadOnlyList<string> Parts, double Width, d
 // `stationGaps` / `gridStationGaps`.
 sealed record StationGaps(double Start, double Tip, double Border, double VerticalStart, double VerticalTip);
 
-// grid-metrics.mjs at v3.5.0: card and caption sizes of an adaptive grid. gridBoundaryInsets is in ArchitectureBoundaries.cs;
-// cardHeight comes with the layered text (PORT-059).
+// grid-metrics.mjs at v3.5.0: card and caption sizes of an adaptive grid. gridBoundaryInsets is in ArchitectureBoundaries.cs,
+// cardHeight in LayeredText.cs.
 static class GridMeasures
 {
     public static readonly StationGaps StationGaps = new(12, 20, 8, 10, 18);

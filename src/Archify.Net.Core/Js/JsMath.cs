@@ -16,7 +16,7 @@
 // found in the LICENSE file (https://github.com/v8/v8/blob/13.6.233.17/LICENSE).
 //
 // Node's build does not define V8_USE_LIBM_TRIG_FUNCTIONS (`node --v8-options` has no --use-libm-trig-functions), so
-// Math.sin/cos are fdlibm's, as are acos, atan2 and log10. Math.pow / `**` go to v8::internal::math::pow
+// Math.sin/cos are fdlibm's, as are acos, atan2, log10 and exp. Math.pow / `**` go to v8::internal::math::pow
 // (src/numbers/ieee754.cc), which with the default --use-std-math-pow calls the C library's std::pow after a few
 // JS special cases; see Pow below. The C is ported line for line: hex constants, 32-bit word access, int32 wraparound.
 namespace Archify.Net;
@@ -627,6 +627,71 @@ internal static class JsMath
         Lg6 = W(0x3FC39A09, 0xD078C69F),
         Lg7 = W(0x3FC2F112, 0xDF3E5244),
         Third = W(0x3FD55555, 0x55555555); // the C literal 0.33333333333333333
+
+    // ---- exp ----
+    static readonly double
+        Ln2HI = W(0x3FE62E42, 0xFEE00000),
+        Ln2LO = 1.90821492927058770002e-10,
+        Invln2 = W(0x3FF71547, 0x652B82FE),
+        P1 = W(0x3FC55555, 0x5555553E),
+        P2 = W(0xBF66C16C, 0x16BEBD93),
+        P3 = W(0x3F11566A, 0xAF25DE2C),
+        P4 = W(0xBEBBBD41, 0xC5D26BF1),
+        P5 = W(0x3E663769, 0x72BEA4D0),
+        Twom1000 = W(0x01700000, 0),
+        Two1023 = W(0x7FE00000, 0);
+
+    public static double Exp(double x)
+    {
+        double y, hi = 0.0, lo = 0.0, c, t, twopk;
+        int k = 0, xsb, hx;
+
+        hx = Hi(x);
+        xsb = (hx >> 31) & 1;    // sign bit of x
+        hx &= 0x7FFFFFFF;        // high word of |x|
+
+        // filter out non-finite argument
+        if (hx >= 0x40862E42)    // if |x|>=709.78...
+        {
+            if (hx >= 0x7FF00000)
+            {
+                if (((hx & 0xFFFFF) | (int)Lo(x)) != 0) return x + x;    // NaN
+                return xsb == 0 ? x : 0.0;                               // exp(+-inf)={inf,0}
+            }
+            if (x > 7.09782712893383973096e+02) return double.PositiveInfinity;    // overflow
+            if (x < -7.45133219101941108420e+02) return 0.0;                       // underflow
+        }
+
+        // argument reduction
+        if (hx > 0x3FD62E42)    // if  |x| > 0.5 ln2
+        {
+            if (hx < 0x3FF0A2B2)    // and |x| < 1.5 ln2
+            {
+                if (x == 1.0) return 2.718281828459045;
+                hi = x - (xsb == 0 ? Ln2HI : -Ln2HI);
+                lo = xsb == 0 ? Ln2LO : -Ln2LO;
+                k = 1 - xsb - xsb;
+            }
+            else
+            {
+                k = (int)(Invln2 * x + (xsb == 0 ? 0.5 : -0.5));
+                t = k;
+                hi = x - t * Ln2HI;    // t*ln2HI is exact here
+                lo = t * Ln2LO;
+            }
+            x = hi - lo;
+        }
+        else if (hx < 0x3E300000) return One + x;    // when |x|<2**-28
+
+        // x is now in primary range
+        t = x * x;
+        twopk = k >= -1021 ? W((uint)(0x3FF00000 + (k << 20)), 0) : W((uint)(0x3FF00000 + ((k + 1000) << 20)), 0);
+        c = x - t * (P1 + t * (P2 + t * (P3 + t * (P4 + t * P5))));
+        if (k == 0) return One - ((x * c) / (c - 2.0) - x);
+        y = One - ((lo - (x * c) / (2.0 - c)) - hi);
+        if (k < -1021) return y * twopk * Twom1000;
+        return k == 1024 ? y * 2.0 * Two1023 : y * twopk;
+    }
 
     public static double Log(double x)
     {
