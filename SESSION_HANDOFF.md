@@ -60,11 +60,13 @@ Updated 2027-01-01 (after PORT-058): **PORT-059 (C10: architecture `auto` at sho
 
 Updated 2027-01-01 (after PORT-059): **PORT-060 (C11: ERD)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-060): **PORT-061 (C12: class)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-061 (C12: class) is next**, on `repin-350`. The cards C12, C13, C14, C17 and
+- **PORT-062 (C13: dataflow) is next**, on `repin-350`. The cards C13, C14, C17 and
   C19 do not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
@@ -75,6 +77,16 @@ Updated 2027-01-01 (after PORT-059): **PORT-060 (C11: ERD)** is built, reviewed 
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022
   (reproduced; needs the go of Martin).
+
+## State: PORT-061 (2027-01-01)
+
+- **The branch is red by design: 1093 of 9437 tests** (without the Browser category). No test that was green turned red. The class
+  renderer is complete.
+- `Scene.Compile` is the entry: it places types without cells and chooses between several candidates. `Scene.Build` compiles one.
+- Comparing class with Node needs a copy of upstream with three defects repaired: the two marker definitions and UPSTREAM-022
+  (docs/deviations.md).
+- Speed: the three slowest class diagrams of the comparison (12 to 14 types) take two to three times as long as Node, 3 to 7 s with the
+  start of the process. Over a whole set the two are about equal. Not investigated.
 
 ## State: PORT-060 (2027-01-01)
 

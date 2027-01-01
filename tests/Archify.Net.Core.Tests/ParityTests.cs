@@ -638,9 +638,11 @@ public partial class ParityTests
     [Theory]
     [InlineData("payments.class.json", "class-payments")]
     [InlineData("payment-processors.class.json", "class-payment-processors")]
-    public void Class_layout_report_equals_upstream_layout_json(string input, string name)
+    [InlineData(null, "v350-place-compact")]
+    public void Class_layout_report_equals_upstream_layout_json(string? input, string name)
     {
-        var r = ArchifyNet.Render(DiagramType.Class, DiagramLoader.Parse(Fixtures.Lf(Fixtures.Upstream($"examples/{input}"))));
+        var path = input is null ? Fixtures.Fixture($"diagrams/{name}.class.json") : Fixtures.Upstream($"examples/{input}");
+        var r = ArchifyNet.Render(DiagramType.Class, DiagramLoader.Parse(Fixtures.Lf(path)));
         Assert.Equal(Fixtures.Lf(Fixtures.Fixture($"diagrams/{name}.layout.json")), Js.Stringify(r.Layout!.Report, 2) + "\n");
     }
 

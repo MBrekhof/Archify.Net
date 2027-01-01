@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t2",
+      "label": "Invoice",
+      "kind": "enum"
+    },
+    {
+      "id": "t0",
+      "label": "PaymentProcessor",
+      "kind": "class"
+    },
+    {
+      "id": "t19",
+      "label": "EmailNotifier",
+      "kind": "interface"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t2",
+      "to": "t0",
+      "kind": "association",
+      "label": "persists through"
+    },
+    {
+      "from": "t19",
+      "to": "t2",
+      "kind": "aggregation",
+      "label": "uses"
+    },
+    {
+      "from": "t2",
+      "to": "t0",
+      "kind": "dependency"
+    },
+    {
+      "from": "t2",
+      "to": "t19",
+      "kind": "composition"
+    }
+  ],
+  "cards": []
+}

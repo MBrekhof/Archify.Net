@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "interface",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "t0",
+      "label": "PaymentProcessor",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "captureFunds0",
+          "visibility": "package",
+          "type": "订单状态"
+        }
+      ],
+      "methods": [
+        {
+          "name": "authorize20",
+          "visibility": "protected",
+          "parameters": "order: Order, amount: Money",
+          "returns": "订单状态"
+        }
+      ],
+      "row": 3,
+      "col": 2
+    },
+    {
+      "id": "t23",
+      "label": "Clock",
+      "kind": "abstract",
+      "attributes": [
+        {
+          "name": "validateAndNormaliseIncomingRequest0",
+          "visibility": "private"
+        }
+      ],
+      "methods": [
+        {
+          "name": "process20",
+          "visibility": "protected",
+          "returns": "int",
+          "static": true
+        }
+      ],
+      "row": 2,
+      "col": 2
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t0",
+      "to": "t23",
+      "kind": "dependency",
+      "label": "uses"
+    },
+    {
+      "from": "t23",
+      "to": "t5",
+      "kind": "realization"
+    },
+    {
+      "from": "t0",
+      "to": "t5",
+      "kind": "realization",
+      "labelDx": -96,
+      "label": "pin"
+    }
+  ],
+  "cards": []
+}

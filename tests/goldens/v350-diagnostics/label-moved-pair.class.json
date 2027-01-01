@@ -1,0 +1,19 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"支付\" overlaps type \"t21\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [366, 89, 34, 14]\n  type \"t21\" rect: [380, 40, 203, 74]\n  Suggested fix: set labelDy 30 (below); or set labelDy -66 (above)",
+    "subject": {
+      "diagramType": "class",
+      "path": "/relationships/1",
+      "relationshipIndex": 1
+    },
+    "evidence": {
+      "typeId": "t21"
+    },
+    "supportedFixes": [
+      "set /relationships/1/labelDy to 30",
+      "set /relationships/1/labelDy to -66"
+    ]
+  }
+]

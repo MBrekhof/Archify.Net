@@ -1,0 +1,21 @@
+[
+  {
+    "code": "class/unknown-endpoint",
+    "severity": "error",
+    "message": "Relationship 0 references unknown type \"t9x\" in to. Confirm the intended type before editing.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/relationships/0/to",
+      "relationshipIndex": 0
+    },
+    "evidence": {
+      "endpoint": "to",
+      "unknownTypeId": "t9x",
+      "candidates": [
+        "t9"
+      ],
+      "verifiedTypeIds": []
+    },
+    "supportedFixes": []
+  }
+]

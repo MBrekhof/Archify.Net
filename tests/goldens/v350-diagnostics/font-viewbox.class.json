@@ -1,0 +1,23 @@
+[
+  {
+    "code": "layout/marker-capacity",
+    "severity": "error",
+    "message": "Type \"t26\" shares its right side with 3 relationship ends 1px apart, under the 16px a relationship marker needs, so the markers overlap. Spread the relationships across sides or place the related types so they arrive from different directions.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/t26"
+    },
+    "evidence": {
+      "type": "t26",
+      "side": "right",
+      "relationshipEnds": 3,
+      "spacingPx": 1,
+      "markerHeightPx": 16,
+      "sideExtentPx": 34
+    },
+    "supportedFixes": [
+      "Spread the relationships across sides with room.",
+      "Move related types so they approach from different sides."
+    ]
+  }
+]

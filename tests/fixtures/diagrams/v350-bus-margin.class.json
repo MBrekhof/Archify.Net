@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t12",
+      "label": "Cart",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "validateAndNormaliseIncomingRequest20",
+          "visibility": "private",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "label": "Ledger",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "lookup0",
+          "type": "string"
+        },
+        {
+          "name": "状态1",
+          "visibility": "private",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "status2",
+          "visibility": "public"
+        },
+        {
+          "name": "authorize3",
+          "type": "string"
+        },
+        {
+          "name": "lookup4",
+          "visibility": "public",
+          "type": "Money"
+        }
+      ],
+      "methods": [
+        {
+          "name": "captureFunds20",
+          "visibility": "private",
+          "parameters": "callback: (result: Result) => void",
+          "static": true
+        },
+        {
+          "name": "id21",
+          "parameters": "order: Order, amount: Money",
+          "returns": "\"a, b\" | \"c: d\""
+        },
+        {
+          "name": "lookup22",
+          "visibility": "package",
+          "returns": "Record<string, string>"
+        },
+        {
+          "name": "authorize23",
+          "visibility": "private",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency"
+        }
+      ]
+    },
+    {
+      "id": "t24",
+      "label": "Money",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "状态",
+          "visibility": "protected",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest",
+          "visibility": "public",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "process2",
+          "visibility": "package",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "amount20",
+          "visibility": "protected",
+          "parameters": "sep: string = \", \""
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "label": "BankTransfer",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "status0"
+        },
+        {
+          "name": "amount1",
+          "visibility": "package",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "id2",
+          "visibility": "package",
+          "type": "Money"
+        },
+        {
+          "name": "lookup3",
+          "type": "string"
+        },
+        {
+          "name": "id4",
+          "visibility": "package",
+          "type": "\"a, b\" | \"c: d\"",
+          "static": true
+        }
+      ],
+      "methods": [
+        {
+          "name": "validateAndNormaliseIncomingRequest20",
+          "visibility": "private",
+          "parameters": ""
+        },
+        {
+          "name": "authorize21",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool",
+          "returns": "Record<string, string>"
+        },
+        {
+          "name": "toString22",
+          "visibility": "package",
+          "parameters": "order: Order, amount: Money",
+          "returns": "\"a, b\" | \"c: d\""
+        }
+      ]
+    },
+    {
+      "id": "t18",
+      "label": "Notifier",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "captureFunds0",
+          "visibility": "private"
+        }
+      ]
+    },
+    {
+      "id": "t23",
+      "label": "Clock",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "lookup0",
+          "type": "int"
+        },
+        {
+          "name": "authorize1",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "status2",
+          "visibility": "protected",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "captureFunds3",
+          "visibility": "package"
+        }
+      ],
+      "methods": [
+        {
+          "name": "状态",
+          "returns": "string"
+        },
+        {
+          "name": "lookup21",
+          "visibility": "protected",
+          "parameters": "q: char = ',', n: int",
+          "returns": "Money"
+        },
+        {
+          "name": "createdAt22",
+          "parameters": "id: string"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "record",
+      "attributes": [
+        {
+          "name": "id",
+          "visibility": "package",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "authorize1",
+          "visibility": "private"
+        },
+        {
+          "name": "amount2",
+          "type": "Promise<void>"
+        },
+        {
+          "name": "items3",
+          "type": "Result<PaymentReceipt, PaymentError>",
+          "static": true
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "label": "Repository",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id0",
+          "visibility": "private",
+          "type": "\"a, b\" | \"c: d\""
+        },
+        {
+          "name": "状态1",
+          "type": "Promise<void>"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t24",
+      "to": "t4",
+      "kind": "dependency",
+      "label": "holds many"
+    },
+    {
+      "from": "t7",
+      "to": "t12",
+      "kind": "association",
+      "label": "owns"
+    },
+    {
+      "from": "t18",
+      "to": "t4",
+      "kind": "realization"
+    },
+    {
+      "from": "t23",
+      "to": "t12",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t1",
+      "to": "t12",
+      "kind": "association",
+      "label": "1..*"
+    },
+    {
+      "from": "t11",
+      "to": "t12",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t11",
+      "to": "t18",
+      "kind": "composition"
+    },
+    {
+      "from": "t4",
+      "to": "t11",
+      "kind": "composition",
+      "label": "persists through"
+    },
+    {
+      "from": "t24",
+      "to": "t7",
+      "kind": "association",
+      "label": "支付"
+    }
+  ],
+  "cards": []
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "viewBox": [
+      1300,
+      900
+    ]
+  },
+  "types": [
+    {
+      "id": "t6",
+      "label": "CardPayment",
+      "kind": "class",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "abstract",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "t28",
+      "label": "支付网关",
+      "kind": "class",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "t8",
+      "label": "Refund",
+      "kind": "abstract",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "t21",
+      "label": "RetryPolicy",
+      "kind": "class",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "t20",
+      "label": "SmsNotifier",
+      "kind": "class",
+      "row": 0,
+      "col": 2
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t28",
+      "to": "t20",
+      "kind": "association",
+      "via": []
+    },
+    {
+      "from": "t28",
+      "to": "t6",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t1",
+      "to": "t28",
+      "kind": "dependency",
+      "label": "validates the incoming request with"
+    },
+    {
+      "from": "t20",
+      "to": "t8",
+      "kind": "inheritance"
+    }
+  ],
+  "cards": []
+}

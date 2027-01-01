@@ -1,0 +1,24 @@
+518 outcomes, 22 unreached
+## ClassRenderer 22 of 403
+   220 F GridCrossings.CanSearchGrid(inputTypes.Count + 2, edges.Count)
+   232 T rows.Get(edge.Str("from")!) <= rows.Get(edge.Str("to")!)
+   232 T edges.Any(edge => IsGeneralization(edge.Str("kind")) && rows.Get(edge.Str("from")!) <= row
+   232 B continue;
+   248 T side is not ("left" or "right")
+   248 B return;
+   281 T typeMaxW <= grid.TypeMaxW
+   281 B return null;
+   284 B return null;
+   304 F page["ok"].Truthy()
+   304 F page.Obj("composition").Arr("issues").AsArrayOrEmpty().Count() == 0
+   449 F i < a.Count
+   449 F v.GetValueKind() == JsonValueKind.Number
+   548 F start > 0
+   1380 T !nextPaths.Has(moved)
+   1380 B return false;
+   1789 T top > EDGE_EPSILON
+   2164 F box.X >= -EDGE_EPSILON
+   2164 F box.Y >= -EDGE_EPSILON
+   2165 F box.X + box.Width <= viewBox[0] + EDGE_EPSILON
+   2165 F box.Y + box.Height <= viewBox[1] + EDGE_EPSILON
+   2229 F double.IsInteger(col * 2)

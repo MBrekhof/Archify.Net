@@ -1742,5 +1742,2917 @@
     }
    ]
   }
+ },
+ {
+  "type": "class",
+  "name": "vacant-cells",
+  "source": "random search; class/render-class.mjs#compileClass: a packed two-column hierarchy gets vacant cells",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t7",
+     "label": "BankTransfer",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "toString",
+       "visibility": "public",
+       "type": "Map<string, List<PaymentMethod>>"
+      },
+      {
+       "name": "amount1",
+       "visibility": "protected",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "createdAt2",
+       "visibility": "protected",
+       "type": "订单状态"
+      }
+     ],
+     "methods": [
+      {
+       "name": "状态20",
+       "visibility": "private",
+       "parameters": "q: char = ',', n: int",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "label": "Ledger",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "id20",
+       "visibility": "private",
+       "parameters": "text = \"a: b\", other"
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest21",
+       "visibility": "protected",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name",
+       "returns": "Money"
+      },
+      {
+       "name": "createdAt22",
+       "visibility": "private",
+       "parameters": "id: string",
+       "returns": "\"a, b\" | \"c: d\""
+      }
+     ]
+    },
+    {
+     "id": "t12",
+     "label": "Cart",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "process0",
+       "type": "[string, number]"
+      },
+      {
+       "name": "createdAt1",
+       "visibility": "public"
+      },
+      {
+       "name": "authorize2",
+       "visibility": "private",
+       "type": "string",
+       "static": true
+      }
+     ],
+     "methods": [
+      {
+       "name": "captureFunds",
+       "visibility": "package",
+       "returns": "int"
+      }
+     ]
+    },
+    {
+     "id": "t20",
+     "label": "SmsNotifier",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "id0",
+       "visibility": "package",
+       "type": "int"
+      },
+      {
+       "name": "process1",
+       "visibility": "package",
+       "type": "Map<string, List<PaymentMethod>>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "amount20",
+       "visibility": "protected",
+       "parameters": "text = \"a: b\", other",
+       "returns": "订单状态",
+       "abstract": true
+      },
+      {
+       "name": "createdAt21",
+       "parameters": "callback: (result: Result) => void"
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest22"
+      }
+     ]
+    },
+    {
+     "id": "t9",
+     "label": "AuditLog",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "id0"
+      }
+     ],
+     "methods": [
+      {
+       "name": "authorize20",
+       "visibility": "protected",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ],
+     "change": "added"
+    },
+    {
+     "id": "t10",
+     "label": "Session",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "authorize",
+       "visibility": "private",
+       "type": "Promise<void>"
+      },
+      {
+       "name": "toString1",
+       "visibility": "package",
+       "type": "int"
+      }
+     ],
+     "methods": [
+      {
+       "name": "lookup",
+       "visibility": "public",
+       "returns": "Money"
+      },
+      {
+       "name": "amount21",
+       "visibility": "protected",
+       "returns": "Record<string, string>"
+      }
+     ]
+    },
+    {
+     "id": "t18",
+     "label": "Notifier",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "captureFunds0",
+       "type": "[string, number]"
+      },
+      {
+       "name": "id1",
+       "visibility": "public",
+       "type": "Map<string, List<PaymentMethod>>"
+      },
+      {
+       "name": "authorize2",
+       "visibility": "public",
+       "type": "\"a, b\" | \"c: d\""
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t12",
+     "to": "t4",
+     "kind": "association"
+    },
+    {
+     "from": "t20",
+     "to": "t4",
+     "kind": "dependency",
+     "change": "added"
+    },
+    {
+     "from": "t9",
+     "to": "t7",
+     "kind": "dependency",
+     "label": "persists through"
+    },
+    {
+     "from": "t10",
+     "to": "t4",
+     "kind": "association"
+    },
+    {
+     "from": "t18",
+     "to": "t7",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t20",
+     "to": "t12",
+     "kind": "aggregation",
+     "label": "uses"
+    },
+    {
+     "from": "t4",
+     "to": "t9",
+     "kind": "composition",
+     "label": "owns"
+    },
+    {
+     "from": "t20",
+     "to": "t18",
+     "kind": "dependency",
+     "label": "persists through"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "branch-tight",
+  "source": "random search; class/branch-corridors.mjs: tight corridors last",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t8",
+     "label": "Refund",
+     "kind": "interface"
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "class"
+    },
+    {
+     "id": "t27",
+     "label": "Tenant",
+     "kind": "record"
+    },
+    {
+     "id": "t16",
+     "label": "Coupon",
+     "kind": "enum"
+    },
+    {
+     "id": "t11",
+     "label": "Repository",
+     "kind": "enum"
+    },
+    {
+     "id": "t23",
+     "label": "Clock",
+     "kind": "interface"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t5",
+     "to": "t8",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t27",
+     "to": "t8",
+     "kind": "dependency"
+    },
+    {
+     "from": "t27",
+     "to": "t16",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t16",
+     "to": "t11",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t11",
+     "to": "t23",
+     "kind": "association"
+    },
+    {
+     "from": "t16",
+     "to": "t5",
+     "kind": "dependency"
+    },
+    {
+     "from": "t11",
+     "to": "t27",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t23",
+     "to": "t16",
+     "kind": "composition"
+    },
+    {
+     "from": "t8",
+     "to": "t5",
+     "kind": "composition"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "bus-below-card",
+  "source": "random search; class/render-class.mjs#buildClassRouter: the bus runs below a taller card",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t17",
+     "label": "TaxRule",
+     "kind": "abstract",
+     "row": 0,
+     "col": 2
+    },
+    {
+     "id": "t0",
+     "label": "PaymentProcessor",
+     "kind": "enum",
+     "row": 0,
+     "col": 1,
+     "attributes": [
+      {
+       "name": "items0",
+       "type": "订单状态"
+      },
+      {
+       "name": "captureFunds",
+       "type": "Map<string, List<PaymentMethod>>"
+      },
+      {
+       "name": "状态2",
+       "visibility": "public",
+       "type": "订单状态",
+       "static": true
+      },
+      {
+       "name": "toString",
+       "visibility": "private",
+       "type": "Money"
+      },
+      {
+       "name": "process4",
+       "visibility": "protected",
+       "type": "[string, number]"
+      }
+     ]
+    },
+    {
+     "id": "t7",
+     "label": "BankTransfer",
+     "kind": "class",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "t21",
+     "label": "RetryPolicy",
+     "kind": "class",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "t3",
+     "label": "Customer",
+     "kind": "class",
+     "row": 1,
+     "col": 2
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t7",
+     "to": "t17",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t21",
+     "to": "t17",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t3",
+     "to": "t17",
+     "kind": "inheritance"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "header-growth",
+  "source": "random search; class/render-class.mjs#compileClass: a header grows for its markers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t2",
+     "label": "Invoice",
+     "kind": "enum"
+    },
+    {
+     "id": "t0",
+     "label": "PaymentProcessor",
+     "kind": "class"
+    },
+    {
+     "id": "t19",
+     "label": "EmailNotifier",
+     "kind": "interface"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t2",
+     "to": "t0",
+     "kind": "association",
+     "label": "persists through"
+    },
+    {
+     "from": "t19",
+     "to": "t2",
+     "kind": "aggregation",
+     "label": "uses"
+    },
+    {
+     "from": "t2",
+     "to": "t0",
+     "kind": "dependency"
+    },
+    {
+     "from": "t2",
+     "to": "t19",
+     "kind": "composition"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "quoted-members",
+  "source": "random search; class/render-class.mjs#findClosingQuote: quotes and commas in members",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t27",
+     "label": "Tenant",
+     "kind": "record",
+     "methods": [
+      {
+       "name": "id0",
+       "visibility": "protected",
+       "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\", options: Record<string, unknown>, callback: Handler",
+       "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单"
+      },
+      {
+       "name": "状态1",
+       "visibility": "public",
+       "parameters": "left: string,   right: string,  ",
+       "returns": "ab:cd:ef:gh:ij:kl:mn:op:qr:st:uv:wx:yz"
+      },
+      {
+       "name": "lookup",
+       "visibility": "private",
+       "parameters": "a,,b",
+       "returns": "a)b, c(d, e: string, something longer"
+      },
+      {
+       "name": "lookup3",
+       "visibility": "public",
+       "parameters": "sep: char = '&', amp: '&'x', tail: string",
+       "returns": ") => (void, never, unknown, string"
+      }
+     ],
+     "attributes": [
+      {
+       "name": "status0",
+       "type": "[string, [number, [boolean, never]]]"
+      },
+      {
+       "name": "状态1",
+       "visibility": "private",
+       "type": "string"
+      },
+      {
+       "name": "状态2",
+       "visibility": "protected",
+       "type": "\"x: y\", z"
+      }
+     ]
+    },
+    {
+     "id": "t29",
+     "label": "Report",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "items0",
+       "visibility": "package",
+       "parameters": " , ",
+       "returns": "a)b, c(d, e: string, something longer",
+       "static": true
+      },
+      {
+       "name": "items1",
+       "visibility": "public",
+       "parameters": "left: string,   right: string,  ",
+       "returns": "string"
+      },
+      {
+       "name": "lookup2",
+       "visibility": "package",
+       "parameters": "x: &'a str, y: 'it\\'s, fine', z: int, options: Record<string, unknown>, callback: Handler",
+       "returns": "\"x: y\", z"
+      }
+     ],
+     "width": 220
+    },
+    {
+     "id": "t9",
+     "label": "AuditLog",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "amount0",
+       "parameters": "a:b,c:d,e:[x,y,z],f:g, options: Record<string, unknown>, callback: Handler",
+       "returns": "Map<string, List<PaymentMethod>>"
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "lookup0",
+       "parameters": "left: string,   right: string,  ",
+       "returns": "\"a, b\" | \"c: d\""
+      }
+     ],
+     "attributes": [
+      {
+       "name": "- x",
+       "visibility": "public",
+       "type": "[string, number]"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t29",
+     "to": "t27",
+     "kind": "association",
+     "label": "uses"
+    },
+    {
+     "from": "t9",
+     "to": "t27",
+     "kind": "aggregation",
+     "label": "owns"
+    },
+    {
+     "from": "t5",
+     "to": "t27",
+     "kind": "association"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "branch-facing",
+  "source": "random search; class/branch-corridors.mjs: straight segments between facing types",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t6",
+     "label": "CardPayment",
+     "kind": "abstract",
+     "attributes": [
+      {
+       "name": "process0",
+       "visibility": "private"
+      },
+      {
+       "name": "process1"
+      }
+     ],
+     "methods": [
+      {
+       "name": "lookup20",
+       "returns": "订单状态",
+       "abstract": true,
+       "static": true
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest21",
+       "visibility": "protected",
+       "parameters": "sep: string = \", \""
+      }
+     ]
+    },
+    {
+     "id": "t25",
+     "label": "Currency",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "process0",
+       "visibility": "protected",
+       "type": "\"a, b\" | \"c: d\""
+      },
+      {
+       "name": "captureFunds1",
+       "visibility": "private",
+       "type": "string"
+      }
+     ],
+     "methods": [
+      {
+       "name": "createdAt20",
+       "visibility": "private",
+       "parameters": "x:  int ,y : int",
+       "returns": "Money"
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "label": "Customer",
+     "kind": "class"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t25",
+     "to": "t6",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t3",
+     "to": "t6",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t3",
+     "to": "t25",
+     "kind": "composition"
+    },
+    {
+     "from": "t25",
+     "to": "t6",
+     "kind": "association"
+    },
+    {
+     "from": "t6",
+     "to": "t25",
+     "kind": "aggregation"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "label-font",
+  "source": "plan review; class/render-class.mjs: the relationship labels are set in 10px",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Order pipeline",
+    "quality_profile": "showcase",
+    "output": "g.html"
+   },
+   "layout": {
+    "mode": "grid",
+    "gapX": 160
+   },
+   "types": [
+    {
+     "id": "ingest",
+     "label": "Ingest",
+     "kind": "class",
+     "row": 0,
+     "col": 0,
+     "width": 300
+    },
+    {
+     "id": "validate",
+     "label": "Validate",
+     "kind": "class",
+     "row": 0,
+     "col": 1,
+     "width": 300
+    },
+    {
+     "id": "price",
+     "label": "Price",
+     "kind": "class",
+     "row": 0,
+     "col": 2,
+     "width": 300
+    },
+    {
+     "id": "reserve",
+     "label": "Reserve",
+     "kind": "class",
+     "row": 0,
+     "col": 3,
+     "width": 300
+    },
+    {
+     "id": "settle",
+     "label": "Settle",
+     "kind": "class",
+     "row": 0,
+     "col": 4,
+     "width": 300
+    }
+   ],
+   "relationships": [
+    {
+     "from": "ingest",
+     "to": "validate",
+     "kind": "dependency",
+     "label": "feeds"
+    },
+    {
+     "from": "validate",
+     "to": "price",
+     "kind": "dependency",
+     "label": "quotes"
+    },
+    {
+     "from": "price",
+     "to": "reserve",
+     "kind": "dependency",
+     "label": "holds"
+    },
+    {
+     "from": "reserve",
+     "to": "settle",
+     "kind": "dependency",
+     "label": "commits"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "label-moved",
+  "source": "random search; class/render-class.mjs#classRelationshipSceneFits: a label move on a standard diagram",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t25",
+     "label": "Currency",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "createdAt0",
+       "visibility": "protected",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ],
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "t10",
+     "label": "Session",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "items0",
+       "type": "Map<string, List<PaymentMethod>>"
+      }
+     ],
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "t9",
+     "label": "AuditLog",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "状态20",
+       "visibility": "protected",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool",
+       "static": true
+      }
+     ],
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "t27",
+     "label": "Tenant",
+     "kind": "class",
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "t18",
+     "label": "Notifier",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "amount0",
+       "visibility": "protected",
+       "type": "Map<string, List<PaymentMethod>>"
+      }
+     ],
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "abstract",
+     "methods": [
+      {
+       "name": "amount20",
+       "visibility": "public",
+       "returns": "string",
+       "static": true
+      }
+     ],
+     "row": 1,
+     "col": 0
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t27",
+     "to": "t25",
+     "kind": "realization",
+     "labelAt": [
+      368,
+      61
+     ],
+     "label": "pin"
+    },
+    {
+     "from": "t18",
+     "to": "t5",
+     "kind": "dependency",
+     "label": "支付"
+    },
+    {
+     "from": "t10",
+     "to": "t9",
+     "kind": "association"
+    },
+    {
+     "from": "t10",
+     "to": "t9",
+     "kind": "inheritance",
+     "labelAt": [
+      559,
+      122
+     ],
+     "label": "pin"
+    },
+    {
+     "from": "t25",
+     "to": "t18",
+     "kind": "aggregation",
+     "label": "validates the incoming request with"
+    },
+    {
+     "from": "t5",
+     "to": "t27",
+     "kind": "inheritance"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "font-viewbox",
+  "source": "random search; class/render-class.mjs: absolute positions",
+  "reach": "layout/marker-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t26",
+     "label": "WebhookDispatcher",
+     "kind": "class",
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "t19",
+     "label": "EmailNotifier",
+     "kind": "interface",
+     "pos": [
+      340,
+      40
+     ]
+    },
+    {
+     "id": "t17",
+     "label": "TaxRule",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "validateAndNormaliseIncomingRequest",
+       "visibility": "package",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "状态",
+       "parameters": "q: char = ',', n: int",
+       "returns": "[string, number]"
+      }
+     ],
+     "pos": [
+      720,
+      40
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t26",
+     "to": "t19",
+     "kind": "aggregation",
+     "label": "persists through"
+    },
+    {
+     "from": "t26",
+     "to": "t17",
+     "kind": "dependency",
+     "label": "支付"
+    },
+    {
+     "from": "t26",
+     "to": "t17",
+     "kind": "dependency",
+     "label": "owns"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "parameter-spaces",
+  "source": "random search; class/render-class.mjs#splitOutsideQuotes: the authored whitespace after a comma",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t6",
+     "label": "CardPayment",
+     "kind": "enum",
+     "methods": [
+      {
+       "name": "processTheCardPaymentRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t28",
+     "label": "支付网关",
+     "kind": "enum",
+     "methods": [
+      {
+       "name": "processThe支付网关Request",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processThe支付网关Request",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processThe支付网关Request",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "label": "Ledger",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "processTheLedgerRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheLedgerRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t22",
+     "label": "IdempotencyKeyStore",
+     "kind": "record",
+     "attributes": [
+      {
+       "name": "status0",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "toString1",
+       "visibility": "package"
+      },
+      {
+       "name": "status",
+       "visibility": "package",
+       "type": "Promise<void>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheIdempotencyKeyStoreRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t26",
+     "label": "WebhookDispatcher",
+     "kind": "record",
+     "methods": [
+      {
+       "name": "processTheWebhookDispatcherRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t11",
+     "label": "Repository",
+     "kind": "abstract",
+     "methods": [
+      {
+       "name": "processTheRepositoryRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheRepositoryRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheRepositoryRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "enum",
+     "methods": [
+      {
+       "name": "processTheGatewayRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheGatewayRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t15",
+     "label": "Address",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "createdAt0",
+       "visibility": "protected",
+       "type": "Money"
+      },
+      {
+       "name": "items1",
+       "visibility": "package",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheAddressRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheAddressRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheAddressRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t28",
+     "to": "t6",
+     "kind": "aggregation",
+     "label": "delegates authorisation and capture to"
+    },
+    {
+     "from": "t4",
+     "to": "t28",
+     "kind": "association"
+    },
+    {
+     "from": "t22",
+     "to": "t4",
+     "kind": "composition",
+     "label": "emits events to"
+    },
+    {
+     "from": "t26",
+     "to": "t4",
+     "kind": "composition"
+    },
+    {
+     "from": "t11",
+     "to": "t4",
+     "kind": "realization"
+    },
+    {
+     "from": "t5",
+     "to": "t11",
+     "kind": "aggregation",
+     "label": "creates"
+    },
+    {
+     "from": "t15",
+     "to": "t22",
+     "kind": "composition",
+     "label": "holds many"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "branch-ports",
+  "source": "random search; class/branch-corridors.mjs: ports in use",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t15",
+     "label": "Address",
+     "kind": "enum",
+     "methods": [
+      {
+       "name": "createdAt20",
+       "returns": "Promise<void>",
+       "static": true
+      }
+     ]
+    },
+    {
+     "id": "t19",
+     "label": "EmailNotifier",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "validateAndNormaliseIncomingRequest",
+       "visibility": "package"
+      }
+     ]
+    },
+    {
+     "id": "t29",
+     "label": "Report",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "process0",
+       "visibility": "private",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t14",
+     "label": "Shipment",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "toString0",
+       "visibility": "package",
+       "type": "Money"
+      }
+     ],
+     "methods": [
+      {
+       "name": "status20",
+       "visibility": "private",
+       "parameters": "order: Order, amount: Money"
+      }
+     ]
+    },
+    {
+     "id": "t26",
+     "label": "WebhookDispatcher",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "validateAndNormaliseIncomingRequest0",
+       "visibility": "public",
+       "type": "Map<string, List<PaymentMethod>>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "captureFunds20",
+       "visibility": "package",
+       "parameters": "order: Order, amount: Money",
+       "returns": "Map<string, List<PaymentMethod>>"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Invoice",
+     "kind": "interface"
+    },
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "captureFunds20",
+       "visibility": "private",
+       "parameters": "callback: (result: Result) => void",
+       "returns": "Promise<void>"
+      }
+     ]
+    },
+    {
+     "id": "t23",
+     "label": "Clock",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "captureFunds0",
+       "visibility": "private",
+       "type": "string"
+      }
+     ]
+    },
+    {
+     "id": "t10",
+     "label": "Session",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "lookup0",
+       "visibility": "public",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "t16",
+     "label": "Coupon",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "id0",
+       "visibility": "private",
+       "type": "int"
+      }
+     ],
+     "methods": [
+      {
+       "name": "lookup20",
+       "visibility": "package",
+       "parameters": "",
+       "returns": "[string, number]"
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "interface"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t19",
+     "to": "t15",
+     "kind": "dependency"
+    },
+    {
+     "from": "t15",
+     "to": "t29",
+     "kind": "composition",
+     "label": "支付"
+    },
+    {
+     "from": "t14",
+     "to": "t15",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t14",
+     "to": "t26",
+     "kind": "composition",
+     "label": "owns"
+    },
+    {
+     "from": "t15",
+     "to": "t2",
+     "kind": "association"
+    },
+    {
+     "from": "t1",
+     "to": "t15",
+     "kind": "composition"
+    },
+    {
+     "from": "t23",
+     "to": "t15",
+     "kind": "aggregation",
+     "label": "uses"
+    },
+    {
+     "from": "t10",
+     "to": "t15",
+     "kind": "aggregation",
+     "label": "holds many"
+    },
+    {
+     "from": "t16",
+     "to": "t15",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t15",
+     "to": "t5",
+     "kind": "association",
+     "label": "persists through"
+    },
+    {
+     "from": "t1",
+     "to": "t16",
+     "kind": "dependency"
+    },
+    {
+     "from": "t14",
+     "to": "t19",
+     "kind": "association"
+    },
+    {
+     "from": "t19",
+     "to": "t29",
+     "kind": "association",
+     "label": "1..*"
+    },
+    {
+     "from": "t16",
+     "to": "t1",
+     "kind": "dependency"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "label-moved-pair",
+  "source": "random search; class/render-class.mjs#classRelationshipSceneFits: a moved label beside another",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t17",
+     "label": "TaxRule",
+     "kind": "abstract",
+     "attributes": [
+      {
+       "name": "状态0",
+       "visibility": "package"
+      }
+     ],
+     "methods": [
+      {
+       "name": "authorize20",
+       "parameters": "callback: (result: Result) => void",
+       "returns": "Map<string, List<PaymentMethod>>"
+      }
+     ],
+     "pos": [
+      40,
+      40
+     ]
+    },
+    {
+     "id": "t21",
+     "label": "RetryPolicy",
+     "kind": "abstract",
+     "attributes": [
+      {
+       "name": "amount0",
+       "visibility": "package",
+       "type": "\"a, b\" | \"c: d\""
+      }
+     ],
+     "pos": [
+      380,
+      40
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t21",
+     "to": "t17",
+     "kind": "association",
+     "label": "owns"
+    },
+    {
+     "from": "t17",
+     "to": "t21",
+     "kind": "composition",
+     "label": "支付"
+    },
+    {
+     "from": "t17",
+     "to": "t21",
+     "kind": "dependency",
+     "change": "removed"
+    }
+   ],
+   "cards": [],
+   "layout": {
+    "mode": "grid",
+    "gapX": 180
+   }
+  }
+ },
+ {
+  "type": "class",
+  "name": "port-spacing",
+  "source": "random search; class/render-class.mjs#ordinaryRouter: an authored grid",
+  "reach": "composition/label-route-clearance",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "interface",
+     "row": 0,
+     "col": 3
+    },
+    {
+     "id": "t0",
+     "label": "PaymentProcessor",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "captureFunds0",
+       "visibility": "package",
+       "type": "订单状态"
+      }
+     ],
+     "methods": [
+      {
+       "name": "authorize20",
+       "visibility": "protected",
+       "parameters": "order: Order, amount: Money",
+       "returns": "订单状态"
+      }
+     ],
+     "row": 3,
+     "col": 2
+    },
+    {
+     "id": "t23",
+     "label": "Clock",
+     "kind": "abstract",
+     "attributes": [
+      {
+       "name": "validateAndNormaliseIncomingRequest0",
+       "visibility": "private"
+      }
+     ],
+     "methods": [
+      {
+       "name": "process20",
+       "visibility": "protected",
+       "returns": "int",
+       "static": true
+      }
+     ],
+     "row": 2,
+     "col": 2
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t0",
+     "to": "t23",
+     "kind": "dependency",
+     "label": "uses"
+    },
+    {
+     "from": "t23",
+     "to": "t5",
+     "kind": "realization"
+    },
+    {
+     "from": "t0",
+     "to": "t5",
+     "kind": "realization",
+     "labelDx": -96,
+     "label": "pin"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "label-offset",
+  "source": "random search; class/render-class.mjs#validateClassDiagram: labels with offsets over a type",
+  "reach": "class/unknown-endpoint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t9",
+     "label": "AuditLog",
+     "kind": "abstract",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "t25",
+     "label": "Currency",
+     "kind": "abstract",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "t2",
+     "label": "Invoice",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "authorize",
+       "type": "订单状态"
+      }
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "t3",
+     "label": "Customer",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "amount20",
+       "parameters": "text = \"a: b\", other",
+       "returns": "Money"
+      }
+     ],
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "t28",
+     "label": "支付网关",
+     "kind": "record",
+     "attributes": [
+      {
+       "name": "captureFunds",
+       "visibility": "public"
+      }
+     ],
+     "methods": [
+      {
+       "name": "createdAt20",
+       "visibility": "public",
+       "parameters": "q: char = ',', n: int"
+      }
+     ],
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "t13",
+     "label": "LineItem",
+     "kind": "class",
+     "row": 2,
+     "col": 1
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t2",
+     "to": "t9x",
+     "kind": "composition",
+     "label": "uses",
+     "labelAt": [
+      386,
+      149
+     ]
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "grid-viewbox",
+  "source": "random search; class/render-class.mjs: an authored grid with a viewBox",
+  "reach": "layout/marker-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard",
+    "viewBox": [
+     1300,
+     900
+    ]
+   },
+   "types": [
+    {
+     "id": "t6",
+     "label": "CardPayment",
+     "kind": "class",
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "abstract",
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "t28",
+     "label": "支付网关",
+     "kind": "class",
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "t8",
+     "label": "Refund",
+     "kind": "abstract",
+     "row": 1,
+     "col": 2
+    },
+    {
+     "id": "t21",
+     "label": "RetryPolicy",
+     "kind": "class",
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "t20",
+     "label": "SmsNotifier",
+     "kind": "class",
+     "row": 0,
+     "col": 2
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t28",
+     "to": "t20",
+     "kind": "association",
+     "via": []
+    },
+    {
+     "from": "t28",
+     "to": "t6",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t1",
+     "to": "t28",
+     "kind": "dependency",
+     "label": "validates the incoming request with"
+    },
+    {
+     "from": "t20",
+     "to": "t8",
+     "kind": "inheritance"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "annotation-tokens",
+  "source": "random search; class/render-class.mjs#fillLines: long annotations",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "captureFunds0",
+       "visibility": "package",
+       "parameters": "a: int,",
+       "returns": "a)b, c(d, e: string, something longer"
+      },
+      {
+       "name": "status1",
+       "parameters": "a : int, b, options: Record<string, unknown>, callback: Handler",
+       "returns": "\"x: y\", z"
+      },
+      {
+       "name": "items2",
+       "visibility": "protected",
+       "parameters": ",a: int, options: Record<string, unknown>, callback: Handler",
+       "returns": ") => (void, never, unknown, string"
+      }
+     ],
+     "attributes": [
+      {
+       "name": "amount0",
+       "visibility": "public",
+       "type": "\"x: y\", z"
+      },
+      {
+       "name": "toString1",
+       "visibility": "protected",
+       "type": "[string, [number, [boolean, never]]]"
+      }
+     ],
+     "width": 220
+    },
+    {
+     "id": "t28",
+     "label": "支付网关",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "toString0",
+       "parameters": "x: &'a str, y: 'it\\'s, fine', z: int, options: Record<string, unknown>, callback: Handler",
+       "returns": "string"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t28",
+     "to": "t1",
+     "kind": "dependency"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "comma-at-end",
+  "source": "random search; class/render-class.mjs#splitOutsideQuotes: a comma at the end",
+  "reach": "class/title-text-capacity",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "lookup0",
+       "parameters": "k: [a, b], m: { x: 1, y: 2 }, options: Record<string, unknown>, callback: Handler",
+       "returns": "订单状态"
+      },
+      {
+       "name": "items1",
+       "visibility": "private",
+       "parameters": "a : int, b",
+       "returns": "Map<string, List<PaymentMethod>>"
+      },
+      {
+       "name": "toString2",
+       "visibility": "public",
+       "returns": "[string, number]",
+       "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\""
+      },
+      {
+       "name": "items3",
+       "visibility": "protected",
+       "parameters": "a: int,",
+       "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单",
+       "abstract": true
+      }
+     ],
+     "attributes": [
+      {
+       "name": "&'a",
+       "visibility": "package",
+       "type": "a)b, c(d, e: string, something longer"
+      },
+      {
+       "name": "状态1",
+       "visibility": "private",
+       "type": "a)b, c(d, e: string, something longer"
+      },
+      {
+       "name": "状态2",
+       "type": "\"a, b\" | \"c: d\""
+      }
+     ]
+    },
+    {
+     "id": "t19",
+     "label": "EmailNotifier",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "captureFunds0",
+       "returns": "\"x: y\", z",
+       "static": true,
+       "parameters": "k: [a, b], m: { x: 1, y: 2 }"
+      },
+      {
+       "name": "items1",
+       "visibility": "protected",
+       "parameters": "x: &'a str, y: 'it\\'s, fine', z: int",
+       "abstract": true,
+       "returns": "int"
+      },
+      {
+       "name": "items2",
+       "visibility": "package",
+       "returns": "[string, [number, [boolean, never]]]",
+       "parameters": ",a: int"
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest",
+       "visibility": "private",
+       "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\", options: Record<string, unknown>, callback: Handler",
+       "returns": "\"a, b\" | \"c: d\""
+      }
+     ],
+     "width": 180
+    },
+    {
+     "id": "t20",
+     "label": "SmsNotifier",
+     "kind": "interface",
+     "methods": [
+      {
+       "name": "lookup0",
+       "visibility": "private",
+       "parameters": "k: [a, b], m: { x: 1, y: 2 }",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "authorize",
+       "parameters": "sep: char = '&', amp: '&'x', tail: string",
+       "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单"
+      }
+     ],
+     "attributes": [
+      {
+       "name": "toString0",
+       "visibility": "public",
+       "type": "ab:cd:ef:gh:ij:kl:mn:op:qr:st:uv:wx:yz"
+      },
+      {
+       "name": "amount1",
+       "visibility": "public",
+       "type": "\"a, b\" | \"c: d\""
+      }
+     ],
+     "width": 140
+    },
+    {
+     "id": "t18",
+     "label": "Notifier",
+     "kind": "enum",
+     "methods": [
+      {
+       "name": "items0",
+       "visibility": "public",
+       "parameters": "left: string,   right: string,  ",
+       "returns": ") => (void, never, unknown, string"
+      },
+      {
+       "name": "status1",
+       "parameters": "a: int,, options: Record<string, unknown>, callback: Handler",
+       "returns": "'a, b' | 'c'"
+      }
+     ],
+     "attributes": [
+      {
+       "name": "a:b",
+       "visibility": "protected",
+       "type": "'a, b' | 'c'"
+      },
+      {
+       "name": "状态1",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t19",
+     "to": "t5",
+     "kind": "dependency"
+    },
+    {
+     "from": "t20",
+     "to": "t5",
+     "kind": "dependency"
+    },
+    {
+     "from": "t18",
+     "to": "t5",
+     "kind": "association",
+     "label": "owns"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "annotation-quoted",
+  "source": "random search; class/render-class.mjs#memberSpans: a quoted annotation",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t11",
+     "label": "Repository",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "items0",
+       "visibility": "private",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "状态1",
+       "type": "int"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheRepositoryRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheRepositoryRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t25",
+     "label": "Currency",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "id0",
+       "visibility": "protected",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "authorize1",
+       "type": "[string, number]"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheCurrencyRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheCurrencyRequest",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheCurrencyRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "label": "Invoice",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "process0",
+       "visibility": "package"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheInvoiceRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t12",
+     "label": "Cart",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "processTheCartRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheCartRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheCartRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "record",
+     "methods": [
+      {
+       "name": "processTheOrderRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    },
+    {
+     "id": "t13",
+     "label": "LineItem",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "status0",
+       "visibility": "protected"
+      },
+      {
+       "name": "authorize1",
+       "visibility": "private",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "createdAt"
+      }
+     ],
+     "methods": [
+      {
+       "name": "processTheLineItemRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheLineItemRequest",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "processTheLineItemRequest",
+       "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t25",
+     "to": "t11",
+     "kind": "association"
+    },
+    {
+     "from": "t2",
+     "to": "t11",
+     "kind": "composition"
+    },
+    {
+     "from": "t12",
+     "to": "t2",
+     "kind": "association"
+    },
+    {
+     "from": "t1",
+     "to": "t12",
+     "kind": "association"
+    },
+    {
+     "from": "t13",
+     "to": "t11",
+     "kind": "aggregation"
+    }
+   ],
+   "cards": [],
+   "layout": {
+    "mode": "grid",
+    "typeMaxW": 400,
+    "gapY": 60
+   }
+  }
+ },
+ {
+  "type": "class",
+  "name": "bus-margin",
+  "source": "random search; class/render-class.mjs#buildClassRouter: a card at the edge of the bus",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t12",
+     "label": "Cart",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "validateAndNormaliseIncomingRequest20",
+       "visibility": "private",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency"
+      }
+     ]
+    },
+    {
+     "id": "t4",
+     "label": "Ledger",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "lookup0",
+       "type": "string"
+      },
+      {
+       "name": "状态1",
+       "visibility": "private",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "status2",
+       "visibility": "public"
+      },
+      {
+       "name": "authorize3",
+       "type": "string"
+      },
+      {
+       "name": "lookup4",
+       "visibility": "public",
+       "type": "Money"
+      }
+     ],
+     "methods": [
+      {
+       "name": "captureFunds20",
+       "visibility": "private",
+       "parameters": "callback: (result: Result) => void",
+       "static": true
+      },
+      {
+       "name": "id21",
+       "parameters": "order: Order, amount: Money",
+       "returns": "\"a, b\" | \"c: d\""
+      },
+      {
+       "name": "lookup22",
+       "visibility": "package",
+       "returns": "Record<string, string>"
+      },
+      {
+       "name": "authorize23",
+       "visibility": "private",
+       "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency"
+      }
+     ]
+    },
+    {
+     "id": "t24",
+     "label": "Money",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "状态",
+       "visibility": "protected",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest",
+       "visibility": "public",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "process2",
+       "visibility": "package",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      }
+     ],
+     "methods": [
+      {
+       "name": "amount20",
+       "visibility": "protected",
+       "parameters": "sep: string = \", \""
+      }
+     ]
+    },
+    {
+     "id": "t7",
+     "label": "BankTransfer",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "status0"
+      },
+      {
+       "name": "amount1",
+       "visibility": "package",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "id2",
+       "visibility": "package",
+       "type": "Money"
+      },
+      {
+       "name": "lookup3",
+       "type": "string"
+      },
+      {
+       "name": "id4",
+       "visibility": "package",
+       "type": "\"a, b\" | \"c: d\"",
+       "static": true
+      }
+     ],
+     "methods": [
+      {
+       "name": "validateAndNormaliseIncomingRequest20",
+       "visibility": "private",
+       "parameters": ""
+      },
+      {
+       "name": "authorize21",
+       "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool",
+       "returns": "Record<string, string>"
+      },
+      {
+       "name": "toString22",
+       "visibility": "package",
+       "parameters": "order: Order, amount: Money",
+       "returns": "\"a, b\" | \"c: d\""
+      }
+     ]
+    },
+    {
+     "id": "t18",
+     "label": "Notifier",
+     "kind": "enum",
+     "attributes": [
+      {
+       "name": "captureFunds0",
+       "visibility": "private"
+      }
+     ]
+    },
+    {
+     "id": "t23",
+     "label": "Clock",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "lookup0",
+       "type": "int"
+      },
+      {
+       "name": "authorize1",
+       "type": "Result<PaymentReceipt, PaymentError>"
+      },
+      {
+       "name": "status2",
+       "visibility": "protected",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "captureFunds3",
+       "visibility": "package"
+      }
+     ],
+     "methods": [
+      {
+       "name": "状态",
+       "returns": "string"
+      },
+      {
+       "name": "lookup21",
+       "visibility": "protected",
+       "parameters": "q: char = ',', n: int",
+       "returns": "Money"
+      },
+      {
+       "name": "createdAt22",
+       "parameters": "id: string"
+      }
+     ]
+    },
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "record",
+     "attributes": [
+      {
+       "name": "id",
+       "visibility": "package",
+       "type": "Record<string, string>"
+      },
+      {
+       "name": "authorize1",
+       "visibility": "private"
+      },
+      {
+       "name": "amount2",
+       "type": "Promise<void>"
+      },
+      {
+       "name": "items3",
+       "type": "Result<PaymentReceipt, PaymentError>",
+       "static": true
+      }
+     ]
+    },
+    {
+     "id": "t11",
+     "label": "Repository",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "id0",
+       "visibility": "private",
+       "type": "\"a, b\" | \"c: d\""
+      },
+      {
+       "name": "状态1",
+       "type": "Promise<void>"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t24",
+     "to": "t4",
+     "kind": "dependency",
+     "label": "holds many"
+    },
+    {
+     "from": "t7",
+     "to": "t12",
+     "kind": "association",
+     "label": "owns"
+    },
+    {
+     "from": "t18",
+     "to": "t4",
+     "kind": "realization"
+    },
+    {
+     "from": "t23",
+     "to": "t12",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t1",
+     "to": "t12",
+     "kind": "association",
+     "label": "1..*"
+    },
+    {
+     "from": "t11",
+     "to": "t12",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t11",
+     "to": "t18",
+     "kind": "composition"
+    },
+    {
+     "from": "t4",
+     "to": "t11",
+     "kind": "composition",
+     "label": "persists through"
+    },
+    {
+     "from": "t24",
+     "to": "t7",
+     "kind": "association",
+     "label": "支付"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "compact-hubs",
+  "source": "random search; class/render-class.mjs#compileClass: clustered hubs",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+   },
+   "types": [
+    {
+     "id": "t27",
+     "label": "Tenant",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "lookup20",
+       "visibility": "public",
+       "parameters": "q: char = ',', n: int"
+      },
+      {
+       "name": "validateAndNormaliseIncomingRequest21",
+       "parameters": "x:  int ,y : int"
+      }
+     ]
+    },
+    {
+     "id": "t14",
+     "label": "Shipment",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "lookup0",
+       "visibility": "package"
+      },
+      {
+       "name": "状态1",
+       "visibility": "public",
+       "type": "\"a, b\" | \"c: d\""
+      }
+     ],
+     "methods": [
+      {
+       "name": "process20"
+      }
+     ]
+    },
+    {
+     "id": "t24",
+     "label": "Money",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "createdAt20",
+       "visibility": "private",
+       "parameters": "sep: string = \", \"",
+       "returns": "Record<string, string>",
+       "abstract": true
+      },
+      {
+       "name": "process21",
+       "visibility": "private",
+       "parameters": "a: &'a str, b: &'b str"
+      }
+     ]
+    },
+    {
+     "id": "t17",
+     "label": "TaxRule",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "items0",
+       "visibility": "protected",
+       "type": "订单状态"
+      }
+     ]
+    },
+    {
+     "id": "t7",
+     "label": "BankTransfer",
+     "kind": "class",
+     "attributes": [
+      {
+       "name": "id"
+      }
+     ]
+    },
+    {
+     "id": "t29",
+     "label": "Report",
+     "kind": "class",
+     "methods": [
+      {
+       "name": "captureFunds20",
+       "visibility": "private",
+       "parameters": "q: char = ',', n: int",
+       "returns": "Record<string, string>"
+      },
+      {
+       "name": "status21",
+       "visibility": "package",
+       "parameters": "callback: (result: Result) => void",
+       "returns": "Result<PaymentReceipt, PaymentError>"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t14",
+     "to": "t27",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t24",
+     "to": "t27",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t17",
+     "to": "t27",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t7",
+     "to": "t27",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t29",
+     "to": "t24",
+     "kind": "inheritance"
+    }
+   ],
+   "cards": []
+  }
+ },
+ {
+  "type": "class",
+  "name": "place-compact",
+  "source": "random search; class/render-class.mjs#gridSizing: the compact grid with a half column",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "class",
+   "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+   },
+   "types": [
+    {
+     "id": "t12",
+     "label": "Cart",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "process0",
+       "visibility": "protected",
+       "type": "int",
+       "change": "modified"
+      }
+     ],
+     "methods": [
+      {
+       "name": "createdAt20",
+       "returns": "int"
+      }
+     ]
+    },
+    {
+     "id": "t8",
+     "label": "Refund",
+     "kind": "class"
+    },
+    {
+     "id": "t2",
+     "label": "Invoice",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "amount0",
+       "visibility": "protected",
+       "type": "Promise<void>"
+      }
+     ],
+     "change": "modified"
+    },
+    {
+     "id": "t25",
+     "label": "Currency",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "lookup",
+       "visibility": "private",
+       "type": "int"
+      }
+     ],
+     "methods": [
+      {
+       "name": "id20",
+       "visibility": "private",
+       "parameters": "callback: (result: Result) => void"
+      }
+     ],
+     "change": "modified"
+    },
+    {
+     "id": "t1",
+     "label": "Order",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "process0",
+       "type": "Map<string, List<PaymentMethod>>",
+       "static": true
+      }
+     ],
+     "methods": [
+      {
+       "name": "items20",
+       "visibility": "package",
+       "returns": "Map<string, List<PaymentMethod>>"
+      }
+     ]
+    },
+    {
+     "id": "t5",
+     "label": "Gateway",
+     "kind": "interface",
+     "attributes": [
+      {
+       "name": "status0",
+       "type": "int"
+      }
+     ],
+     "change": "added"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "t25",
+     "to": "t2",
+     "kind": "inheritance",
+     "change": "removed"
+    },
+    {
+     "from": "t1",
+     "to": "t2",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t5",
+     "to": "t1",
+     "kind": "inheritance"
+    },
+    {
+     "from": "t1",
+     "to": "t12",
+     "kind": "association",
+     "label": "validates the incoming request with"
+    },
+    {
+     "from": "t12",
+     "to": "t8",
+     "kind": "aggregation"
+    },
+    {
+     "from": "t2",
+     "to": "t5",
+     "kind": "composition"
+    },
+    {
+     "from": "t8",
+     "to": "t2",
+     "kind": "aggregation",
+     "label": "validates the incoming request with"
+    },
+    {
+     "from": "t2",
+     "to": "t1",
+     "kind": "aggregation"
+    }
+   ],
+   "cards": []
+  }
  }
 ]

@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t9",
+      "label": "AuditLog",
+      "kind": "abstract",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "t25",
+      "label": "Currency",
+      "kind": "abstract",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "t2",
+      "label": "Invoice",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "authorize",
+          "type": "订单状态"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "t3",
+      "label": "Customer",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "amount20",
+          "parameters": "text = \"a: b\", other",
+          "returns": "Money"
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "t28",
+      "label": "支付网关",
+      "kind": "record",
+      "attributes": [
+        {
+          "name": "captureFunds",
+          "visibility": "public"
+        }
+      ],
+      "methods": [
+        {
+          "name": "createdAt20",
+          "visibility": "public",
+          "parameters": "q: char = ',', n: int"
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "t13",
+      "label": "LineItem",
+      "kind": "class",
+      "row": 2,
+      "col": 1
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t2",
+      "to": "t9x",
+      "kind": "composition",
+      "label": "uses",
+      "labelAt": [
+        386,
+        149
+      ]
+    }
+  ],
+  "cards": []
+}

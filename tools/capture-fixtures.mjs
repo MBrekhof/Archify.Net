@@ -928,9 +928,11 @@ const c5SeedFile = path.join(ROOT, 'tools/v335-seeds/C5.json');
 const c5Seeds = fs.existsSync(c5SeedFile) ? JSON.parse(fs.readFileSync(c5SeedFile, 'utf8')) : [];
 const c5SeedDir = fs.mkdtempSync(path.join(os.tmpdir(), 'archify-c5-seeds-'));
 for (const seed of c5Seeds) fs.writeFileSync(path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`), JSON.stringify(seed.doc));
+// The v350 seeds found by search (a name that is not six hex digits) stay out: one placed diagram records up to 50 routers,
+// and their SVGs are compared anyway. They reach this folder after this capture, so a second run would record them.
 const c5Inputs = [...['upstream/examples', 'tests/fixtures/diagrams', 'tests/fixtures/cli/inputs']
   .flatMap((dir) => fs.readdirSync(path.join(ROOT, dir)).filter((name) => /\.(erd|class)\.json$/.test(name)).map((name) => `${dir}/${name}`))
-  .filter((input) => !/v335-/.test(input)).sort(),
+  .filter((input) => !/v335-|v350-(?![0-9a-f]{6}\.)/.test(input)).sort(),
 ...c5Seeds.map((seed) => path.join(c5SeedDir, `v335-${seed.name}.${seed.type}.json`))];
 const c5Rows = c5RouterRows(c5Inputs);
 fs.rmSync(c5SeedDir, { recursive: true });
@@ -1573,18 +1575,12 @@ write('fixtures/js/waterfall-time-number.json',
 const wsTexts = ['﻿x﻿', '\u0085x\u0085', ' x ', ' x ', ' x ', '\tx\n', '　x', '', '   ', 'a b', 'a b'];
 const wrapTexts = ['Payment platform', '  two  spaces  ', 'trailing ', ' leading', 'a b c', '', 'x', '支付平台核心服务', '결제 플랫폼 코어', 'ＡＢＣ　ｄｅｆ', 'mixed 漢字 text 한글 ok',
   'URL https://api.example.com/v2/users', 'tab\tsep\nline', 'éé combining', '⺀鿿가힯豈﫿＀￯ edges', '😀 emoji 😀'];
-const signatures = ['calculate(amount: Money, currency: Currency): Money', 'process(order: Order, customer: Customer, options: ProcessingOptions): Result<Receipt>',
-  'veryLongMethodNameWithoutParametersAtAll(): void', 'noParens', 'a(b)', 'f(x: int, y: int)', 'g(): ', 'h(p: Map<string, List<int>>, q: string): Map<string, int>'];
-const parameterLists = ['a: int, b: string', 'a,b', 'a,  b, c', 'single', '', 'x: Map<string, int>, y', 'a:b:c, d'];
 write('fixtures/js/text-wrap.json', {
   trim: wsTexts.map((s) => ({ s, trimStart: s.trimStart(), trimEnd: s.trimEnd() })),
   splitOnSpaces: wrapTexts.map((s) => ({ s, parts: s.split(/\s+/) })),                                   // render-tree.mjs:201
   spacedWords: wrapTexts.map((s) => ({ s, words: s.match(/\S+\s*/gu) ?? [] })),                            // render-timeline.mjs:547, render-tree.mjs:210
   splitAfterSeparators: [...wrapTexts, 'src/api.v2/index.ts', '/a//b.', 'a/ b', 'x\u00b7y\u00b7', '../..', '\u5b9f\u88c5/\ud83d\ude00.a'].map((s) => ({ s, parts: s.split(/(?<=[/.\u00b7])(?=\S)/u) })),   // render-tree.mjs:211
   cjkWrapTokens: wrapTexts.map((s) => ({ s, tokens: s.match(/[⺀-鿿가-힯豈-﫿＀-￯]|[^\s⺀-鿿가-힯豈-﫿＀-￯]+\s*|\s+/g) || [s] })),   // render-tree.mjs:126
-  splitSignature: signatures.map((s) => ({ s, parts: s.split(/(?<=\(|, )|(?=\): )/) })),                 // render-class.mjs:176
-  splitAfterCommaSpace: signatures.map((s) => ({ s, parts: s.split(/(?<=, )/) })),                       // render-class.mjs:181
-  splitKeepingCommas: parameterLists.map((s) => ({ s, parts: s.split(/(,\s*)/), isComma: s.split(/(,\s*)/).map((p) => /^,\s*$/.test(p)) })),   // render-class.mjs:884-885
 });
 
 // --- erd/grid.mjs: pure module, importable. Entities as the class renderer passes them (measured width/height, row/col, optional pos). ---
@@ -4153,6 +4149,9 @@ write('fixtures/js/pele-tokens.json', {
   write('fixtures/diagrams/v335-diagnostics-manifest.json', diagnosticRows);
   fs.rmSync(seedDir, { recursive: true });
   write('fixtures/diagrams/v335-svg-manifest.json', svgRows);
+  // The layout report of an automatic class placement (PORT-061): `layout`, `replay` and a half column.
+  fs.writeFileSync(out('fixtures/diagrams/v350-place-compact.layout.json'), execFileSync(process.execPath, [path.join(UP, 'renderers/class/render-class.mjs'),
+    out('fixtures/diagrams/v350-place-compact.class.json'), out('goldens/v350-place-compact.layout.html'), '--layout-json'], { encoding: 'utf8', env: cleanEnv, stdio: ['ignore', 'pipe', 'pipe'] }));
   // The DIAGNOSIS blocks stay only for an architecture with meta.repository: the evidence goldens above are that pair.
   for (const [type, kept] of [['architecture', true], ['workflow', false]]) {
     if (fs.readFileSync(out(`goldens/${type}.evidence-rendered.html`), 'utf8').includes('id="code-analysis-dialog"') !== kept) throw new Error(`${type}.evidence: DIAGNOSIS blocks ${kept ? 'missing' : 'kept'}`);

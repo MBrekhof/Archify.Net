@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t11",
+      "label": "Repository",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "items0",
+          "visibility": "private",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "状态1",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheRepositoryRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheRepositoryRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "label": "Currency",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "id0",
+          "visibility": "protected",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "authorize1",
+          "type": "[string, number]"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheCurrencyRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheCurrencyRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheCurrencyRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Invoice",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "process0",
+          "visibility": "package"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheInvoiceRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "label": "Cart",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "processTheCartRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheCartRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheCartRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "record",
+      "methods": [
+        {
+          "name": "processTheOrderRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t13",
+      "label": "LineItem",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "status0",
+          "visibility": "protected"
+        },
+        {
+          "name": "authorize1",
+          "visibility": "private",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "createdAt"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheLineItemRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheLineItemRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheLineItemRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t25",
+      "to": "t11",
+      "kind": "association"
+    },
+    {
+      "from": "t2",
+      "to": "t11",
+      "kind": "composition"
+    },
+    {
+      "from": "t12",
+      "to": "t2",
+      "kind": "association"
+    },
+    {
+      "from": "t1",
+      "to": "t12",
+      "kind": "association"
+    },
+    {
+      "from": "t13",
+      "to": "t11",
+      "kind": "aggregation"
+    }
+  ],
+  "cards": [],
+  "layout": {
+    "mode": "grid",
+    "typeMaxW": 400,
+    "gapY": 60
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t27",
+      "label": "Tenant",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "lookup20",
+          "visibility": "public",
+          "parameters": "q: char = ',', n: int"
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest21",
+          "parameters": "x:  int ,y : int"
+        }
+      ]
+    },
+    {
+      "id": "t14",
+      "label": "Shipment",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "lookup0",
+          "visibility": "package"
+        },
+        {
+          "name": "状态1",
+          "visibility": "public",
+          "type": "\"a, b\" | \"c: d\""
+        }
+      ],
+      "methods": [
+        {
+          "name": "process20"
+        }
+      ]
+    },
+    {
+      "id": "t24",
+      "label": "Money",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "createdAt20",
+          "visibility": "private",
+          "parameters": "sep: string = \", \"",
+          "returns": "Record<string, string>",
+          "abstract": true
+        },
+        {
+          "name": "process21",
+          "visibility": "private",
+          "parameters": "a: &'a str, b: &'b str"
+        }
+      ]
+    },
+    {
+      "id": "t17",
+      "label": "TaxRule",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "items0",
+          "visibility": "protected",
+          "type": "订单状态"
+        }
+      ]
+    },
+    {
+      "id": "t7",
+      "label": "BankTransfer",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id"
+        }
+      ]
+    },
+    {
+      "id": "t29",
+      "label": "Report",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "captureFunds20",
+          "visibility": "private",
+          "parameters": "q: char = ',', n: int",
+          "returns": "Record<string, string>"
+        },
+        {
+          "name": "status21",
+          "visibility": "package",
+          "parameters": "callback: (result: Result) => void",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t14",
+      "to": "t27",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t24",
+      "to": "t27",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t17",
+      "to": "t27",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t7",
+      "to": "t27",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t29",
+      "to": "t24",
+      "kind": "inheritance"
+    }
+  ],
+  "cards": []
+}

@@ -476,19 +476,6 @@ public static partial class Js
         return list.Count > 0 ? list : [s];
     }
 
-    // Lookbehind throws under RegexOptions.ECMAScript: default options + CultureInvariant (no \s, no case, no class shorthands).
-    static readonly Regex Signature = new(@"(?<=\(|, )|(?=\): )", RegexOptions.CultureInvariant),
-        AfterCommaSpace = new("(?<=, )", RegexOptions.CultureInvariant),
-        CommasKept = new("(," + WsClass + "*)", Es);
-    // ponytail: V8 parity — s.split(/(?<=\(|, )|(?=\): )/) (render-class.mjs:176).
-    public static string[] SplitSignature(string s) => JsSplit(Signature, s);
-    // ponytail: V8 parity — s.split(/(?<=, )/) (render-class.mjs:181).
-    public static string[] SplitAfterCommaSpace(string s) => JsSplit(AfterCommaSpace, s);
-    // ponytail: V8 parity — s.split(/(,\s*)/) (render-class.mjs:884).
-    public static string[] SplitKeepingCommas(string s) => JsSplit(CommasKept, s);
-    // ponytail: V8 parity — /^,\s*$/.test(part) (render-class.mjs:885), as code: JS `$` has no before-final-\n match.
-    public static bool IsCommaPart(string part) => part.Length > 0 && part[0] == ',' && Trim(part[1..]).Length == 0;
-
     // String.prototype.indexOf / lastIndexOf: ordinal, `from` clamped to [0, length]; a lastIndexOf match starts at or before
     // `from` (.NET's LastIndexOf(value, startIndex) wants the match to END there, and both .NET forms throw past the end).
     public static int IndexOf(string s, string needle, int from) => s.IndexOf(needle, Math.Clamp(from, 0, s.Length), StringComparison.Ordinal);

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "captureFunds0",
+          "visibility": "package",
+          "parameters": "a: int,",
+          "returns": "a)b, c(d, e: string, something longer"
+        },
+        {
+          "name": "status1",
+          "parameters": "a : int, b, options: Record<string, unknown>, callback: Handler",
+          "returns": "\"x: y\", z"
+        },
+        {
+          "name": "items2",
+          "visibility": "protected",
+          "parameters": ",a: int, options: Record<string, unknown>, callback: Handler",
+          "returns": ") => (void, never, unknown, string"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "amount0",
+          "visibility": "public",
+          "type": "\"x: y\", z"
+        },
+        {
+          "name": "toString1",
+          "visibility": "protected",
+          "type": "[string, [number, [boolean, never]]]"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "t28",
+      "label": "支付网关",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "toString0",
+          "parameters": "x: &'a str, y: 'it\\'s, fine', z: int, options: Record<string, unknown>, callback: Handler",
+          "returns": "string"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t28",
+      "to": "t1",
+      "kind": "dependency"
+    }
+  ],
+  "cards": []
+}

@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t25",
+      "label": "Currency",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "createdAt0",
+          "visibility": "protected",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ],
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "t10",
+      "label": "Session",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "items0",
+          "type": "Map<string, List<PaymentMethod>>"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "t9",
+      "label": "AuditLog",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "状态20",
+          "visibility": "protected",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool",
+          "static": true
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "t27",
+      "label": "Tenant",
+      "kind": "class",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "t18",
+      "label": "Notifier",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "amount0",
+          "visibility": "protected",
+          "type": "Map<string, List<PaymentMethod>>"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "abstract",
+      "methods": [
+        {
+          "name": "amount20",
+          "visibility": "public",
+          "returns": "string",
+          "static": true
+        }
+      ],
+      "row": 1,
+      "col": 0
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t27",
+      "to": "t25",
+      "kind": "realization",
+      "labelAt": [
+        368,
+        61
+      ],
+      "label": "pin"
+    },
+    {
+      "from": "t18",
+      "to": "t5",
+      "kind": "dependency",
+      "label": "支付"
+    },
+    {
+      "from": "t10",
+      "to": "t9",
+      "kind": "association"
+    },
+    {
+      "from": "t10",
+      "to": "t9",
+      "kind": "inheritance",
+      "labelAt": [
+        559,
+        122
+      ],
+      "label": "pin"
+    },
+    {
+      "from": "t25",
+      "to": "t18",
+      "kind": "aggregation",
+      "label": "validates the incoming request with"
+    },
+    {
+      "from": "t5",
+      "to": "t27",
+      "kind": "inheritance"
+    }
+  ],
+  "cards": []
+}

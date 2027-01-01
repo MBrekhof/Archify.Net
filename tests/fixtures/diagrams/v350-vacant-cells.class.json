@@ -1,0 +1,242 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t7",
+      "label": "BankTransfer",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "toString",
+          "visibility": "public",
+          "type": "Map<string, List<PaymentMethod>>"
+        },
+        {
+          "name": "amount1",
+          "visibility": "protected",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "createdAt2",
+          "visibility": "protected",
+          "type": "订单状态"
+        }
+      ],
+      "methods": [
+        {
+          "name": "状态20",
+          "visibility": "private",
+          "parameters": "q: char = ',', n: int",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "label": "Ledger",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "id20",
+          "visibility": "private",
+          "parameters": "text = \"a: b\", other"
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest21",
+          "visibility": "protected",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name",
+          "returns": "Money"
+        },
+        {
+          "name": "createdAt22",
+          "visibility": "private",
+          "parameters": "id: string",
+          "returns": "\"a, b\" | \"c: d\""
+        }
+      ]
+    },
+    {
+      "id": "t12",
+      "label": "Cart",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "process0",
+          "type": "[string, number]"
+        },
+        {
+          "name": "createdAt1",
+          "visibility": "public"
+        },
+        {
+          "name": "authorize2",
+          "visibility": "private",
+          "type": "string",
+          "static": true
+        }
+      ],
+      "methods": [
+        {
+          "name": "captureFunds",
+          "visibility": "package",
+          "returns": "int"
+        }
+      ]
+    },
+    {
+      "id": "t20",
+      "label": "SmsNotifier",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "id0",
+          "visibility": "package",
+          "type": "int"
+        },
+        {
+          "name": "process1",
+          "visibility": "package",
+          "type": "Map<string, List<PaymentMethod>>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "amount20",
+          "visibility": "protected",
+          "parameters": "text = \"a: b\", other",
+          "returns": "订单状态",
+          "abstract": true
+        },
+        {
+          "name": "createdAt21",
+          "parameters": "callback: (result: Result) => void"
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest22"
+        }
+      ]
+    },
+    {
+      "id": "t9",
+      "label": "AuditLog",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "id0"
+        }
+      ],
+      "methods": [
+        {
+          "name": "authorize20",
+          "visibility": "protected",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ],
+      "change": "added"
+    },
+    {
+      "id": "t10",
+      "label": "Session",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "authorize",
+          "visibility": "private",
+          "type": "Promise<void>"
+        },
+        {
+          "name": "toString1",
+          "visibility": "package",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "lookup",
+          "visibility": "public",
+          "returns": "Money"
+        },
+        {
+          "name": "amount21",
+          "visibility": "protected",
+          "returns": "Record<string, string>"
+        }
+      ]
+    },
+    {
+      "id": "t18",
+      "label": "Notifier",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "captureFunds0",
+          "type": "[string, number]"
+        },
+        {
+          "name": "id1",
+          "visibility": "public",
+          "type": "Map<string, List<PaymentMethod>>"
+        },
+        {
+          "name": "authorize2",
+          "visibility": "public",
+          "type": "\"a, b\" | \"c: d\""
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t12",
+      "to": "t4",
+      "kind": "association"
+    },
+    {
+      "from": "t20",
+      "to": "t4",
+      "kind": "dependency",
+      "change": "added"
+    },
+    {
+      "from": "t9",
+      "to": "t7",
+      "kind": "dependency",
+      "label": "persists through"
+    },
+    {
+      "from": "t10",
+      "to": "t4",
+      "kind": "association"
+    },
+    {
+      "from": "t18",
+      "to": "t7",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t20",
+      "to": "t12",
+      "kind": "aggregation",
+      "label": "uses"
+    },
+    {
+      "from": "t4",
+      "to": "t9",
+      "kind": "composition",
+      "label": "owns"
+    },
+    {
+      "from": "t20",
+      "to": "t18",
+      "kind": "dependency",
+      "label": "persists through"
+    }
+  ],
+  "cards": []
+}

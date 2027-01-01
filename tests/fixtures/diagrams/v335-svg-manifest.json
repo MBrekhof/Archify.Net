@@ -2373,6 +2373,104 @@
     "card": "v350 C12"
   },
   {
+    "name": "v350-vacant-cells.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-vacant-cells.class.json",
+    "svg": "tests/goldens/v350-svg/vacant-cells.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-branch-tight.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-branch-tight.class.json",
+    "svg": "tests/goldens/v350-svg/branch-tight.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-bus-below-card.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-bus-below-card.class.json",
+    "svg": "tests/goldens/v350-svg/bus-below-card.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-header-growth.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-header-growth.class.json",
+    "svg": "tests/goldens/v350-svg/header-growth.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-quoted-members.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-quoted-members.class.json",
+    "svg": "tests/goldens/v350-svg/quoted-members.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-branch-facing.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-branch-facing.class.json",
+    "svg": "tests/goldens/v350-svg/branch-facing.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-label-font.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-label-font.class.json",
+    "svg": "tests/goldens/v350-svg/label-font.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-parameter-spaces.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-parameter-spaces.class.json",
+    "svg": "tests/goldens/v350-svg/parameter-spaces.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-branch-ports.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-branch-ports.class.json",
+    "svg": "tests/goldens/v350-svg/branch-ports.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-annotation-tokens.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-annotation-tokens.class.json",
+    "svg": "tests/goldens/v350-svg/annotation-tokens.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-annotation-quoted.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-annotation-quoted.class.json",
+    "svg": "tests/goldens/v350-svg/annotation-quoted.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-bus-margin.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-bus-margin.class.json",
+    "svg": "tests/goldens/v350-svg/bus-margin.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-compact-hubs.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-compact-hubs.class.json",
+    "svg": "tests/goldens/v350-svg/compact-hubs.class.svg",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-place-compact.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-place-compact.class.json",
+    "svg": "tests/goldens/v350-svg/place-compact.class.svg",
+    "card": "v350 C12"
+  },
+  {
     "name": "v350-14602e.dataflow",
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v350-14602e.dataflow.json",

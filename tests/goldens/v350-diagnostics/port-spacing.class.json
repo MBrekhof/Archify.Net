@@ -1,0 +1,55 @@
+[
+  {
+    "code": "composition/label-route-clearance",
+    "severity": "error",
+    "message": "[composition/label-route-clearance] showcase class label \"pin\" on relationships[2] \"t0\" -> \"t5\" label \"pin\" is 0px from relationships[1] \"t23\" -> \"t5\" segment 1 [732, 268] -> [732, 84] (label rect [703, 244, 30, 14]; minimum 4px) — if the authored labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel.",
+    "subject": {
+      "diagramType": "class",
+      "collection": "relationships",
+      "index": 2,
+      "from": "t0",
+      "to": "t5"
+    },
+    "evidence": {
+      "label": "pin",
+      "otherRelationship": {
+        "diagramType": "class",
+        "collection": "relationships",
+        "index": 1,
+        "from": "t23",
+        "to": "t5"
+      },
+      "segmentIndex": 1,
+      "clearancePx": 0,
+      "minimumPx": 4,
+      "labelRect": {
+        "relation": {
+          "from": "t0",
+          "to": "t5",
+          "kind": "realization",
+          "labelDx": -96,
+          "label": "pin"
+        },
+        "relationIndex": 2,
+        "label": "pin",
+        "x": 703,
+        "y": 244,
+        "width": 30,
+        "height": 14,
+        "lx": 718,
+        "ly": 254
+      },
+      "from": [
+        732,
+        268
+      ],
+      "to": [
+        732,
+        84
+      ]
+    },
+    "supportedFixes": [
+      "if the authored labelDx are not required by the user, remove them so the renderer can re-plan; otherwise preserve that intent and adjust labelAt, labelDx, labelDy, or labelSegment; otherwise adjust the other relationship route/via/channel"
+    ]
+  }
+]

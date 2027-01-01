@@ -675,6 +675,55 @@
     "card": "v350 C12"
   },
   {
+    "name": "v350-label-moved.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-label-moved.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/label-moved.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-font-viewbox.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-font-viewbox.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/font-viewbox.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-label-moved-pair.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-label-moved-pair.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/label-moved-pair.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-port-spacing.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-port-spacing.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/port-spacing.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-label-offset.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-label-offset.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/label-offset.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-grid-viewbox.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-grid-viewbox.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/grid-viewbox.class.json",
+    "card": "v350 C12"
+  },
+  {
+    "name": "v350-comma-at-end.class",
+    "type": "class",
+    "input": "tests/fixtures/diagrams/v350-comma-at-end.class.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/comma-at-end.class.json",
+    "card": "v350 C12"
+  },
+  {
     "name": "v350-d522af.dataflow",
     "type": "dataflow",
     "input": "tests/fixtures/diagrams/v350-d522af.dataflow.json",

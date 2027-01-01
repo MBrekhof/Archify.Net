@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t17",
+      "label": "TaxRule",
+      "kind": "abstract",
+      "attributes": [
+        {
+          "name": "状态0",
+          "visibility": "package"
+        }
+      ],
+      "methods": [
+        {
+          "name": "authorize20",
+          "parameters": "callback: (result: Result) => void",
+          "returns": "Map<string, List<PaymentMethod>>"
+        }
+      ],
+      "pos": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "t21",
+      "label": "RetryPolicy",
+      "kind": "abstract",
+      "attributes": [
+        {
+          "name": "amount0",
+          "visibility": "package",
+          "type": "\"a, b\" | \"c: d\""
+        }
+      ],
+      "pos": [
+        380,
+        40
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t21",
+      "to": "t17",
+      "kind": "association",
+      "label": "owns"
+    },
+    {
+      "from": "t17",
+      "to": "t21",
+      "kind": "composition",
+      "label": "支付"
+    },
+    {
+      "from": "t17",
+      "to": "t21",
+      "kind": "dependency",
+      "change": "removed"
+    }
+  ],
+  "cards": [],
+  "layout": {
+    "mode": "grid",
+    "gapX": 180
+  }
+}

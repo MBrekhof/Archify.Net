@@ -1,0 +1,19 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Label \"pin\" overlaps type \"t18\" — adjust labelDx/labelDy/labelSegment or set labelAt.\n  label rect: [544, 112, 30, 14]\n  type \"t18\" rect: [455, 40, 300, 84]\n  Suggested fix: set labelAt [559, 138] (below); or set labelAt [559, 32] (above)",
+    "subject": {
+      "diagramType": "class",
+      "path": "/relationships/3",
+      "relationshipIndex": 3
+    },
+    "evidence": {
+      "typeId": "t18"
+    },
+    "supportedFixes": [
+      "set /relationships/3/labelAt to [559, 138]",
+      "set /relationships/3/labelAt to [559, 32]"
+    ]
+  }
+]

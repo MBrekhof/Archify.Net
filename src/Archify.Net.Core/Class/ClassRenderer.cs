@@ -12,7 +12,7 @@ public sealed class ClassRenderer : IDiagramRenderer
 {
     public (string Svg, JsonArray? Cards, LayoutReport? Layout) Render(RenderContext ctx)
     {
-        var scene = new Scene(ctx);
+        var scene = Scene.Compile(ctx);
         scene.ValidateClassDiagram();
         var svg = scene.RenderSvg();
         return (svg, ctx.Diagram.Arr("cards"), new LayoutReport(scene.BuildLayoutReport()));
@@ -21,7 +21,7 @@ public sealed class ClassRenderer : IDiagramRenderer
     // layoutJsonMode (render-class.mjs:1897-1909): validation, then the report; a diagnostic rejection prints the partial report.
     internal static LayoutOutcome LayoutMode(RenderContext ctx)
     {
-        var scene = new Scene(ctx);
+        var scene = Scene.Compile(ctx);
         try { scene.ValidateClassDiagram(); }
         catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
         {
@@ -114,13 +114,15 @@ public sealed class ClassRenderer : IDiagramRenderer
         new("triangle-start", 16, 16, 15, 8, "auto-start-reverse", "<path d=\"M 1 1.5 L 15 8 L 1 14.5 Z\" class=\"cl-marker-hollow\"/>"),
     ];
     const double MARKER_HEIGHT = 16;
+    const double PORT_INSET = 16;
     const double PORT_SPACING = 26;
     const double BUS_MIN_GAP = 40;
     const double LEGEND_SWATCH = 34;
     const double LEGEND_BASELINE_GAP = 16;
     const double LEGEND_FONT_SIZE = 10;
-    const double RELATIONSHIP_LABEL_FONT = 9.5;
-    const double RELATIONSHIP_LABEL_ADVANCE = 0.62;
+    // A box that ends exactly on the canvas edge leaves a float residual (80.4 + 240.3 - 320.7 is 5.7e-14), so the overflow
+    // comparison uses the same epsilon as the architecture renderer's rectContains.
+    const double EDGE_EPSILON = 1e-9;
     const double MARKER_REACH = 20;
     const double MARKER_HALF = 10;
 
@@ -133,7 +135,27 @@ public sealed class ClassRenderer : IDiagramRenderer
     sealed record RouteOverride(RoutedPath Routed, Sides Sides);
     sealed record LabelPlacement(List<LabelRect> Labels, List<Box> Markers);
 
-    sealed class Scene : IRepairCompiled
+    // grid (:88): the defaults, overridden by cd.layout. Gaps are wider than the ERD's because a relationship here carries a
+    // marker at one end and usually a label, and both need a corridor to sit in.
+    sealed record ClassGrid(double OriginX, double OriginY, double GapX, double GapY, double TypeW, double TypeMaxW)
+    {
+        public static ClassGrid Of(JsonObject cd, double? compactGap = null)
+        {
+            var layout = cd["layout"] as JsonObject;
+            var origin = layout.Arr("origin");
+            return new(origin is null ? 32 : Scene.Elem(origin, 0), origin is null ? 40 : Scene.Elem(origin, 1), layout.Num("gapX") ?? compactGap ?? 128,
+                layout.Num("gapY") ?? 84, layout.Num("typeW") ?? 180, layout.Num("typeMaxW") ?? 300);
+        }
+
+        public ErGrid Er => new(OriginX: OriginX, OriginY: OriginY, GapX: GapX, GapY: GapY, EntityW: TypeW);
+
+        public JsonObject ToJson() => new()
+        {
+            ["mode"] = "grid", ["origin"] = new JsonArray(OriginX, OriginY), ["gapX"] = GapX, ["gapY"] = GapY, ["typeW"] = TypeW, ["typeMaxW"] = TypeMaxW,
+        };
+    }
+
+    sealed class Scene : IRepairCompiled, IGridCandidate
     {
         readonly RenderContext ctx;
         readonly bool discoverFixes;
@@ -141,8 +163,13 @@ public sealed class ClassRenderer : IDiagramRenderer
         readonly JsonObject meta;
         readonly string? locale;
         readonly string? gateProfile;
-        // grid (:62): origin, gapX, gapY, typeW, typeMaxW overridden by cd.layout.
-        readonly double originX, originY, gapX, gapY, typeW, typeMaxW;
+        readonly ClassGrid grid;
+        readonly double? compactGap;
+        // gridSizing (:435): how an automatic placement sized its columns; null on an authored grid.
+        readonly string? sizing;
+        // A header-only type can be shorter than two marker slots: the second compile adds this height per type.
+        readonly JsMap<string, double>? headerGrowth;
+        // The types in input order; the Source of an automatically placed type is a copy that carries its cell.
         readonly List<Box> measuredTypes;
         readonly Bands bands;
         readonly JsMap<string, Box> types = new();
@@ -153,12 +180,12 @@ public sealed class ClassRenderer : IDiagramRenderer
         readonly ChangeReview changeReview;
         readonly double[] viewBox;
         readonly List<JsonObject> routable;
+        readonly double labelFont;
         readonly ClassPlan plan;
         JsMap<JsonObject, List<Pt>> busPaths => plan.BusPaths;
         LabelPlacement labelPlacement => plan.LabelPlacement;
         RoutedPath PathFor(JsonObject relationship) => plan.PathFor(relationship);
         string ConnectionEndpointSide(JsonObject relationship, string endpoint) => plan.ConnectionEndpointSide(relationship, endpoint);
-        Sides InferredSides(JsonObject relationship) => plan.InferredSides(relationship);
         readonly JsMap<JsonObject, LabelRect> finalLabelRects = new();
         static readonly JsonObject NoSource = new();
 
@@ -168,8 +195,151 @@ public sealed class ClassRenderer : IDiagramRenderer
         Box? TypeOf(string? id) => id is null ? null : types.Get(id);
         List<Pt> PointsFor(JsonObject relationship) => PathFor(relationship).Points;
 
-        // compileClass(cd, { discoverFixes = true }): a repair probe compiles its candidate with discoverFixes off.
-        public Scene(RenderContext ctx, bool discoverFixes = true)
+        // compileClass: a diagram without any position is compiled once per candidate placement, and the best drawing is returned.
+        // A repair probe compiles its candidate with discoverFixes off.
+        public static Scene Compile(RenderContext ctx, bool discoverFixes = true)
+        {
+            var cd = ctx.Diagram;
+            var inputTypes = cd["types"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+            if (!GridPlacement.NeedsGridPlacement(cd, inputTypes)) return Build(ctx, discoverFixes);
+            var grid = ClassGrid.Of(cd);
+            var measured = inputTypes.Select(type => MeasuredItem(type, grid, grid.TypeMaxW)).ToList();
+            var edges = cd["relationships"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+            Scene? Compact(bool clusterHubs = false)
+            {
+                if ((cd["layout"] as JsonObject)?.ContainsKey("gapX") == true) return null;
+                // Keep measured label gaps even on the tighter grid.
+                var gapX = grid.GapX / 2;
+                var alternate = GridPlacement.CompactGridPlacement(measured, edges, grid.Er with { GapX = gapX }, 9.5, clusterHubs);
+                return alternate is null ? null : Build(ctx, discoverFixes, alternate, gapX);
+            }
+            var selected = GridPlacement.SelectGridPlan(GridPlacement.PlacementCandidates(measured, edges, grid.Er, 9.5, 10),
+                cells => Build(ctx, discoverFixes, cells), () => Compact(), () => Compact(clusterHubs: true));
+            if (WiderMemberPlan(ctx, selected, inputTypes, edges) is { } wider) return wider;
+            if (selected.GridConflicts() > 0 && edges.Count >= inputTypes.Count
+                && GridCrossings.CanSearchGrid(inputTypes.Count + 2, edges.Count) && selected.AutomaticGridFits())
+            {
+                // A packed hierarchy can leave no room for a branch to turn. Reserve one vacant cell per bank during the search
+                // only, never in the scene.
+                var vacant = new GridItem("", 0, 0);
+                foreach (var proposal in GridPlacement.PlacementCandidates([.. measured, vacant, vacant], edges, grid.Er, 9.5, 10))
+                {
+                    var cells = proposal.Take(inputTypes.Count).ToList();
+                    if (cells.All(cell => cell.Col <= 1)) continue;
+                    var rows = new JsMap<string, double>();
+                    for (var i = 0; i < cells.Count; i++) rows.Set(measured[i].Id, cells[i].Row);
+                    // Both ends exist: AutomaticGridFits has every relationship drawn.
+                    if (edges.Any(edge => IsGeneralization(edge.Str("kind")) && rows.Get(edge.Str("from")!) <= rows.Get(edge.Str("to")!))) continue;
+                    if (VerifyShorterGrid(ctx, ctx, cells, selected.viewBox[1], grid) is { } candidate) return candidate;
+                }
+            }
+            return selected;
+        }
+
+        // A header-only type can be shorter than two marker slots. Re-measure the band once, using the actual port demand on
+        // each face.
+        static Scene Build(RenderContext ctx, bool discoverFixes, List<PlacedCell>? cells = null, double? compactGap = null)
+        {
+            var scene = new Scene(ctx, discoverFixes, cells, compactGap, null);
+            if (scene.sizing is null) return scene;
+            var growth = new JsMap<string, double>();
+            scene.HasMarkerCapacityViolation(scene.types, scene.plan, (typeId, side, count, _, extent) =>
+            {
+                if (side is not ("left" or "right")) return;
+                growth.Set(typeId, Math.Max(growth.Get(typeId), PORT_INSET * 2 + (count - 1) * MARKER_HEIGHT - extent));
+            });
+            return growth.Count > 0 ? new Scene(ctx, discoverFixes, cells, compactGap, growth) : scene;
+        }
+
+        static GridItem MeasuredItem(JsonObject type, ClassGrid grid, double maxWidth)
+        {
+            var width = ResolvedWidth(type, grid, maxWidth);
+            return new(S(type.Str("id")), width, TypeHeight(type, width, 0));
+        }
+
+        static Scene? WiderMemberPlan(RenderContext ctx, Scene selected, List<JsonObject> inputTypes, List<JsonObject> edges)
+        {
+            var cd = ctx.Diagram;
+            var grid = ClassGrid.Of(cd);
+            if (selected.gateProfile != "showcase" || !GridCrossings.CanSearchGrid(inputTypes.Count, edges.Count)
+                || (cd["layout"] as JsonObject)?.Any(pair => pair.Key != "mode") == true
+                || inputTypes.Any(type => type.ContainsKey("width"))) return null;
+            // Only spend another routing pass when continuation lines account for at least half the member text and the current
+            // grid needs scrolling.
+            var rows = inputTypes.SelectMany(type => Compartments(type, ResolvedWidth(type, grid, grid.TypeMaxW))).SelectMany(group => group.Rows).ToList();
+            if (rows.Count == 0 || rows.Sum(row => row.Lines.Count) < 2 * rows.Count) return null;
+            var height = selected.viewBox[1];
+            var (body, header, diagram) = DesktopReadability.DESKTOP_FIXED_VERTICAL_CHROME_PX;
+            if (height * READER_MINIMUM_TEXT_PX / Layout.MemberFont
+                <= DesktopReadability.DESKTOP_READABILITY_VIEWPORT.Height - (body + header + diagram)) return null;
+
+            // Let the widest signatures use a column's share of the Reader budget. Shorter types still shrink to their measured
+            // demand. Recheck the full canvas with its real column gaps, marker clearances and legend below.
+            var columns = Math.Max(2, Js.MaxOf(selected.types.Values.Select(type => Math.Ceiling(type.Source.Num("col")!.Value) + 1)));
+            var budget = DesktopReadability.DESKTOP_READER_DIAGRAM_WIDTH * Layout.StereotypeFont / DesktopReadability.MIN_PROJECTED_NODE_TEXT_PX;
+            var typeMaxW = Math.Floor((budget - grid.OriginX) / columns);
+            if (typeMaxW <= grid.TypeMaxW) return null;
+            const double gapY = Layout.MinRelationshipLength + 2 * MARKER_HEIGHT;
+            var wider = inputTypes.Select(type => MeasuredItem(type, grid, typeMaxW)).ToList();
+            if (GridPlacement.PlacementCandidates(wider, edges, grid.Er with { GapY = gapY }, Layout.StereotypeFont, 10).FirstOrDefault() is not { } cells) return null;
+            var resized = (JsonObject)cd.DeepClone();
+            if (resized["layout"] is not JsonObject layout) resized["layout"] = layout = new JsonObject();
+            layout["typeMaxW"] = typeMaxW;
+            layout["gapY"] = gapY;
+            return VerifyShorterGrid(ctx, ctx.ForCandidate(resized), cells, height, grid);
+        }
+
+        // `ctx` is the author's diagram, for the page; `candidateCtx` the one that is compiled.
+        static Scene? VerifyShorterGrid(RenderContext ctx, RenderContext candidateCtx, List<PlacedCell> cells, double height, ClassGrid grid)
+        {
+            try
+            {
+                return ctx.Diagnostics.WithIsolatedRecording(() =>
+                {
+                    var candidate = Build(candidateCtx, discoverFixes: false, cells);
+                    if (!candidate.AutomaticGridFits() || candidate.viewBox[1] + grid.GapY > height) return null;
+                    if (candidate.InspectRoutes() is not { Crossings: 0, MaxBends: <= 4 } routes || routes.MaxStretch > 1.6) return null;
+                    candidate.ValidateClassDiagram();
+                    var page = ArtifactChecker.Check(ArchifyNet.RenderDiagramHtml(ctx, candidate.RenderSvg(), Utils.RenderCards(ctx.Diagram["cards"] as JsonArray)));
+                    return page["ok"].Truthy() && page.Obj("composition").Arr("issues").AsArrayOrEmpty().Count() == 0 ? candidate : null;
+                });
+            }
+            catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
+            {
+                return null;
+            }
+        }
+
+        static JsonObject WithCell(JsonObject type, PlacedCell cell)
+        {
+            var placed = (JsonObject)type.DeepClone();
+            placed["row"] = cell.Row;
+            placed["col"] = cell.Col;
+            return placed;
+        }
+
+        // labelColumnGaps (:448): a measured gap between two columns for the labels that run straight between neighbours.
+        JsMap<double, double>? LabelColumnGaps()
+        {
+            if (sizing is null or "fixed-gap") return null;
+            var byId = new JsMap<string, JsonObject>();
+            foreach (var type in measuredTypes) byId.Set(type.Id, type.Source);
+            var gaps = new JsMap<double, double>();
+            foreach (var edge in cd["relationships"].AsArrayOrEmpty().Select(node => (JsonObject)node!))
+            {
+                if (!edge["label"].Truthy()) continue;
+                if (edge.Str("from") is not { } from || edge.Str("to") is not { } to || byId.Get(from) is not { } left || byId.Get(to) is not { } right) continue;
+                var (leftCol, rightCol) = (left.Num("col")!.Value, right.Num("col")!.Value);
+                if (left.Num("row") != right.Num("row") || Math.Abs(leftCol - rightCol) != 1) continue;
+                var gap = Math.Min(leftCol, rightCol);
+                // Leave one marker and a clear gap on both sides of the mask.
+                gaps.Set(gap, Math.Max(gaps.Get(gap), Math.Ceiling(RelationshipLabelWidth(edge, 10) + 32)));
+            }
+            return gaps;
+        }
+
+        // One arrangement: the authored one, or the given cells.
+        Scene(RenderContext ctx, bool discoverFixes, List<PlacedCell>? cells, double? compactGap, JsMap<string, double>? headerGrowth)
         {
             this.ctx = ctx;
             this.discoverFixes = discoverFixes;
@@ -179,23 +349,21 @@ public sealed class ClassRenderer : IDiagramRenderer
             gateProfile = ctx.Options.Quality?.Name() ?? (Truthy(meta.Str("quality_profile")) ? meta.Str("quality_profile") : null);
 
             // The grid is always on: a type without `pos` is placed by its row/col cell.
-            var layout = cd["layout"] as JsonObject;
-            var origin = layout.Arr("origin");
-            originX = origin is null ? 32 : Elem(origin, 0);
-            originY = origin is null ? 40 : Elem(origin, 1);
-            gapX = layout.Num("gapX") ?? 128;
-            gapY = layout.Num("gapY") ?? 84;
-            typeW = layout.Num("typeW") ?? 180;
-            typeMaxW = layout.Num("typeMaxW") ?? 300;
+            this.compactGap = compactGap;
+            this.headerGrowth = headerGrowth;
+            grid = ClassGrid.Of(cd, compactGap);
+            sizing = cells is null ? null : (cd["layout"] as JsonObject)?.ContainsKey("gapX") == true ? "fixed-gap" : compactGap is not null ? "compact" : "auto";
 
-            measuredTypes = cd["types"].AsArrayOrEmpty().Select(node =>
+            measuredTypes = cd["types"].AsArrayOrEmpty().Select((node, index) =>
             {
-                var type = (JsonObject)node!;
-                var width = ResolvedWidth(type);
-                return new Box { Id = S(type.Str("id")), Source = type, X = double.NaN, Y = double.NaN, Width = width, Height = TypeHeight(type, width) };
+                // Only the measured copy receives cells. The diagram used for evidence, source edits and repair probes remains
+                // exactly the author's input.
+                var type = cells is null ? (JsonObject)node! : WithCell((JsonObject)node!, cells[index]);
+                var width = ResolvedWidth(type, grid, grid.TypeMaxW);
+                return new Box { Id = S(type.Str("id")), Source = type, X = double.NaN, Y = double.NaN, Width = width, Height = TypeHeight(type, width, Growth(type)) };
             }).ToList();
-            var erGrid = new ErGrid(OriginX: originX, OriginY: originY, GapX: gapX, GapY: gapY, EntityW: typeW);
-            bands = ErdGrid.BandedLayout(measuredTypes.Select(t => GridEntity.From(t.Source, t.Height, t.Width)).ToList(), erGrid);
+            var erGrid = grid.Er;
+            bands = ErdGrid.BandedLayout(measuredTypes.Select(t => GridEntity.From(t.Source, t.Height, t.Width)).ToList(), erGrid, LabelColumnGaps());
             // Types are centred in their row band, so a relationship between two types of
             // one row runs straight across instead of jogging between their centres.
             foreach (var type in measuredTypes)
@@ -259,12 +427,26 @@ public sealed class ClassRenderer : IDiagramRenderer
 
             routable = relationships.Where(RenderableRelationship).ToList();
 
+            // Use the spare height in the 14px mask when a tall grid would shrink captions below the desktop floor. Measure
+            // placement with the same font.
+            bool Readable(double font) => DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], font, READER_MINIMUM_TEXT_PX);
+            labelFont = gateProfile == "showcase" && !meta["viewBox"].Truthy() && !Readable(9.5) && Readable(10) ? 10 : 9.5;
+
             plan = new ClassPlan(this, types, viewBox);
+            if (!meta["viewBox"].Truthy() && routable.Count == relationships.Count && GridCrossings.CanReplanGridRoutes(relationships, types))
+            {
+                plan = GridCrossings.ResolveGridCrossings(plan, relationships, types,
+                    pointsFor: (candidate, relation) => candidate.PathFor(relation).Points,
+                    replan: reservedSides => new ClassPlan(this, types, viewBox, reservedSides),
+                    accepts: (candidate, _) => ClassRelationshipSceneFits(candidate, types, viewBox),
+                    canMove: relation => !IsGeneralization(relation.Str("kind")));
+                plan.SeparateBranches();
+            }
             foreach (var rect in labelPlacement.Labels) finalLabelRects.Set(rect.Relation, rect);
         }
 
         // A JS array element in arithmetic: anything but a number reads as NaN (undefined, or a non-number).
-        static double Elem(JsonArray a, int i) => i < a.Count && a[i] is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.D() : double.NaN;
+        internal static double Elem(JsonArray a, int i) => i < a.Count && a[i] is JsonValue v && v.GetValueKind() == JsonValueKind.Number ? v.D() : double.NaN;
 
         // ---- Members -------------------------------------------------------------------
         static string VisibilityPrefix(JsonObject member) =>
@@ -291,15 +473,19 @@ public sealed class ClassRenderer : IDiagramRenderer
         }.Where(compartment => compartment.Rows.Count > 0).ToList();
 
         // A member longer than its box wraps instead of being cut (:149).
-        static List<Line> FillLines(IEnumerable<string> pieces, double limit, double firstIndent, double indent)
+        static List<Line> FillLines(IReadOnlyList<string> pieces, double limit, double firstIndent, double indent)
         {
             var lines = new List<Line>();
             var current = "";
             double Room() => limit - (lines.Count > 0 ? indent : firstIndent);
             void Push(string text) => lines.Add(new Line(text, lines.Count > 0 ? indent : firstIndent));
-            foreach (var piece in pieces)
+            // Keep whole parameters when they fit. Within oversized pieces, prefer annotation and generic boundaries, keeping a
+            // visibility prefix attached.
+            var tokens = pieces.SelectMany((piece, index) => Utils.TextUnits(Js.TrimEnd(piece)) <= limit - (index > 0 ? indent : firstIndent)
+                ? [piece] : AnnotationTokens(piece));
+            foreach (var piece in tokens)
             {
-                if (Utils.TextUnits(current + piece) <= Room())
+                if (Utils.TextUnits(Js.TrimEnd(current + piece)) <= Room())
                 {
                     current += piece;
                     continue;
@@ -338,16 +524,97 @@ public sealed class ClassRenderer : IDiagramRenderer
             return lines;
         }
 
+        // piece.split(/(?<!^[+#~-] )(?<=[\s:,\[])(?=\S)/u)
+        static List<string> AnnotationTokens(string piece)
+        {
+            var parts = new List<string>();
+            var start = 0;
+            for (var i = 1; i < piece.Length; i++)
+            {
+                if (!(Js.IsSpace(piece[i - 1]) || piece[i - 1] is ':' or ',' or '[') || Js.IsSpace(piece[i])
+                    || (i == 2 && piece[0] is '+' or '#' or '~' or '-' && piece[1] == ' ')) continue;
+                parts.Add(piece[start..i]);
+                start = i;
+            }
+            parts.Add(piece[start..]);
+            return parts;
+        }
+
+        // The matching closing quote for a literal starting at `start`, or -1 when unclosed. Rust lifetime apostrophes
+        // (`&'a str`) are no quotes.
+        static int FindClosingQuote(string text, int start)
+        {
+            var quote = text[start];
+            if (quote == '\'' && start > 0 && text[start - 1] == '&') return -1;
+            var escaped = false;
+            for (var i = start + 1; i < text.Length; i += 1)
+            {
+                if (escaped) escaped = false;
+                else if (text[i] == '\\') escaped = true;
+                else if (text[i] == quote && !(quote == '\'' && text[i - 1] == '&')) return i;
+            }
+            return -1;
+        }
+
+        // The end of a quoted literal that starts at `i`, else `i` itself.
+        static int SkipQuoted(string text, int i) => text[i] is '"' or '\'' && FindClosingQuote(text, i) is var close and not -1 ? close : i;
+
+        // splitOutsideQuotes(text, { requireTrailingSpace: true }): after each `, ` outside a quoted literal.
+        static List<string> SplitAfterCommaSpace(string text)
+        {
+            var parts = new List<string>();
+            var start = 0;
+            for (var i = 0; i < text.Length; i += 1)
+            {
+                if (SkipQuoted(text, i) is var close && close != i) { i = close; continue; }
+                if (text[i] != ',' || i + 1 >= text.Length || text[i + 1] != ' ') continue;
+                parts.Add(text[start..(i + 2)]);
+                i += 1;
+                start = i + 1;
+            }
+            if (start < text.Length) parts.Add(text[start..]);
+            return parts;
+        }
+
+        // splitOutsideQuotes(text): a comma with the exact authored whitespace after it is a part of its own.
+        static List<(string Text, bool IsDelimiter)> SplitKeepingCommas(string text)
+        {
+            var parts = new List<(string, bool)>();
+            var start = 0;
+            for (var i = 0; i < text.Length; i += 1)
+            {
+                if (SkipQuoted(text, i) is var close && close != i) { i = close; continue; }
+                if (text[i] != ',') continue;
+                if (i > start) parts.Add((text[start..i], false));
+                var end = i + 1;
+                while (end < text.Length && Js.IsSpace(text[end])) end += 1;
+                parts.Add((text[i..end], true));
+                i = end - 1;
+                start = end;
+            }
+            if (start < text.Length) parts.Add((text[start..], false));
+            return parts;
+        }
+
+        static int FindColonOutsideQuotes(string text)
+        {
+            for (var i = 0; i < text.Length; i += 1)
+            {
+                if (SkipQuoted(text, i) is var close && close != i) i = close;
+                else if (text[i] == ':') return i;
+            }
+            return -1;
+        }
+
         static List<Line> WrapMember(string text, double availablePx)
         {
             var limit = Math.Max(8, Math.Floor(availablePx / MEMBER_ADVANCE));
             if (Utils.TextUnits(text) <= limit) return [new Line(text, 0)];
-            var lines = FillLines(Js.SplitSignature(text), limit, 0, CONTINUATION_INDENT);
             var open = text.IndexOf('(');
             var close = text.LastIndexOf(')');
-            if (open == -1 || close < open) return lines;
+            if (open == -1 || close < open) return FillLines(SplitAfterCommaSpace(text), limit, 0, CONTINUATION_INDENT);
             var head = text[..(open + 1)];
-            var parameters = Js.SplitAfterCommaSpace(text[(open + 1)..close]);
+            var parameters = SplitAfterCommaSpace(text[(open + 1)..close]);
             var tail = text[close..];
             return
             [
@@ -357,7 +624,9 @@ public sealed class ClassRenderer : IDiagramRenderer
             ];
         }
 
-        static double HeaderHeight(JsonObject type) => Stereotype(type.Str("kind")) is not null ? Layout.HeaderH : Layout.HeaderPlainH;
+        double Growth(JsonObject type) => headerGrowth?.Get(S(type.Str("id"))) ?? 0;
+        static double HeaderHeight(JsonObject type, double growth) => (Stereotype(type.Str("kind")) is not null ? Layout.HeaderH : Layout.HeaderPlainH) + growth;
+        double HeaderHeight(JsonObject type) => HeaderHeight(type, Growth(type));
 
         static double HeaderWidth(JsonObject type)
         {
@@ -368,15 +637,15 @@ public sealed class ClassRenderer : IDiagramRenderer
         }
 
         // An authored width is authoritative. An omitted one grows to the widest
-        // member up to `layout.typeMaxW`; past that, members wrap.
-        double ResolvedWidth(JsonObject type)
+        // member up to `maxWidth` (`layout.typeMaxW`); past that, members wrap.
+        static double ResolvedWidth(JsonObject type, ClassGrid grid, double maxWidth)
         {
             if (type.Num("width") is { } authored && double.IsFinite(authored)) return authored;
             double members = 0;
             foreach (var row in MemberRows(type).SelectMany(compartment => compartment.Rows))
                 members = Math.Max(members, Utils.TextUnits(row.Text) * MEMBER_ADVANCE);
             var wanted = Math.Ceiling(members + Layout.PadX * 2 + VIS_EXTRA + TypeDiffGutter(type));
-            return Math.Max(HeaderWidth(type), Math.Min(typeMaxW, Math.Max(typeW, wanted)));
+            return Math.Max(HeaderWidth(type), Math.Min(maxWidth, Math.Max(grid.TypeW, wanted)));
         }
 
         // typeDiffGutter (:243): room for the row badges when any member is change-marked.
@@ -392,7 +661,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                 compartment.Rows.Select(row => new WrappedRow(row.Member, row.Text, WrapMember(row.Text, available))).ToList())).ToList();
         }
 
-        static double TypeHeight(JsonObject type, double width)
+        static double TypeHeight(JsonObject type, double width, double growth)
         {
             double sum = 0;
             foreach (var compartment in Compartments(type, width))
@@ -401,7 +670,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                 foreach (var row in compartment.Rows) lines += row.Lines.Count;
                 sum += lines * Layout.RowH + Layout.CompartmentPad * 2;
             }
-            return HeaderHeight(type) + sum;
+            return HeaderHeight(type, growth) + sum;
         }
 
         // ---- Layout --------------------------------------------------------------------
@@ -439,7 +708,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         double MinimumClassSourceTextPx(int labels) => Math.Min(
             Math.Min(Layout.NameFont, types.Values.Any(type => type.Height > HeaderHeight(type.Source)) ? Layout.MemberFont : double.PositiveInfinity),
             Math.Min(typesWithChangedMembers.Count > 0 ? Layout.MemberChangeBadgeFont : double.PositiveInfinity,
-                labels > 0 ? RELATIONSHIP_LABEL_FONT : double.PositiveInfinity));
+                labels > 0 ? labelFont : double.PositiveInfinity));
 
         // typeChangeAttrs (:390-395): `!type.change` tests the document's type, never the review's synthetic clone.
         string TypeChangeAttrs(Box type)
@@ -525,16 +794,16 @@ public sealed class ClassRenderer : IDiagramRenderer
             return boxes;
         }
 
-        static double RelationshipLabelWidth(JsonObject relationship) =>
-            Math.Max(30, Utils.TextUnits(relationship.Str("label")) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(relationship);
+        static double RelationshipLabelWidth(JsonObject relationship, double font) =>
+            Math.Max(30, Utils.TextUnits(relationship.Str("label")) * font * 0.62 + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(relationship);
 
         // A label sits on the segment with the most room unless the author picks one:
         // above a horizontal run, beside a vertical one.
-        static Pt DefaultRelationshipLabelPoint(JsonObject relationship, Func<JsonObject, RoutedPath> routes)
+        Pt DefaultRelationshipLabelPoint(JsonObject relationship, Func<JsonObject, RoutedPath> routes)
         {
             if (relationship["labelAt"].Truthy() && relationship["labelAt"] is JsonArray at) return new Pt(Elem(at, 0), Elem(at, 1));
             var points = routes(relationship).Points;
-            var width = RelationshipLabelWidth(relationship);
+            var width = RelationshipLabelWidth(relationship, labelFont);
             bool Vertical(int index) => Math.Abs(points[index].X - points[index + 1].X) < Math.Abs(points[index].Y - points[index + 1].Y);
             double Room(int index)
             {
@@ -559,9 +828,9 @@ public sealed class ClassRenderer : IDiagramRenderer
         }
 
         // `{ relation, relationIndex, label, ...relationshipLabelBox(relationship), lx, ly }`.
-        static LabelRect LabelRectAt(JsonObject relationship, int relationIndex, double lx, double ly)
+        LabelRect LabelRectAt(JsonObject relationship, int relationIndex, double lx, double ly)
         {
-            var width = RelationshipLabelWidth(relationship);
+            var width = RelationshipLabelWidth(relationship, labelFont);
             return new LabelRect
             {
                 Relation = relationship, RelationIndex = relationIndex, Label = relationship.Str("label"),
@@ -590,19 +859,21 @@ public sealed class ClassRenderer : IDiagramRenderer
             readonly Scene s;
             public readonly JsMap<string, Box> Boxes;
             public readonly double[] Canvas;
+            readonly JsMap<JsonObject, Sides>? reservedSides;
             public readonly JsMap<JsonObject, List<Pt>> BusPaths = new();
             readonly JsMap<JsonObject, List<JsonObject>> busGroups = new();
             bool separateFallbackRoutes;
             Router router = null!;
             // A shortened bypass or a split corridor the plan installed over the router's route.
-            readonly JsMap<JsonObject, RouteOverride> routeOverrides = new();
+            JsMap<JsonObject, RouteOverride> routeOverrides = new();
             public LabelPlacement LabelPlacement { get; private set; } = null!;
 
             Box? TypeOf(string? id) => id is null ? null : Boxes.Get(id);
 
-            public ClassPlan(Scene s, JsMap<string, Box> boxes, double[] canvas)
+            public ClassPlan(Scene s, JsMap<string, Box> boxes, double[] canvas, JsMap<JsonObject, Sides>? reservedSides = null)
             {
                 this.s = s;
+                this.reservedSides = reservedSides;
                 Boxes = boxes;
                 Canvas = canvas;
                 // ---- Hierarchy bus -------------------------------------------------------------
@@ -627,7 +898,19 @@ public sealed class ClassRenderer : IDiagramRenderer
                         var firstTop = double.PositiveInfinity;
                         foreach (var source in sources) firstTop = Math.Min(firstTop, source.Y);
                         if (firstTop - bottom < BUS_MIN_GAP) continue;
-                        var busY = Js.Round(bottom + (firstTop - bottom) / 2);
+                        // A short supertype can sit next to a taller card in the same band. If the midpoint cuts through it, use
+                        // the open strip below the card. The complete path and marker checks still apply.
+                        var left = Math.Min(target.Cx, Js.MinOf(sources.Select(type => type.Cx)));
+                        var right = Math.Max(target.Cx, Js.MaxOf(sources.Select(type => type.Cx)));
+                        var middle = (bottom + firstTop) / 2;
+                        var ceiling = bottom;
+                        foreach (var type in Boxes.Values)
+                        {
+                            if (ReferenceEquals(type, target) || type.Y >= firstTop || type.X > right + 10 || type.X + type.Width < left - 10) continue;
+                            var edge = type.Y + type.Height;
+                            if (edge + 10 > middle && firstTop - edge >= BUS_MIN_GAP) ceiling = Math.Max(ceiling, edge);
+                        }
+                        var busY = Js.Round((ceiling + firstTop) / 2);
                         var paths = members.Select((relationship, index) =>
                         {
                             var source = sources[index];
@@ -721,7 +1004,10 @@ public sealed class ClassRenderer : IDiagramRenderer
                 PreferReadableRoutes: true,
                 CrossingFreeGridFirst: true,
                 // A detour keeps a readable gap from every type it only passes.
-                ComponentGapPx: 10));
+                ComponentGapPx: 10,
+                ReservedSides: reservedSides,
+                PortOrderFor: s.compactGap is not null ? GridCrossings.DepthOrderedPorts(Boxes) : null,
+                MinimumPortSpacing: s.headerGrowth is not null ? MARKER_HEIGHT : 0));
 
             public RoutedPath PathFor(JsonObject relationship)
             {
@@ -739,15 +1025,9 @@ public sealed class ClassRenderer : IDiagramRenderer
                 return router.ConnectionEndpointSide(relationship, endpoint);
             }
 
-            public Sides InferredSides(JsonObject relationship)
-            {
-                if (routeOverrides.Get(relationship) is { } routeOverride) return routeOverride.Sides;
-                if (BusPaths.Has(relationship)) return new Sides("top", "bottom");
-                return router.InferredSides(relationship);
-            }
-
             // acceptsClassRoute (:724): a simplified or re-cornered route is kept only when the whole scene stays clean with it.
-            bool AcceptsClassRoute(JsonObject relationship, RoutedPath candidate, Sides sides)
+            // With `reflow` other labels may move too, as long as each keeps following its own route.
+            bool AcceptsClassRoute(JsonObject relationship, RoutedPath candidate, Sides sides, bool reflow = false)
             {
                 RoutedPath Routes(JsonObject other) => ReferenceEquals(other, relationship) ? candidate : PathFor(other);
                 string Endpoints(JsonObject other, string end) => ReferenceEquals(other, relationship)
@@ -774,7 +1054,13 @@ public sealed class ClassRenderer : IDiagramRenderer
                 }
                 var placement = PlaceRelationshipLabels(Routes, Endpoints);
                 var labels = placement.Labels;
-                if (labels.Where((rect, index) => !ReferenceEquals(rect.Relation, relationship)
+                if (reflow)
+                {
+                    bool Follows(LabelRect rect, Func<JsonObject, RoutedPath> route) => RoutingGeometry.LabelFollowsRoute(rect, route(rect.Relation).Points,
+                        s.routable.Where(other => !ReferenceEquals(other, rect.Relation)).Select(other => route(other).Points));
+                    if (labels.Where((rect, index) => !Follows(rect, Routes) && Follows(LabelPlacement.Labels[index], PathFor)).Any()) return false;
+                }
+                else if (labels.Where((rect, index) => !ReferenceEquals(rect.Relation, relationship)
                     && (rect.Lx != LabelPlacement.Labels[index].Lx || rect.Ly != LabelPlacement.Labels[index].Ly)).Any()) return false;
                 List<Rect> obstacles = [.. Boxes.Values.Select(type => (Rect)type), .. placement.Markers.Select(marker => (Rect)marker)];
                 var ownLabel = labels.FirstOrDefault(rect => ReferenceEquals(rect.Relation, relationship));
@@ -865,6 +1151,34 @@ public sealed class ClassRenderer : IDiagramRenderer
                 }
             }
 
+            // separateBranches (:1060): only the selected grid needs this pass. Leave hierarchy buses intact.
+            public void SeparateBranches()
+            {
+                const int maxProbes = 48;
+                var (previousRoutes, previousLabels) = (routeOverrides.Clone(), LabelPlacement);
+                var probes = 0;
+                foreach (var relation in s.routable)
+                {
+                    if (IsGeneralization(relation.Str("kind"))) continue;
+                    var points = PathFor(relation).Points;
+                    var others = s.routable.Where(other => !ReferenceEquals(other, relation)).ToList();
+                    if (points.Count <= 2 || !others.Any(other => RoutingGeometry.RelationshipsShareEndpoint(relation, other)
+                        && BusRouteConflict(new Route(relation, points), new Route(other, PathFor(other).Points)))) continue;
+                    foreach (var (trial, sides, _) in BranchCorridors.Find(TypeOf(relation.Str("from"))!, TypeOf(relation.Str("to"))!, points,
+                        [.. others.Select(other => new BranchCorridors.Peer(other, PathFor(other).Points))], [.. Boxes.Values], Canvas, PORT_SPACING, MARKER_HEIGHT))
+                    {
+                        if (++probes > maxProbes) break;
+                        var routed = new RoutedPath(Geometry.RoundedPath(trial, 8), trial);
+                        if (!AcceptsClassRoute(relation, routed, sides, reflow: true)) continue;
+                        routeOverrides.Set(relation, new RouteOverride(routed, sides));
+                        break;
+                    }
+                    if (probes >= maxProbes) break;
+                }
+                if (ReferenceEquals(LabelPlacement, previousLabels) || s.ClassRelationshipSceneFits(this, Boxes, Canvas)) return;
+                (routeOverrides, LabelPlacement) = (previousRoutes, previousLabels);
+            }
+
             // placeRelationshipLabels (:693): the default point picks the roomiest segment but knows nothing about other
             // routes, markers, or types near it. A colliding unpinned label goes through the shared bounded placer, with
             // the rendered markers reserved, so it moves beside its own route instead of failing the gate.
@@ -872,22 +1186,29 @@ public sealed class ClassRenderer : IDiagramRenderer
             {
                 var labels = s.routable.Where(relationship => relationship["label"].Truthy()).Select(relationship =>
                 {
-                    var (lx, ly) = DefaultRelationshipLabelPoint(relationship, routeFor);
-                    return LabelRectAt(relationship, s.relationships.IndexOf(relationship), lx, ly);
+                    var (lx, ly) = s.DefaultRelationshipLabelPoint(relationship, routeFor);
+                    return s.LabelRectAt(relationship, s.relationships.IndexOf(relationship), lx, ly);
                 }).ToList();
                 var markers = s.routable.SelectMany(relationship => EndpointMarkerBoxes(relationship, routeFor, sideFor)).ToList();
                 if (labels.Count == 0) return new(labels, markers);
                 var footprint = s.legendEntries.Count > 0
                     ? Layout.LegendH + Legend.LegendFootprint(s.legendEntries, Math.Max(1, Canvas[0] - Layout.Margin * 2)).ExtraHeight
                     : 0;
-                var placed = AutomaticLabels.PlaceAutomaticLabels(
-                    labels: labels,
-                    routes: s.routable.Select(relationship => new LabelRoute(s.relationships.IndexOf(relationship), routeFor(relationship).Points)).ToList(),
+                var routes = s.routable.Select(relationship => new LabelRoute(s.relationships.IndexOf(relationship), routeFor(relationship).Points)).ToList();
+                List<LabelRect> Place(List<LabelRect> from, double ownershipMargin = 0, bool repairOwnership = false) => AutomaticLabels.PlaceAutomaticLabels(
+                    labels: from,
+                    routes: routes,
                     components: [.. Boxes.Values, .. markers],
                     titles: [],
                     viewBox: Canvas,
                     placementBottom: Canvas[1] - footprint,
-                    keepFallbackNearRoute: true);
+                    keepFallbackNearRoute: true,
+                    ownershipMargin: ownershipMargin,
+                    repairOwnership: repairOwnership);
+                // First find a clear position, then improve attribution where space permits. A strict first search can strand a
+                // mask inside a type.
+                var placed = Place(labels);
+                if (s.sizing is not null && s.routable.Count > 1) placed = Place(placed, ownershipMargin: 2, repairOwnership: true);
                 return new(placed, markers);
             }
 
@@ -998,7 +1319,7 @@ public sealed class ClassRenderer : IDiagramRenderer
         // route lookup is narrowed to the scene's routable relationships here.
         List<PinnedClearance>? pinnedLabelClearances;
         bool PinnedClassLabelsPreserved(Func<JsonObject, RoutedPath?> candidatePathFor, IReadOnlyList<LabelRect> candidateLabels,
-            List<JsonObject>? candidateRelationships = null)
+            List<JsonObject>? candidateRelationships = null, int? movedLabelIndex = null)
         {
             var sameRelationships = candidateRelationships is null || ReferenceEquals(candidateRelationships, relationships);
             var nextRelationships = candidateRelationships ?? relationships;
@@ -1015,7 +1336,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                         && (index >= relationships.Count || !RenderableRelationship(relationships[index]))) newPins.Add(index);
                 }
             }
-            if (pinned.Count == 0 && newPins.Count == 0) return true;
+            if (pinned.Count == 0 && newPins.Count == 0 && movedLabelIndex is null) return true;
             static double HalfStrokeFor(JsonObject relation) =>
                 RouteProposalClearance.PaintedRouteStrokeWidth(relation, RELATIONSHIP_STROKE_WIDTH, removedOverridesEmphasis: true) / 2;
             const double tieTolerance = 0.0001;
@@ -1051,6 +1372,14 @@ public sealed class ClassRenderer : IDiagramRenderer
                 nextRelationships);
             var nextLabels = new JsMap<JsonObject, LabelRect>();
             foreach (var label in candidateLabels) nextLabels.Set(label.Relation, label);
+            // An intentional label move may be far from its own route. Keep the mask clear of the painted line and competing
+            // routes without ranking distances.
+            if (movedLabelIndex is { } moved)
+            {
+                var relation = nextRelationships[moved];
+                if (nextLabels.Get(relation) is not { } rect || !nextPaths.Has(moved)) return false;
+                if (nextPaths.Entries.Any(entry => RouteCrossings.DrawnPathViolatesClearance(entry.Value, rect, entry.Key == moved ? HalfStrokeFor(relation) : 4))) return false;
+            }
             foreach (var index in newPins)
             {
                 var relation = nextRelationships[index];
@@ -1064,6 +1393,7 @@ public sealed class ClassRenderer : IDiagramRenderer
             return pinnedLabelClearances.All(clearance =>
             {
                 var (label, index, own, competingRoutes) = clearance;
+                if (index == movedLabelIndex) return true;
                 var next = index >= 0 && index < nextRelationships.Count ? nextLabels.Get(nextRelationships[index]) : null;
                 var fixedPosition = label.Relation["labelAt"] is JsonArray;
                 if (next is null || (fixedPosition && (next.Lx != label.Lx || next.Ly != label.Ly))) return false;
@@ -1112,10 +1442,10 @@ public sealed class ClassRenderer : IDiagramRenderer
         }
 
         // :1015 classRelationshipSceneFits
-        bool ClassRelationshipSceneFits(ClassPlan candidate, JsMap<string, Box> boxes, double[] canvas)
+        bool ClassRelationshipSceneFits(ClassPlan candidate, JsMap<string, Box> boxes, double[] canvas, int? movedLabelIndex = null)
         {
             var (labels, markers) = (candidate.LabelPlacement.Labels, candidate.LabelPlacement.Markers);
-            if (HasMarkerCapacityViolation(boxes, candidate.InferredSides, candidate.BusPaths)) return false;
+            if (HasMarkerCapacityViolation(boxes, candidate)) return false;
             foreach (var relationship in routable)
             {
                 var routed = candidate.PathFor(relationship);
@@ -1131,12 +1461,14 @@ public sealed class ClassRenderer : IDiagramRenderer
                 if (Geometry.CollectLabelCanvasOverflow(glyphs, canvas, 0).Count > 0) return false;
             }
             var typeBoxes = boxes.Values.ToList();
+            var movedLabel = movedLabelIndex is null ? null : labels.Find(label => label.RelationIndex == movedLabelIndex);
+            double Gap(LabelRect label, LabelRect? other = null) => movedLabel is not null && (label == movedLabel || other == movedLabel) ? 0 : -2;
             // A marker box's Id is the type its relationship end enters (upstream's `typeId`).
             if (markers.Any(marker => typeBoxes.Any(box => box.Id != marker.Id && Geometry.RectsOverlap(marker, box)))) return false;
             if (Geometry.CollectLabelCanvasOverflow(labels, canvas, 0).Count > 0
-                || labels.Select((label, index) => (label, index)).Any(entry => typeBoxes.Any(box => Geometry.RectsOverlap(entry.label, box, -2))
+                || labels.Select((label, index) => (label, index)).Any(entry => typeBoxes.Any(box => Geometry.RectsOverlap(entry.label, box, Gap(entry.label)))
                     || markers.Any(box => Geometry.RectsOverlap(entry.label, box))
-                    || labels.Skip(entry.index + 1).Any(other => Geometry.RectsOverlap(entry.label, other, -2)))) return false;
+                    || labels.Skip(entry.index + 1).Any(other => Geometry.RectsOverlap(entry.label, other, Gap(entry.label, other))))) return false;
             var sink = ctx.Diagnostics;
             var endpointIds = new JsSet<string>();
             foreach (var id in boxes.Keys) endpointIds.Add(id);
@@ -1152,7 +1484,8 @@ public sealed class ClassRenderer : IDiagramRenderer
                     visibleCrossingFor: (left, right) => RouteCrossings.VisibleCrossings((CrossingPath)left, (CrossingPath)right, 1).FirstOrDefault()).Count > 0
                 || Geometry.CleanAmbiguousCorridorProblems(sink, routable, endpointIds, Points, "class", "relationships", profile: gateProfile).Count > 0
                 || Geometry.CleanRouteRhythmProblems(sink, routable, endpointIds, Points, "class", "relationships", gateProfile).Count > 0
-                || Geometry.CleanLabelRouteClearanceProblems(sink, routable, labels, endpointIds, Points, "class", "relationships", gateProfile).Count > 0);
+                || Geometry.CleanLabelRouteClearanceProblems(sink, routable, movedLabel is not null && gateProfile != "showcase" ? [movedLabel] : labels,
+                    endpointIds, Points, "class", "relationships", gateProfile, showcaseOnly: movedLabel is null).Count > 0);
             if (hasRouteProblems || !PinnedClassLabelsPreserved(candidate.PathFor, labels)) return false;
             if (gateProfile == "showcase"
                 && Geometry.CollectArrowheadCollisions(routable
@@ -1173,21 +1506,21 @@ public sealed class ClassRenderer : IDiagramRenderer
             discoverFixes && types.Count <= 24 && relationships.Count <= 48 && ClassRepairProbes() < maxClassRepairProbes;
 
         // :1082 compileRepairCandidate
-        Scene? CompileRepairCandidate(RenderContext candidateCtx)
+        Scene? CompileRepairCandidate(RenderContext candidateCtx, int? movedLabelIndex = null)
         {
-            var candidate = new Scene(candidateCtx, discoverFixes: false);
+            var candidate = Compile(candidateCtx, discoverFixes: false);
             candidate.ValidateClassDiagram();
-            return candidate.RepairSceneFits()
-                && PinnedClassLabelsPreserved(RouteForPinnedLabel(candidate.PathFor, candidate.routable), candidate.labelPlacement.Labels, candidate.relationships)
+            return candidate.RepairSceneFits(movedLabelIndex)
+                && PinnedClassLabelsPreserved(RouteForPinnedLabel(candidate.PathFor, candidate.routable), candidate.labelPlacement.Labels, candidate.relationships, movedLabelIndex)
                 ? candidate : null;
         }
 
         // :1088 verifyClassChanges
-        ProbeResult VerifyClassChanges(IReadOnlyList<RepairChange> changes, bool requireVisibleLegend = false)
+        ProbeResult VerifyClassChanges(IReadOnlyList<RepairChange> changes, bool requireVisibleLegend = false, int? movedLabelIndex = null)
         {
             if (!CanVerifyClassRepair()) return default;
             exactEditProbes += 1;
-            var probe = ReferenceRepair.ReferenceProbe(cd, "relationships", CompileRepairCandidate,
+            var probe = ReferenceRepair.ReferenceProbe(cd, "relationships", candidateCtx => CompileRepairCandidate(candidateCtx, movedLabelIndex),
                 new ProbeOptions(ctx, gateProfile) { HasVisibleLegend = requireVisibleLegend || LegendVisible(), IncludeExactResult = true });
             return probe.Run(changes, (candidate, edits) => { ReferenceRepair.ApplyRepairChanges(candidate, edits); return true; });
         }
@@ -1299,25 +1632,31 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         // Busy sides can leave less room than a marker is tall. A bus uses a
         // shared trunk, so only ordinary relationship ends count separately (:882).
-        bool HasMarkerCapacityViolation(JsMap<string, Box> boxes, Func<JsonObject, Sides> sideLookup, JsMap<JsonObject, List<Pt>> activeBusPaths,
-            Action<string, string, double, double, double>? reportViolation = null)
+        bool HasMarkerCapacityViolation(JsMap<string, Box> boxes, ClassPlan candidate, Action<string, string, double, double, double>? reportViolation = null)
         {
-            var ordinary = routable.Where(relationship => !activeBusPaths.Has(relationship)).ToList();
+            // A route can change sides after the initial placement. Count where it actually meets the type, including any
+            // subsequent branch override.
+            var counts = new JsMap<string, JsMap<string, double>>();
+            void Add(string id, string side)
+            {
+                if (!counts.Has(id)) counts.Set(id, new());
+                var sides = counts.Get(id)!;
+                sides.Set(side, sides.Get(side) + 1);
+            }
+            foreach (var relationship in routable)
+            {
+                if (candidate.BusPaths.Has(relationship)) continue;
+                Add(relationship.Str("from")!, candidate.ConnectionEndpointSide(relationship, "source"));
+                Add(relationship.Str("to")!, candidate.ConnectionEndpointSide(relationship, "target"));
+            }
             var violation = false;
             foreach (var (typeId, type) in boxes.Entries)
             {
-                var sides = new JsMap<string, double>();
-                foreach (var relationship in ordinary)
-                {
-                    var (fromSide, toSide) = sideLookup(relationship);
-                    if (relationship.Str("from") == typeId) sides.Set(fromSide, sides.Get(fromSide) + 1);
-                    if (relationship.Str("to") == typeId) sides.Set(toSide, sides.Get(toSide) + 1);
-                }
-                foreach (var (side, count) in sides.Entries)
+                foreach (var (side, count) in counts.Get(typeId)?.Entries ?? [])
                 {
                     if (count < 2) continue;
                     var extent = side is "left" or "right" ? type.Height : type.Width;
-                    var spacing = Math.Min(PORT_SPACING, Math.Max(0, extent - 32) / (count - 1));
+                    var spacing = Math.Min(PORT_SPACING, Math.Max(0, extent - PORT_INSET * 2) / (count - 1));
                     if (spacing >= MARKER_HEIGHT) continue;
                     if (reportViolation is null) return true;
                     reportViolation(typeId, side, count, spacing, extent);
@@ -1351,18 +1690,16 @@ public sealed class ClassRenderer : IDiagramRenderer
             static double[] GridColumns(double col) => Math.Floor(col) == Math.Ceiling(col) || double.IsNaN(col) ? [Math.Floor(col)] : [Math.Floor(col), Math.Ceiling(col)];
             var cells = new JsMap<string, string>();
             var occupied = new HashSet<string>(StringComparer.Ordinal);   // lookup only
-            foreach (var node in cd["types"].AsArrayOrEmpty())
+            foreach (var type in measuredTypes.Select(box => box.Source))
             {
-                var type = (JsonObject)node!;
                 if (!PlacedByGrid(type)) continue;
                 // ponytail: a non-number row prints "undefined" upstream, never an open cell's key; NaN is as unmatchable.
                 foreach (var col in GridColumns(type.Num("col") ?? double.NaN)) occupied.Add(GridKey(type.Num("row") ?? double.NaN, col));
             }
             var index = -1;
-            foreach (var node in cd["types"].AsArrayOrEmpty())
+            foreach (var type in measuredTypes.Select(box => box.Source))
             {
                 index++;
-                var type = (JsonObject)node!;
                 var typeId = S(type.Str("id"));
                 if (PlacedByGrid(type))
                 {
@@ -1449,7 +1786,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                     if (!Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height)) continue;
                     var (left, top, right, bottom) = (Math.Max(0, -box.X), Math.Max(0, -box.Y),
                         Math.Max(0, box.X + box.Width - viewBox[0]), Math.Max(0, box.Y + box.Height - viewBox[1]));
-                    if (!(left > 0 || top > 0 || right > 0 || bottom > 0)) continue;
+                    if (!(left > EDGE_EPSILON || top > EDGE_EPSILON || right > EDGE_EPSILON || bottom > EDGE_EPSILON)) continue;
                     var typeIndex = typeIndexes.Get(box.Id);
                     var path = $"/types/{N(typeIndex)}{(measuredTypes[typeIndex].Source["pos"] is JsonArray ? "/pos" : "")}";
                     Fail(Detail("class/type-outside-canvas",
@@ -1689,7 +2026,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                     ["Remove or reverse one inheritance relationship in the cycle."]));
             }
 
-            HasMarkerCapacityViolation(types, InferredSides, busPaths, (typeId, side, count, spacing, extent) =>
+            HasMarkerCapacityViolation(types, plan, (typeId, side, count, spacing, extent) =>
             {
                 Fail(Detail("layout/marker-capacity",
                     $"Type \"{typeId}\" shares its {side} side with {N(count)} relationship ends {N(Js.Round(spacing))}px apart, under the {N(MARKER_HEIGHT)}px a relationship marker needs, so the markers overlap. Spread the relationships across sides or place the related types so they arrive from different directions.",
@@ -1719,15 +2056,36 @@ public sealed class ClassRenderer : IDiagramRenderer
                 gateProfile, routeHint: "widen layout.gapX/gapY so every turn has room to read"));
 
             List<Box> labelObstacles = [.. types.Values, .. markers];
+            var remainingLabelProbes = 4;
+            bool CanProbeLabel() => remainingLabelProbes > 0 && CanVerifyClassRepair();
             foreach (var rect in labels)
             {
                 foreach (var type in types.Values)
                 {
                     if (!Geometry.RectsOverlap(rect, type, -2)) continue;
+                    var relationIndex = rect.RelationIndex!.Value;
+                    var path = $"/relationships/{N(relationIndex)}";
+                    var supportedFixes = new List<string>();
+                    bool RepairFits(JsonObject edit)
+                    {
+                        if (!CanProbeLabel()) return false;
+                        remainingLabelProbes -= 1;
+                        // labelAt overrides offsets and segment selection. Leave every field outside this particular suggestion
+                        // exactly as the author supplied it.
+                        List<RepairChange> changes = [.. edit.Select(field => new RepairChange(rect.Relation.ContainsKey(field.Key) ? "replace" : "add",
+                            $"{path}/{field.Key}", field.Value?.DeepClone()))];
+                        if (!VerifyClassChanges(changes, movedLabelIndex: relationIndex).Verified) return false;
+                        supportedFixes.Add(string.Join(" and ", changes.Select(change => $"set {change.Path} to {(change.Value is JsonArray at
+                            ? $"[{string.Join(", ", at.Select(Js.PrimitiveString))}]" : Js.PrimitiveString(change.Value))}")));
+                        return true;
+                    }
                     var hint = finiteTypeGeometry
-                        ? $"\n{Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, type, "type", viewBox, labelObstacles, strictObstacles: true).Message}"
+                        ? "\n" + Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, type, "type", viewBox, labelObstacles,
+                            strictObstacles: true, exactOnly: !CanProbeLabel(), repairFits: RepairFits).Message
                         : "";
-                    problems.Add($"Label \"{S(rect.Label)}\" overlaps type \"{type.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.{hint}");
+                    Fail(Detail("layout/constraint",
+                        $"Label \"{S(rect.Label)}\" overlaps type \"{type.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.{hint}",
+                        new JsonObject { ["path"] = path, ["relationshipIndex"] = relationIndex }, new JsonObject { ["typeId"] = type.Id }, supportedFixes));
                 }
             }
             problems.AddRange(Geometry.CleanLabelRouteClearanceProblems(sink, routable, labels, endpointIds, PointsFor, "class", "relationships", gateProfile));
@@ -1742,6 +2100,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                         if (!finiteTypeGeometry || !CanVerifyClassRepair() || errors.Count == 0) return;
                         if (!fixedCanvas)
                         {
+                            GridPlacement.OfferGridRepair(cd, "types", errors, changes => VerifyClassChanges(changes).Verified);
                             if (relationships.Count > 0 || errors.Count > 8 || !errors.All(error => error.Code == "class/type-outside-canvas"
                                 && (error.Path ?? "undefined").EndsWith("/pos", StringComparison.Ordinal)
                                 && (Evidence(error, "overflow", "left") > 0 || Evidence(error, "overflow", "top") > 0)
@@ -1800,10 +2159,22 @@ public sealed class ClassRenderer : IDiagramRenderer
         static double Evidence(Diagnostic error, string key, string field) => error.Evidence.Obj(key).Num(field) ?? double.NaN;
 
         // :1876 repairSceneFits, on the scene's plan (`routeForPinnedLabel` changes nothing for a routable relationship).
-        public bool RepairSceneFits() =>
+        public bool RepairSceneFits(int? movedLabelIndex = null) =>
             types.Values.All(box => Geometry.IsFinitePoint(box.X, box.Y, box.Width, box.Height)
-                && box.X >= 0 && box.Y >= 0 && box.X + box.Width <= viewBox[0] && box.Y + box.Height <= viewBox[1])
-            && ClassRelationshipSceneFits(plan, types, viewBox);
+                && box.X >= -EDGE_EPSILON && box.Y >= -EDGE_EPSILON
+                && box.X + box.Width <= viewBox[0] + EDGE_EPSILON && box.Y + box.Height <= viewBox[1] + EDGE_EPSILON)
+            && ClassRelationshipSceneFits(plan, types, viewBox, movedLabelIndex);
+
+        public bool AutomaticGridFits() => routable.Count == relationships.Count
+            && DesktopReadability.MeetsDesktopReadabilityFloor(viewBox[0], viewBox[1], MinimumClassSourceTextPx(labelPlacement.Labels.Count), READER_MINIMUM_TEXT_PX)
+            && RepairSceneFits();
+
+        public GridRoutes? InspectRoutes() => GridCrossings.InspectGridRoutes(edge => PathFor(edge).Points, relationships);
+
+        // Keep a readable two-column stack as a fallback, but let the selector compare the remaining candidates at the same
+        // crossing count.
+        public int GridConflicts() => gateProfile == "showcase" && viewBox[1] > viewBox[0] && measuredTypes.Count >= 6
+            && measuredTypes.All(type => type.Source.Num("col") <= 1) ? 1 : 0;
 
         // :1763 classLegendObstacles
         List<LegendObstacle> ClassLegendObstacles(Func<JsonObject, RoutedPath> routeFor, JsMap<JsonObject, LabelRect> labelsByRelationship) =>
@@ -1823,11 +2194,25 @@ public sealed class ClassRenderer : IDiagramRenderer
 
         public bool HasVisibleLegend => LegendVisible();
 
-        public JsonObject BuildLayoutReport() => new()
+        public JsonObject BuildLayoutReport()
         {
-            ["ok"] = true,
-            ["diagram_type"] = "class",
-            ["viewBox"] = meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(viewBox[0], viewBox[1]),
+            // `{ mode: 'grid', origin, …, ...cd.layout }`
+            var layout = grid.ToJson();
+            foreach (var (key, value) in cd["layout"] as JsonObject ?? []) layout[key] = value?.DeepClone();
+            var report = new JsonObject
+            {
+                ["ok"] = true,
+                ["diagram_type"] = "class",
+                ["viewBox"] = meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(viewBox[0], viewBox[1]),
+                ["layout"] = layout,
+            };
+            if (sizing is not null) report["replay"] = sizing;
+            foreach (var (key, value) in SceneReport().ToList()) report[key] = value?.DeepClone();
+            return report;
+        }
+
+        JsonObject SceneReport() => new()
+        {
             ["routedOverlapProbes"] = routedOverlapProbes,
             ["boxSeparationPairs"] = boxSeparationPairs,
             ["types"] = new JsonArray([.. types.Values.Select(type =>
@@ -1841,7 +2226,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                 box["width"] = type.Width;
                 box["height"] = type.Height;
                 if (type.Source.Num("row") is { } row && double.IsInteger(row)) box["row"] = row;
-                if (type.Source.Num("col") is { } col && double.IsInteger(col)) box["col"] = col;
+                if (type.Source.Num("col") is { } col && double.IsInteger(col * 2)) box["col"] = col;
                 return (JsonNode?)box;
             })]),
             ["relationships"] = new JsonArray([.. routable.Select(relationship =>
@@ -1868,7 +2253,6 @@ public sealed class ClassRenderer : IDiagramRenderer
         }
 
         static readonly Regex VisibilityGlyphPattern = new("^([+#~-]) ", RegexOptions.ECMAScript | RegexOptions.CultureInvariant);
-        static readonly Regex Annotation = new(":(" + Js.WsClass + "*)([^,()]+)", RegexOptions.ECMAScript | RegexOptions.CultureInvariant);
 
         static string MemberSpans(string text, bool first)
         {
@@ -1884,10 +2268,17 @@ public sealed class ClassRenderer : IDiagramRenderer
                 rest = rest[2..];
             }
             var last = 0;
-            foreach (Match match in Annotation.Matches(rest))
+            for (var i = 0; i < rest.Length; i += 1)
             {
-                out_.Append($"{Punctuated(rest[last..match.Index])}<tspan class=\"t-muted cl-punct\">:</tspan>{Utils.Esc(match.Groups[1].Value)}<tspan class=\"t-muted cl-type-ref\">{Utils.Esc(match.Groups[2].Value)}</tspan>");
-                last = match.Index + match.Length;
+                if (rest[i] != ':') continue;
+                var spaceEnd = i + 1;
+                while (spaceEnd < rest.Length && Js.IsSpace(rest[spaceEnd])) spaceEnd += 1;
+                var typeEnd = spaceEnd;
+                while (typeEnd < rest.Length && rest[typeEnd] is not (',' or '(' or ')')) typeEnd = SkipQuoted(rest, typeEnd) + 1;
+                if (typeEnd == spaceEnd) continue;
+                out_.Append($"{Punctuated(rest[last..i])}<tspan class=\"t-muted cl-punct\">:</tspan>{Utils.Esc(rest[(i + 1)..spaceEnd])}<tspan class=\"t-muted cl-type-ref\">{Utils.Esc(rest[spaceEnd..typeEnd])}</tspan>");
+                last = typeEnd;
+                i = typeEnd - 1;
             }
             return out_.Append(Punctuated(rest[last..])).ToString();
         }
@@ -1903,12 +2294,13 @@ public sealed class ClassRenderer : IDiagramRenderer
         {
             if (kind == "attributes") return (Punctuated(member.Str("name")), AttributeTypeText(member));
             var parameters = member["parameters"].Truthy()
-                ? string.Concat(Js.SplitKeepingCommas(Js.PrimitiveString(member["parameters"])).Select(part =>
+                ? string.Concat(SplitKeepingCommas(Js.PrimitiveString(member["parameters"])).Select(entry =>
                 {
-                    if (Js.IsCommaPart(part)) return "<tspan class=\"t-muted cl-punct\">,</tspan> ";
-                    var pieces = part.Split(':');
-                    return pieces.Length > 1
-                        ? $"<tspan class=\"cl-param\">{Utils.Esc(pieces[0])}</tspan><tspan class=\"t-muted cl-punct\">:</tspan><tspan class=\"t-muted cl-type-ref\">{Utils.Esc(string.Join(':', pieces.Skip(1)))}</tspan>"
+                    var (part, isDelimiter) = entry;
+                    if (isDelimiter) return $"<tspan class=\"t-muted cl-punct\">,</tspan>{Utils.Esc(part[1..])}";
+                    var colon = FindColonOutsideQuotes(part);
+                    return colon != -1
+                        ? $"<tspan class=\"cl-param\">{Utils.Esc(part[..colon])}</tspan><tspan class=\"t-muted cl-punct\">:</tspan><tspan class=\"t-muted cl-type-ref\">{Utils.Esc(part[(colon + 1)..])}</tspan>"
                         : $"<tspan class=\"cl-param\">{Utils.Esc(part)}</tspan>";
                 }))
                 : "";
@@ -1916,7 +2308,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                 member["returns"].Truthy() ? Js.PrimitiveString(member["returns"]) : null);
         }
 
-        static string RenderMembers(Box type)
+        string RenderMembers(Box type)
         {
             var top = type.Y + HeaderHeight(type.Source);
             var stripe = 0;
@@ -1988,9 +2380,10 @@ public sealed class ClassRenderer : IDiagramRenderer
             if (source["sublabel"] is { } sublabel) passport["sublabel"] = sublabel.DeepClone();
             passport["context"] = kindLabel;
             var cx = type.X + type.Width / 2;
-            var nameY = stereotype is not null ? type.Y + 34 : type.Y + 22;
+            var headerTop = type.Y + Growth(source) / 2;
+            var nameY = headerTop + (stereotype is not null ? 34 : 22);
             var badgeX = type.X + Layout.PadX;
-            var badgeY = type.Y + (stereotype is not null ? 14 : 9);
+            var badgeY = headerTop + (stereotype is not null ? 14 : 9);
             var italic = kind == "abstract" ? " font-style=\"italic\"" : "";
             const double r = 8;
             var label = S(source.Str("label"));
@@ -2008,7 +2401,7 @@ public sealed class ClassRenderer : IDiagramRenderer
                 + $"            <rect x=\"{N(badgeX)}\" y=\"{N(badgeY)}\" width=\"{N(BADGE_SIZE)}\" height=\"{N(BADGE_SIZE)}\" rx=\"{N(BADGE_SIZE * 0.3)}\" class=\"cl-badge-chip\"/>\n"
                 + $"            <text x=\"{N(badgeX + BADGE_SIZE / 2)}\" y=\"{N(badgeY + BADGE_SIZE / 2 + 3.5)}\" class=\"t-{tone} cl-badge-letter\" font-size=\"10\" font-weight=\"800\" text-anchor=\"middle\">{Utils.Esc(letter)}</text>\n"
                 + "          </g>\n"
-                + $"          {(stereotype is not null ? $"<text x=\"{N(cx)}\" y=\"{N(type.Y + 16)}\" class=\"t-muted cl-stereotype\" font-size=\"{N(Layout.StereotypeFont)}\" text-anchor=\"middle\">{Utils.Esc(stereotype)}</text>" : "")}\n"
+                + $"          {(stereotype is not null ? $"<text x=\"{N(cx)}\" y=\"{N(headerTop + 16)}\" class=\"t-muted cl-stereotype\" font-size=\"{N(Layout.StereotypeFont)}\" text-anchor=\"middle\">{Utils.Esc(stereotype)}</text>" : "")}\n"
                 + $"          <text data-node-label=\"\" x=\"{N(cx)}\" y=\"{N(nameY)}\" class=\"t-primary\" font-size=\"{N(Layout.NameFont)}\" font-weight=\"700\" text-anchor=\"middle\"{italic}>{Utils.Esc(label)}</text>\n"
                 + $"{RenderMembers(type)}{(changeBadge != "" ? $"\n          {changeBadge}" : "")}\n"
                 + "        </g>";
@@ -2078,7 +2471,7 @@ public sealed class ClassRenderer : IDiagramRenderer
             var (lx, ly) = (box.Lx!.Value, box.Ly!.Value);
             return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-class-relationship=\"{S(relationship.Str("kind"))}\">\n"
                 + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"{N(box.Height / 2)}\" class=\"c-mask cl-label-box\"/>\n"
-                + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"t-muted\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
+                + $"          <text x=\"{N(lx)}\" y=\"{N(ly)}\" class=\"t-muted\" font-size=\"{N(labelFont)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
                 + "        </g>";
         }
 

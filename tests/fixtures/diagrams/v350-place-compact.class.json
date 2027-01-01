@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t12",
+      "label": "Cart",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "process0",
+          "visibility": "protected",
+          "type": "int",
+          "change": "modified"
+        }
+      ],
+      "methods": [
+        {
+          "name": "createdAt20",
+          "returns": "int"
+        }
+      ]
+    },
+    {
+      "id": "t8",
+      "label": "Refund",
+      "kind": "class"
+    },
+    {
+      "id": "t2",
+      "label": "Invoice",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "amount0",
+          "visibility": "protected",
+          "type": "Promise<void>"
+        }
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "t25",
+      "label": "Currency",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "lookup",
+          "visibility": "private",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "id20",
+          "visibility": "private",
+          "parameters": "callback: (result: Result) => void"
+        }
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "process0",
+          "type": "Map<string, List<PaymentMethod>>",
+          "static": true
+        }
+      ],
+      "methods": [
+        {
+          "name": "items20",
+          "visibility": "package",
+          "returns": "Map<string, List<PaymentMethod>>"
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "status0",
+          "type": "int"
+        }
+      ],
+      "change": "added"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t25",
+      "to": "t2",
+      "kind": "inheritance",
+      "change": "removed"
+    },
+    {
+      "from": "t1",
+      "to": "t2",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t5",
+      "to": "t1",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t1",
+      "to": "t12",
+      "kind": "association",
+      "label": "validates the incoming request with"
+    },
+    {
+      "from": "t12",
+      "to": "t8",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t2",
+      "to": "t5",
+      "kind": "composition"
+    },
+    {
+      "from": "t8",
+      "to": "t2",
+      "kind": "aggregation",
+      "label": "validates the incoming request with"
+    },
+    {
+      "from": "t2",
+      "to": "t1",
+      "kind": "aggregation"
+    }
+  ],
+  "cards": []
+}

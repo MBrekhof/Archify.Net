@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t6",
+      "label": "CardPayment",
+      "kind": "enum",
+      "methods": [
+        {
+          "name": "processTheCardPaymentRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t28",
+      "label": "支付网关",
+      "kind": "enum",
+      "methods": [
+        {
+          "name": "processThe支付网关Request",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processThe支付网关Request",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processThe支付网关Request",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "label": "Ledger",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "processTheLedgerRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheLedgerRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t22",
+      "label": "IdempotencyKeyStore",
+      "kind": "record",
+      "attributes": [
+        {
+          "name": "status0",
+          "type": "Record<string, string>"
+        },
+        {
+          "name": "toString1",
+          "visibility": "package"
+        },
+        {
+          "name": "status",
+          "visibility": "package",
+          "type": "Promise<void>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheIdempotencyKeyStoreRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t26",
+      "label": "WebhookDispatcher",
+      "kind": "record",
+      "methods": [
+        {
+          "name": "processTheWebhookDispatcherRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t11",
+      "label": "Repository",
+      "kind": "abstract",
+      "methods": [
+        {
+          "name": "processTheRepositoryRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheRepositoryRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheRepositoryRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "enum",
+      "methods": [
+        {
+          "name": "processTheGatewayRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheGatewayRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t15",
+      "label": "Address",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "createdAt0",
+          "visibility": "protected",
+          "type": "Money"
+        },
+        {
+          "name": "items1",
+          "visibility": "package",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "processTheAddressRequest",
+          "parameters": "items: List<LineItem>, coupon: Coupon, currency: Currency, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheAddressRequest",
+          "parameters": "map: Map<string, List<PaymentMethod>>, fallback:PaymentMethod,strict: bool, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "processTheAddressRequest",
+          "parameters": "very_long_parameter_name_without_type, another_long_parameter_name, options: Record<string, string>",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t28",
+      "to": "t6",
+      "kind": "aggregation",
+      "label": "delegates authorisation and capture to"
+    },
+    {
+      "from": "t4",
+      "to": "t28",
+      "kind": "association"
+    },
+    {
+      "from": "t22",
+      "to": "t4",
+      "kind": "composition",
+      "label": "emits events to"
+    },
+    {
+      "from": "t26",
+      "to": "t4",
+      "kind": "composition"
+    },
+    {
+      "from": "t11",
+      "to": "t4",
+      "kind": "realization"
+    },
+    {
+      "from": "t5",
+      "to": "t11",
+      "kind": "aggregation",
+      "label": "creates"
+    },
+    {
+      "from": "t15",
+      "to": "t22",
+      "kind": "composition",
+      "label": "holds many"
+    }
+  ],
+  "cards": []
+}

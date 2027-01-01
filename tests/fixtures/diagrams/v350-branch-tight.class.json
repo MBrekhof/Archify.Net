@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t8",
+      "label": "Refund",
+      "kind": "interface"
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "class"
+    },
+    {
+      "id": "t27",
+      "label": "Tenant",
+      "kind": "record"
+    },
+    {
+      "id": "t16",
+      "label": "Coupon",
+      "kind": "enum"
+    },
+    {
+      "id": "t11",
+      "label": "Repository",
+      "kind": "enum"
+    },
+    {
+      "id": "t23",
+      "label": "Clock",
+      "kind": "interface"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t5",
+      "to": "t8",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t27",
+      "to": "t8",
+      "kind": "dependency"
+    },
+    {
+      "from": "t27",
+      "to": "t16",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t16",
+      "to": "t11",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t11",
+      "to": "t23",
+      "kind": "association"
+    },
+    {
+      "from": "t16",
+      "to": "t5",
+      "kind": "dependency"
+    },
+    {
+      "from": "t11",
+      "to": "t27",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t23",
+      "to": "t16",
+      "kind": "composition"
+    },
+    {
+      "from": "t8",
+      "to": "t5",
+      "kind": "composition"
+    }
+  ],
+  "cards": []
+}

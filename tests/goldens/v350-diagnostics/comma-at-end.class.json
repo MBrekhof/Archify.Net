@@ -1,0 +1,38 @@
+[
+  {
+    "code": "class/title-text-capacity",
+    "severity": "error",
+    "message": "Type \"t19\" title \"EmailNotifier\" needs 186px but the type is 180px wide. Preserve the title and adjust the width and surrounding layout together if needed.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/1/width",
+      "typeId": "t19"
+    },
+    "evidence": {
+      "label": "EmailNotifier",
+      "width": 180,
+      "requiredWidth": 186
+    },
+    "supportedFixes": [
+      "Adjust the type width and surrounding layout to fit the title, or shorten a display-only title."
+    ]
+  },
+  {
+    "code": "class/title-text-capacity",
+    "severity": "error",
+    "message": "Type \"t20\" title \"SmsNotifier\" needs 169px but the type is 140px wide. Preserve the title and adjust the width and surrounding layout together if needed.",
+    "subject": {
+      "diagramType": "class",
+      "path": "/types/2/width",
+      "typeId": "t20"
+    },
+    "evidence": {
+      "label": "SmsNotifier",
+      "width": 140,
+      "requiredWidth": 169
+    },
+    "supportedFixes": [
+      "Adjust the type width and surrounding layout to fit the title, or shorten a display-only title."
+    ]
+  }
+]

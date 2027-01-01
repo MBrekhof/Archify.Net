@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t6",
+      "label": "CardPayment",
+      "kind": "abstract",
+      "attributes": [
+        {
+          "name": "process0",
+          "visibility": "private"
+        },
+        {
+          "name": "process1"
+        }
+      ],
+      "methods": [
+        {
+          "name": "lookup20",
+          "returns": "订单状态",
+          "abstract": true,
+          "static": true
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest21",
+          "visibility": "protected",
+          "parameters": "sep: string = \", \""
+        }
+      ]
+    },
+    {
+      "id": "t25",
+      "label": "Currency",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "process0",
+          "visibility": "protected",
+          "type": "\"a, b\" | \"c: d\""
+        },
+        {
+          "name": "captureFunds1",
+          "visibility": "private",
+          "type": "string"
+        }
+      ],
+      "methods": [
+        {
+          "name": "createdAt20",
+          "visibility": "private",
+          "parameters": "x:  int ,y : int",
+          "returns": "Money"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "label": "Customer",
+      "kind": "class"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t25",
+      "to": "t6",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t3",
+      "to": "t6",
+      "kind": "inheritance"
+    },
+    {
+      "from": "t3",
+      "to": "t25",
+      "kind": "composition"
+    },
+    {
+      "from": "t25",
+      "to": "t6",
+      "kind": "association"
+    },
+    {
+      "from": "t6",
+      "to": "t25",
+      "kind": "aggregation"
+    }
+  ],
+  "cards": []
+}

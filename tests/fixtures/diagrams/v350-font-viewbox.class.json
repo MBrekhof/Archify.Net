@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t26",
+      "label": "WebhookDispatcher",
+      "kind": "class",
+      "pos": [
+        40,
+        40
+      ]
+    },
+    {
+      "id": "t19",
+      "label": "EmailNotifier",
+      "kind": "interface",
+      "pos": [
+        340,
+        40
+      ]
+    },
+    {
+      "id": "t17",
+      "label": "TaxRule",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "validateAndNormaliseIncomingRequest",
+          "visibility": "package",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "状态",
+          "parameters": "q: char = ',', n: int",
+          "returns": "[string, number]"
+        }
+      ],
+      "pos": [
+        720,
+        40
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t26",
+      "to": "t19",
+      "kind": "aggregation",
+      "label": "persists through"
+    },
+    {
+      "from": "t26",
+      "to": "t17",
+      "kind": "dependency",
+      "label": "支付"
+    },
+    {
+      "from": "t26",
+      "to": "t17",
+      "kind": "dependency",
+      "label": "owns"
+    }
+  ],
+  "cards": []
+}

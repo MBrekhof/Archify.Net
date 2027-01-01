@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "showcase"
+  },
+  "types": [
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "lookup0",
+          "parameters": "k: [a, b], m: { x: 1, y: 2 }, options: Record<string, unknown>, callback: Handler",
+          "returns": "订单状态"
+        },
+        {
+          "name": "items1",
+          "visibility": "private",
+          "parameters": "a : int, b",
+          "returns": "Map<string, List<PaymentMethod>>"
+        },
+        {
+          "name": "toString2",
+          "visibility": "public",
+          "returns": "[string, number]",
+          "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\""
+        },
+        {
+          "name": "items3",
+          "visibility": "protected",
+          "parameters": "a: int,",
+          "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单",
+          "abstract": true
+        }
+      ],
+      "attributes": [
+        {
+          "name": "&'a",
+          "visibility": "package",
+          "type": "a)b, c(d, e: string, something longer"
+        },
+        {
+          "name": "状态1",
+          "visibility": "private",
+          "type": "a)b, c(d, e: string, something longer"
+        },
+        {
+          "name": "状态2",
+          "type": "\"a, b\" | \"c: d\""
+        }
+      ]
+    },
+    {
+      "id": "t19",
+      "label": "EmailNotifier",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "captureFunds0",
+          "returns": "\"x: y\", z",
+          "static": true,
+          "parameters": "k: [a, b], m: { x: 1, y: 2 }"
+        },
+        {
+          "name": "items1",
+          "visibility": "protected",
+          "parameters": "x: &'a str, y: 'it\\'s, fine', z: int",
+          "abstract": true,
+          "returns": "int"
+        },
+        {
+          "name": "items2",
+          "visibility": "package",
+          "returns": "[string, [number, [boolean, never]]]",
+          "parameters": ",a: int"
+        },
+        {
+          "name": "validateAndNormaliseIncomingRequest",
+          "visibility": "private",
+          "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\", options: Record<string, unknown>, callback: Handler",
+          "returns": "\"a, b\" | \"c: d\""
+        }
+      ],
+      "width": 180
+    },
+    {
+      "id": "t20",
+      "label": "SmsNotifier",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "lookup0",
+          "visibility": "private",
+          "parameters": "k: [a, b], m: { x: 1, y: 2 }",
+          "returns": "Result<PaymentReceipt, PaymentError>"
+        },
+        {
+          "name": "authorize",
+          "parameters": "sep: char = '&', amp: '&'x', tail: string",
+          "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "toString0",
+          "visibility": "public",
+          "type": "ab:cd:ef:gh:ij:kl:mn:op:qr:st:uv:wx:yz"
+        },
+        {
+          "name": "amount1",
+          "visibility": "public",
+          "type": "\"a, b\" | \"c: d\""
+        }
+      ],
+      "width": 140
+    },
+    {
+      "id": "t18",
+      "label": "Notifier",
+      "kind": "enum",
+      "methods": [
+        {
+          "name": "items0",
+          "visibility": "public",
+          "parameters": "left: string,   right: string,  ",
+          "returns": ") => (void, never, unknown, string"
+        },
+        {
+          "name": "status1",
+          "parameters": "a: int,, options: Record<string, unknown>, callback: Handler",
+          "returns": "'a, b' | 'c'"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "a:b",
+          "visibility": "protected",
+          "type": "'a, b' | 'c'"
+        },
+        {
+          "name": "状态1",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t19",
+      "to": "t5",
+      "kind": "dependency"
+    },
+    {
+      "from": "t20",
+      "to": "t5",
+      "kind": "dependency"
+    },
+    {
+      "from": "t18",
+      "to": "t5",
+      "kind": "association",
+      "label": "owns"
+    }
+  ],
+  "cards": []
+}

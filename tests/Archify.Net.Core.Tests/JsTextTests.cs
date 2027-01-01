@@ -49,17 +49,6 @@ public class JsTextTests
         foreach (var e in Wrap["splitAfterSeparators"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitAfterSeparators(e["s"]!.GetValue<string>()));
         foreach (var e in Wrap["cjkWrapTokens"]!.AsArray()) Assert.Equal(Strs(e!["tokens"]), Js.CjkWrapTokens(e["s"]!.GetValue<string>()));
     }
-    [Fact] public void Class_signature_splits_match_V8()
-    {
-        foreach (var e in Wrap["splitSignature"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitSignature(e["s"]!.GetValue<string>()));
-        foreach (var e in Wrap["splitAfterCommaSpace"]!.AsArray()) Assert.Equal(Strs(e!["parts"]), Js.SplitAfterCommaSpace(e["s"]!.GetValue<string>()));
-        foreach (var e in Wrap["splitKeepingCommas"]!.AsArray())
-        {
-            var parts = Js.SplitKeepingCommas(e!["s"]!.GetValue<string>());
-            Assert.Equal(Strs(e["parts"]), parts);
-            Assert.Equal(e["isComma"]!.AsArray().Select(x => x!.GetValue<bool>()), parts.Select(Js.IsCommaPart));
-        }
-    }
 
     // Probes beyond the fixtures. Expected values captured from Node 2026-10-14 (empty matches at the ends, U+0085/U+FEFF).
     [Fact] public void WsClass_equals_IsSpace_on_every_BMP_unit()
@@ -69,15 +58,7 @@ public class JsTextTests
     }
     [Fact] public void Splits_keep_JS_empty_match_edges()
     {
-        Assert.Equal(["f("], Js.SplitSignature("f("));
-        Assert.Equal(["(", "x"], Js.SplitSignature("(x"));
-        Assert.Equal([""], Js.SplitSignature(""));
-        Assert.Equal(["a, "], Js.SplitAfterCommaSpace("a, "));
-        Assert.Equal([", ", "a"], Js.SplitAfterCommaSpace(", a"));
-        Assert.Equal(["", ",", ""], Js.SplitKeepingCommas(","));
-        Assert.Equal(["", ", ", "a", ",", ""], Js.SplitKeepingCommas(", a,"));
         Assert.Equal(["\u0085x", ""], Js.SplitOnSpaces("\u0085x\uFEFF"));
-        Assert.False(Js.IsCommaPart(",x\n")); Assert.True(Js.IsCommaPart(",\n"));
         // s.split('-') (render-timeline.mjs:68), Node 24.12: [["2026","02","30"],[""],["","a",""]]
         Assert.Equal(["2026", "02", "30"], Js.SplitOnChar("2026-02-30", '-'));
         Assert.Equal([""], Js.SplitOnChar("", '-'));

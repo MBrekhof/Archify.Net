@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t15",
+      "label": "Address",
+      "kind": "enum",
+      "methods": [
+        {
+          "name": "createdAt20",
+          "returns": "Promise<void>",
+          "static": true
+        }
+      ]
+    },
+    {
+      "id": "t19",
+      "label": "EmailNotifier",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "validateAndNormaliseIncomingRequest",
+          "visibility": "package"
+        }
+      ]
+    },
+    {
+      "id": "t29",
+      "label": "Report",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "process0",
+          "visibility": "private",
+          "type": "Result<PaymentReceipt, PaymentError>"
+        }
+      ]
+    },
+    {
+      "id": "t14",
+      "label": "Shipment",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "toString0",
+          "visibility": "package",
+          "type": "Money"
+        }
+      ],
+      "methods": [
+        {
+          "name": "status20",
+          "visibility": "private",
+          "parameters": "order: Order, amount: Money"
+        }
+      ]
+    },
+    {
+      "id": "t26",
+      "label": "WebhookDispatcher",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "validateAndNormaliseIncomingRequest0",
+          "visibility": "public",
+          "type": "Map<string, List<PaymentMethod>>"
+        }
+      ],
+      "methods": [
+        {
+          "name": "captureFunds20",
+          "visibility": "package",
+          "parameters": "order: Order, amount: Money",
+          "returns": "Map<string, List<PaymentMethod>>"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "label": "Invoice",
+      "kind": "interface"
+    },
+    {
+      "id": "t1",
+      "label": "Order",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "captureFunds20",
+          "visibility": "private",
+          "parameters": "callback: (result: Result) => void",
+          "returns": "Promise<void>"
+        }
+      ]
+    },
+    {
+      "id": "t23",
+      "label": "Clock",
+      "kind": "class",
+      "attributes": [
+        {
+          "name": "captureFunds0",
+          "visibility": "private",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "t10",
+      "label": "Session",
+      "kind": "interface",
+      "attributes": [
+        {
+          "name": "lookup0",
+          "visibility": "public",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "t16",
+      "label": "Coupon",
+      "kind": "enum",
+      "attributes": [
+        {
+          "name": "id0",
+          "visibility": "private",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "name": "lookup20",
+          "visibility": "package",
+          "parameters": "",
+          "returns": "[string, number]"
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "interface"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t19",
+      "to": "t15",
+      "kind": "dependency"
+    },
+    {
+      "from": "t15",
+      "to": "t29",
+      "kind": "composition",
+      "label": "支付"
+    },
+    {
+      "from": "t14",
+      "to": "t15",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t14",
+      "to": "t26",
+      "kind": "composition",
+      "label": "owns"
+    },
+    {
+      "from": "t15",
+      "to": "t2",
+      "kind": "association"
+    },
+    {
+      "from": "t1",
+      "to": "t15",
+      "kind": "composition"
+    },
+    {
+      "from": "t23",
+      "to": "t15",
+      "kind": "aggregation",
+      "label": "uses"
+    },
+    {
+      "from": "t10",
+      "to": "t15",
+      "kind": "aggregation",
+      "label": "holds many"
+    },
+    {
+      "from": "t16",
+      "to": "t15",
+      "kind": "aggregation"
+    },
+    {
+      "from": "t15",
+      "to": "t5",
+      "kind": "association",
+      "label": "persists through"
+    },
+    {
+      "from": "t1",
+      "to": "t16",
+      "kind": "dependency"
+    },
+    {
+      "from": "t14",
+      "to": "t19",
+      "kind": "association"
+    },
+    {
+      "from": "t19",
+      "to": "t29",
+      "kind": "association",
+      "label": "1..*"
+    },
+    {
+      "from": "t16",
+      "to": "t1",
+      "kind": "dependency"
+    }
+  ],
+  "cards": []
+}

@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "class",
+  "meta": {
+    "title": "Random types",
+    "output": "random.html",
+    "quality_profile": "standard"
+  },
+  "types": [
+    {
+      "id": "t27",
+      "label": "Tenant",
+      "kind": "record",
+      "methods": [
+        {
+          "name": "id0",
+          "visibility": "protected",
+          "parameters": "s: '&' , t: string = \"q\\\"uote, still: in\", options: Record<string, unknown>, callback: Handler",
+          "returns": "订单, 状态: 支付, 平台核心服务, 支付网关, 订单"
+        },
+        {
+          "name": "状态1",
+          "visibility": "public",
+          "parameters": "left: string,   right: string,  ",
+          "returns": "ab:cd:ef:gh:ij:kl:mn:op:qr:st:uv:wx:yz"
+        },
+        {
+          "name": "lookup",
+          "visibility": "private",
+          "parameters": "a,,b",
+          "returns": "a)b, c(d, e: string, something longer"
+        },
+        {
+          "name": "lookup3",
+          "visibility": "public",
+          "parameters": "sep: char = '&', amp: '&'x', tail: string",
+          "returns": ") => (void, never, unknown, string"
+        }
+      ],
+      "attributes": [
+        {
+          "name": "status0",
+          "type": "[string, [number, [boolean, never]]]"
+        },
+        {
+          "name": "状态1",
+          "visibility": "private",
+          "type": "string"
+        },
+        {
+          "name": "状态2",
+          "visibility": "protected",
+          "type": "\"x: y\", z"
+        }
+      ]
+    },
+    {
+      "id": "t29",
+      "label": "Report",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "items0",
+          "visibility": "package",
+          "parameters": " , ",
+          "returns": "a)b, c(d, e: string, something longer",
+          "static": true
+        },
+        {
+          "name": "items1",
+          "visibility": "public",
+          "parameters": "left: string,   right: string,  ",
+          "returns": "string"
+        },
+        {
+          "name": "lookup2",
+          "visibility": "package",
+          "parameters": "x: &'a str, y: 'it\\'s, fine', z: int, options: Record<string, unknown>, callback: Handler",
+          "returns": "\"x: y\", z"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "t9",
+      "label": "AuditLog",
+      "kind": "class",
+      "methods": [
+        {
+          "name": "amount0",
+          "parameters": "a:b,c:d,e:[x,y,z],f:g, options: Record<string, unknown>, callback: Handler",
+          "returns": "Map<string, List<PaymentMethod>>"
+        }
+      ]
+    },
+    {
+      "id": "t5",
+      "label": "Gateway",
+      "kind": "interface",
+      "methods": [
+        {
+          "name": "lookup0",
+          "parameters": "left: string,   right: string,  ",
+          "returns": "\"a, b\" | \"c: d\""
+        }
+      ],
+      "attributes": [
+        {
+          "name": "- x",
+          "visibility": "public",
+          "type": "[string, number]"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "t29",
+      "to": "t27",
+      "kind": "association",
+      "label": "uses"
+    },
+    {
+      "from": "t9",
+      "to": "t27",
+      "kind": "aggregation",
+      "label": "owns"
+    },
+    {
+      "from": "t5",
+      "to": "t27",
+      "kind": "association"
+    }
+  ],
+  "cards": []
+}
