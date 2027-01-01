@@ -72,11 +72,13 @@ Updated 2027-01-01 (after PORT-064): **PORT-065 (C16: CLI, MCP, `guide --draft`,
 
 Updated 2027-01-01 (after PORT-065): **PORT-066 (C17: explainer author model and charts)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, patch, browser gate)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-067 (C18: explainer page, checker, patch, browser gate) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-068 (C19: Code Analysis engine) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -86,6 +88,17 @@ Updated 2027-01-01 (after PORT-065): **PORT-066 (C17: explainer author model and
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
   UPSTREAM-023, UPSTREAM-024, UPSTREAM-025 and UPSTREAM-026 (reproduced; need the go of Martin).
+
+## State: PORT-067 (2027-01-01)
+
+- **The branch is red by design: 13 of 9,651 tests** (without the Browser category). No test that was green turned red. What is left: Code
+  Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070). The explainer is green, its browser tests too.
+- **A page no longer carries its draft.** `patch` (and `archify_patch`) looks for the draft file beside the page, then in the folder it was
+  rendered from. A page made from inline `markdown` over MCP has no such file: the tool descriptions say to save it.
+- A patched page cannot be patched again until its draft is saved by hand, as upstream (UPSTREAM-028, CARD-3842: Martin chooses whether the port
+  writes that draft).
+- Pages name files with `/` on Windows too (UPSTREAM-027, CARD-3841): an edit in `tools/explainer-seeds/fixes.mjs`, `.fixed` goldens.
+- The keyboard walk of the browser gate no longer stops early on pages with many stops (UPSTREAM-021, CARD-3649).
 
 ## State: PORT-066 (2027-01-01)
 

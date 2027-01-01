@@ -174,6 +174,38 @@ public sealed class ExplainerBrowserTests
         Assert.Equal(4, fixedCount);
     }
 
+    // A page whose Tab order holds the given stops: a key of a control, or null for a stop without one (a scrolling excerpt, a diagram node).
+    sealed class TabOrder(string?[] stops, bool cycles) : IBrowserInspector
+    {
+        int _at = -1;
+        public Task PressAsync(string key) { _at = cycles ? (_at + 1) % stops.Length : _at + 1; return Task.CompletedTask; }
+        public Task<JsonNode?> EvaluateAsync(string expression) => Task.FromResult<JsonNode?>(
+            expression.Contains("atBoundary", StringComparison.Ordinal)
+                ? _at >= stops.Length ? new JsonObject { ["atBoundary"] = true, ["visitId"] = null }
+                    : stops[_at] is { } key ? new JsonObject { ["key"] = key, ["atBoundary"] = false, ["visitId"] = _at + 1.0 }
+                    : new JsonObject { ["atBoundary"] = false, ["visitId"] = _at + 1.0 }
+            : expression.Contains(".filter(", StringComparison.Ordinal) ? new JsonArray() : null);
+        public Task<ViewportMetrics> InspectAsync(string snapshotPath, int width, int height, string theme, string? screenshotPath) => throw new NotSupportedException();
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+    }
+
+    // v3.5.0 (archify#2175): the walk ends at the last control, the end of the page or a full cycle, not after controlCount + 3 presses,
+    // so a page with many stops of its own (pinned excerpts) no longer fails for its last controls.
+    [Fact]
+    public async Task Keyboard_walk_passes_stops_without_a_control()
+    {
+        static async Task<(bool Ok, double Reached, double Unkeyed, string Reason)> Walk(string?[] stops, int controls, bool cycles = false)
+        {
+            var result = await ExplainerBrowser.KeyboardTraversalAsync(new TabOrder(stops, cycles), controls);
+            return (result["ok"]!.GetValue<bool>(), result["reached"]!.GetValue<int>(), result["unkeyedStops"]!.GetValue<int>(), result["stopReason"]!.GetValue<string>());
+        }
+        string?[] excerpts = [.. Enumerable.Repeat<string?>(null, 12)];
+        Assert.Equal((true, 2, 12, "all-reached"), await Walk(["a", .. excerpts, "b"], 2));
+        Assert.Equal((false, 1, 12, "document-end"), await Walk(["a", .. excerpts], 2));
+        Assert.Equal((false, 1, 1, "cycle"), await Walk(["a", null], 2, cycles: true));
+        Assert.Equal((true, 0, 0, "all-reached"), await Walk([], 0));
+    }
+
     // explainerObservationDiagnostics' readability message (browser-check.mjs:276 at v3.3.5): the text collapsed and cut at 48, the size
     // rounded to two places unless that reaches 10. Hand-computed from upstream's expression; no fixture holds a small-text verdict.
     [Fact]

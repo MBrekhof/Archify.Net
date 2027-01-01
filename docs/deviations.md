@@ -329,6 +329,10 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   where upstream defaults to `zh-CN` (render.mjs:38). Every affected row is compared with its `.fixed` golden; the Node golden
   stays. Pinned by `Default_locale_is_en_the_stated_deviation`, `Fixed_goldens_differ_only_by_the_decided_fixes` and the
   `pages/no-locale` and `pages/r-no-locale` goldens. No upstream issue.
+- *Page paths (PORT-067 decision 1, UPSTREAM-027):* the relative paths in a page (`baseDir`, the dependencies' `path`) use `/`. Upstream
+  writes what `path.relative` returns, so its page made on Windows holds `src\router.js`, differs from the same page made elsewhere and
+  cannot be patched there. Pinned by the `.fixed` goldens of `pages/code-repo`, `pages/v350-chart-data-trimmed`,
+  `patch/json-shared-source-id` and `patch/md-code-retained`, which `Fixed_goldens_differ_only_by_the_decided_fixes` compares with Node's.
 - *Branch lane label of a draft without a locale (Decision 2, follows the default locale):* the workflow shorthand writes
   `分支 N` on a `zh` page and `Branch N` otherwise, in both since v3.3.5 (archify#1082). A draft with no `@meta locale` is
   `zh-CN` upstream and `en` in the port, so its label is `Branch N`. Pinned by `Branch_lane_label_is_the_stated_deviation`

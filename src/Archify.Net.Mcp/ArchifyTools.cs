@@ -17,7 +17,7 @@ public sealed partial class ArchifyTools : IDisposable
     private const string DiagramDescription =
         "The diagram itself as a JSON object, instead of a file in input. Call archify_get_template first for a valid start.";
     private const string MarkdownDescription =
-        "The explainer draft itself as Markdown text, instead of a file in input (type 'explainer' only). It has no folder, so it cannot embed local images, data or diagram files, and neither can a later archify_patch of the page; use input for those.";
+        "The explainer draft itself as Markdown text, instead of a file in input (type 'explainer' only). It has no folder, so it cannot embed local images, data or diagram files, and neither can a later archify_patch of the page; use input for those. The page does not carry the draft: to patch it later, save this exact text as <page name>.md beside the page.";
     private const string InputDescription =
         "Path to the input JSON specification file, or the explainer draft (.md or .json) (resolved relative to cwd when not absolute). Give exactly one of input, diagram and markdown.";
 
@@ -333,7 +333,7 @@ public sealed partial class ArchifyTools : IDisposable
         Idempotent = true,
         Destructive = false,
         OpenWorld = false)]
-    [Description("Replace one panel of a delivered explainer page: the original page is checked, the panel with the given stable id is swapped for the replacement (a Markdown file holding one '##' panel with the same id), and the result is delivered to a new output page. Returns the JSON patch receipt.")]
+    [Description("Replace one panel of a delivered explainer page: the original page is checked, the panel with the given stable id is swapped for the replacement (a Markdown file holding one '##' panel with the same id), and the result is delivered to a new output page. The page does not carry its draft: the draft file must lie in the page's folder or in the folder it was rendered from. Returns the JSON patch receipt.")]
     public Task<CallToolResult> PatchAsync(
         [Description("Path to the delivered explainer HTML page to patch (resolved relative to cwd when not absolute).")]
         string artifact,

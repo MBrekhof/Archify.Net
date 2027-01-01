@@ -179,7 +179,7 @@ public sealed class McpTemplateAndInlineTests : IDisposable
         File.ReadAllTextAsync(Path.Combine(McpTestHost.RepoRoot, "showcase", "explainer", "first-rental.archify.md"));
 
     [Fact]
-    public async Task InlineMarkdown_FinalizesAnExplainer_ThatCanBePatched()
+    public async Task InlineMarkdown_FinalizesAnExplainer_ThatCanBePatchedWithItsDraft()
     {
         await using var host = await McpTestHost.StartAsync(_dir);
         var (failed, text) = await CallAsync(host, "archify_validate", new() { ["type"] = "explainer", ["markdown"] = await DraftAsync(), ["quality"] = "standard" });
@@ -189,8 +189,13 @@ public sealed class McpTemplateAndInlineTests : IDisposable
         Assert.False(failed, text);
 
         await File.WriteAllTextAsync(Path.Combine(_dir, "panel.md"), "## 合同里必须写清哪些条款？ {#clauses}\n\n只看三条：租金、押金、租期。\n");
-        (failed, text) = await CallAsync(host, "archify_patch",
-            new() { ["artifact"] = "answer.html", ["panelId"] = "clauses", ["replacement"] = "panel.md", ["output"] = "patched.html", ["quality"] = "standard" });
+        // v3.5.0: the page carries no draft, so a patch needs the draft file beside it.
+        Dictionary<string, object?> patch = new() { ["artifact"] = "answer.html", ["panelId"] = "clauses", ["replacement"] = "panel.md", ["output"] = "patched.html", ["quality"] = "standard" };
+        (failed, text) = await CallAsync(host, "archify_patch", patch);
+        Assert.True(failed, text);
+        Assert.Contains("no matching draft file was found next to it", text, StringComparison.Ordinal);
+        await File.WriteAllTextAsync(Path.Combine(_dir, "answer.md"), await DraftAsync());
+        (failed, text) = await CallAsync(host, "archify_patch", patch);
         Assert.False(failed, text);
         Assert.Contains("只看三条", await File.ReadAllTextAsync(Path.Combine(_dir, "patched.html")), StringComparison.Ordinal);
     }

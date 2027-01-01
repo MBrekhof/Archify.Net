@@ -1,0 +1,26 @@
+{
+  "thrown": {
+    "name": "Error",
+    "message": "The trimmed page omits the draft text and no matching draft file was found next to it.",
+    "code": [
+      {
+        "code": "explainer/patch-payload",
+        "severity": "error",
+        "message": "The trimmed page omits the draft text and no matching draft file was found next to it.",
+        "subject": {
+          "input": "<DIR>/page.html",
+          "panelId": "first",
+          "line": 1,
+          "component": "panel"
+        },
+        "evidence": {
+          "reason": "payload",
+          "example": "Keep one of these draft files next to the page and retry: patch-document.archify.md, patch-document.archify.json, patch-document.md, patch-document.json, page.archify.md, page.archify.json, page.md, page.json, draft.archify.md, replacement.md."
+        },
+        "supportedFixes": [
+          "Keep one of these draft files next to the page and retry: patch-document.archify.md, patch-document.archify.json, patch-document.md, patch-document.json, page.archify.md, page.archify.json, page.md, page.json, draft.archify.md, replacement.md."
+        ]
+      }
+    ]
+  }
+}

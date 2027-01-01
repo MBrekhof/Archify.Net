@@ -444,11 +444,13 @@ public partial class ExplainerParityTests
         }
     }
 
-    // Every .fixed golden is its Node golden with only Decisions 2 and 3 applied (分支 N → Branch N, lang="zh-CN" → lang="en"),
+    // Every .fixed golden is its Node golden with only Decisions 2 and 3 applied (分支 N → Branch N, lang="zh-CN" → lang="en") and
+    // `/` in the relative paths of a page (PORT-067 decision 1, UPSTREAM-027),
     // the stable IDs and hashes that cover the changed text aside, and its seed never asks for a zh locale.
     [Fact] public void Fixed_goldens_differ_only_by_the_decided_fixes()
     {
-        static string Decided(string node) => Regex.Replace(node, "分支 ([0-9]+)", "Branch $1").Replace("lang=\"zh-CN\"", "lang=\"en\"");
+        static string Decided(string node) => Regex.Replace(Regex.Replace(node, "分支 ([0-9]+)", "Branch $1").Replace("lang=\"zh-CN\"", "lang=\"en\""),
+            "\"path\": ?\"[a-z.][^\"]*\"", m => m.Value.Replace("\\\\", "/"));
         static string Masked(string text) => Regex.Replace(text, "[0-9a-f]{12,}", "<hex>");
         var files = Directory.GetFiles(Fixtures.Golden("explainer"), "*.fixed.*", SearchOption.AllDirectories);
         Assert.NotEmpty(files);
@@ -799,6 +801,7 @@ public partial class ExplainerParityTests
     [Theory]
     [InlineData("explainer/reader.js")]
     [InlineData("explainer/reader.css")]
+    [InlineData("explainer/image.css")]
     public void Reader_assets_are_embedded_verbatim(string name)
     {
         using var stream = typeof(Resources).Assembly.GetManifestResourceStream(name)!;

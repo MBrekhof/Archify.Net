@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net.Cli.Browser;
 
-// archify 3.3.5 explainer/browser-check.mjs (BC; line numbers are v3.2.0's unless marked) over the IBrowserInspector seam: the
+// archify 3.5.0 explainer/browser-check.mjs (BC; line numbers are v3.2.0's unless marked) over the IBrowserInspector seam: the
 // explainer's browser gate. The page expressions are upstream's, verbatim; the three page functions are the explainer-gate resources.
 // REMOVE_UPDATE_NOTICE_SCRIPT is not evaluated: the port injects no update notice (Q5).
 internal static partial class ExplainerBrowser
@@ -39,24 +39,43 @@ internal static partial class ExplainerBrowser
     // `[...new Set(list)]`
     static List<string> Distinct(IEnumerable<string> items) => [.. items.Distinct(StringComparer.Ordinal)];
 
-    // --- keyboardTraversal (BC:67-86) ---
+    // --- keyboardTraversal (browser-check.mjs at v3.5.0) ---
 
     public static async Task<JsonObject> KeyboardTraversalAsync(IBrowserInspector browser, int controlCount)
     {
-        await browser.EvaluateAsync("(function(){document.activeElement.blur();window.scrollTo(0,0);})()");
+        if (controlCount == 0) return new JsonObject { ["count"] = 0, ["reached"] = 0, ["missing"] = new JsonArray(), ["ok"] = true, ["steps"] = 0, ["unkeyedStops"] = 0, ["stopReason"] = "all-reached" };
+        await browser.EvaluateAsync("(function(){document.activeElement?.blur?.();window.scrollTo(0,0);window.__archifyQaTraversal={ids:new WeakMap(),next:1};})()");
         var reached = new List<string>();   // a Set, in insertion order
+        var seen = new HashSet<double>();
+        var repeatCycle = new HashSet<double>();
+        var arrowGroups = new HashSet<string>(StringComparer.Ordinal);
+        int steps = 0, unkeyedStops = 0;
+        var stopReason = "step-limit";
         // Radio groups intentionally expose one tab stop; Arrow keys reach siblings.
         async Task<JsonNode?> Record()
         {
-            var state = await browser.EvaluateAsync("({key:document.activeElement?.dataset.qaKey,radio:document.activeElement?.type==='radio',name:document.activeElement?.name})");
+            var state = await browser.EvaluateAsync("(()=>{const el=document.activeElement,atBoundary=!el||el===document.body||el===document.documentElement;let visitId=null;if(!atBoundary){const t=window.__archifyQaTraversal||(window.__archifyQaTraversal={ids:new WeakMap(),next:1});visitId=t.ids.get(el);if(!visitId){visitId=t.next++;t.ids.set(el,visitId);}}return {key:el?.dataset?.qaKey,radio:el?.type==='radio',name:el?.name,atBoundary,visitId};})()");
             if (state is JsonObject o && o.TryGetPropertyValue("key", out var key) && Js.String(key) is var k && !reached.Contains(k)) reached.Add(k);
             return state;
         }
-        var arrowGroups = new HashSet<string>(StringComparer.Ordinal);
-        for (var i = 0; i < controlCount + 3; i++)
+        // Stops without a key (SVG nodes with focus listeners, a <pre> that scrolls, reused floating cards) make one Tab pass longer than
+        // controlCount. Walk until every keyed control is reached, focus leaves the document, or a full cycle brings no new stop.
+        for (var i = 0; i < Math.Max(2000, controlCount * 20); i++)
         {
             await browser.PressAsync("Tab");
+            steps++;
             var state = await Record();
+            if (IsTrue(P(state, "atBoundary"))) { stopReason = "document-end"; break; }
+            var visit = Num(P(state, "visitId"));
+            if (!seen.Add(visit))
+            {
+                if (!repeatCycle.Add(visit)) { stopReason = "cycle"; break; }
+            }
+            else
+            {
+                repeatCycle.Clear();
+                if (P(state, "key") is null) unkeyedStops++;
+            }
             var name = Tpl(state, "name");
             if (IsTrue(P(state, "radio")) && arrowGroups.Add(name))
             {
@@ -64,13 +83,16 @@ internal static partial class ExplainerBrowser
                 for (var step = 0; step < siblings; step++)
                 {
                     await browser.PressAsync("ArrowRight");
-                    await Record();
+                    var sibling = await Record();
+                    if (!IsTrue(P(sibling, "atBoundary")) && seen.Add(Num(P(sibling, "visitId")))) repeatCycle.Clear();
                 }
             }
+            if (reached.Count == controlCount) { stopReason = "all-reached"; break; }
         }
         var keys = Js.Stringify(new JsonArray([.. reached.Select(k => (JsonNode?)k)]));
         var missing = await browser.EvaluateAsync($"Array.from(document.querySelectorAll('[data-qa-key]')).filter(e=>!{keys}.includes(e.dataset.qaKey)).map(e=>({{key:e.dataset.qaKey,stableComponent:e.dataset.qaPath,text:e.textContent.trim().slice(0,160),href:e.getAttribute('href')||null,tag:e.tagName,component:e.closest('[data-block-type],.panel')?.id||e.id||e.tagName.toLowerCase(),label:e.getAttribute('aria-label')||e.textContent.trim()||e.name,tabIndex:e.tabIndex,type:e.type,reason:'This active control was not reached by Tab or native radio ArrowRight navigation.'}}))");
-        return new JsonObject { ["count"] = controlCount, ["reached"] = reached.Count, ["missing"] = missing, ["ok"] = reached.Count == controlCount };
+        await browser.EvaluateAsync("delete window.__archifyQaTraversal");
+        return new JsonObject { ["count"] = controlCount, ["reached"] = reached.Count, ["missing"] = missing, ["ok"] = reached.Count == controlCount, ["steps"] = steps, ["unkeyedStops"] = unkeyedStops, ["stopReason"] = stopReason };
     }
 
     // press (BC:145): the key, then one macrotask for the reader's handlers.

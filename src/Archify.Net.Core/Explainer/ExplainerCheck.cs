@@ -7,12 +7,11 @@ using AngleSharp.Html.Parser;
 
 namespace Archify.Net;
 
-// archify 3.3.5 explainer/check.mjs: the explainer page's artifact checker over a DOM view (ExplainerDomView). Each native
+// archify 3.5.0 explainer/check.mjs: the explainer page's artifact checker over a DOM view (ExplainerDomView). Each native
 // child is checked in process by the native ArtifactChecker, as upstream's checkNativeChild = checkRenderOutputHtml.
 // Not ported (PORT-030 decision 2, hostile or contrived pages): the selected-content cloning and its explainer/dom-budget, the
 // compaction pre-pass, scanDomDiagramMarkup / serializeEffectiveSvg, CSP base-uri matching (a <meta> CSP never vetoes a
-// <base href>), the @supports prelude reader (a feature query's prelude is scanned as ordinary CSS), and the historical
-// interpolating-reader dictionary comparison (matchesKnownReaderWordsLocale: no packaged reader writes words into innerHTML).
+// <base href>), and the @supports prelude reader (a feature query's prelude is scanned as ordinary CSS).
 internal static class ExplainerCheck
 {
     static Regex Rx(string js, bool ignoreCase = false) => JsRegex.Rx(js, ignoreCase);
@@ -486,9 +485,22 @@ internal static class ExplainerCheck
         return true;
     }
 
+    static readonly Regex InnerHtml = Rx(@"\binnerHTML\b"), WordsMember = Rx(@"\bwords\s*\."), MessagesMember = Rx(@"\bmessages\.diagramScroll\b");
+
+    // matchesKnownReaderWordsLocale (check.mjs): the packaged dictionary of the page's language. `facts` may only be an empty object, and
+    // `messages` may be absent only for a reader that does not use it (a page from before v3.5.0).
+    static bool MatchesPackagedWords(JsonObject words, string? language, bool requiresMessages)
+    {
+        var rest = words.DeepClone().AsObject();
+        if (rest.Remove("facts", out var facts) && facts is not JsonObject { Count: 0 }) return false;
+        var expected = JsonNode.Parse(ExplainerBundle.ReaderWords(ExplainerBundle.LocaleKey(language)))!.AsObject();
+        if (!requiresMessages && !rest.ContainsKey("messages")) expected.Remove("messages");
+        return JsonNode.DeepEquals(rest, expected);
+    }
+
     // ---- images and the export view ---------------------------------------------------------------------------------------
 
-    static readonly HashSet<string> OmitTags = ["dialog"], OmitIds = ["toast"], OmitAttrs = ["data-archify-update-notice", "data-archify-update-notice-style"];
+    static readonly HashSet<string> OmitTags = ["dialog"], OmitIds = ["toast"], OmitAttrs = ["data-archify-update-notice", "data-archify-update-notice-style", "data-follow-up-ui"];
     static readonly HashSet<string> OmitClasses = ["skip-link", "tools", "ask-button", "ask-floating", "walk-bar", "walk-start", "interactive", "diagram-fit-status", "source-card"];
 
     static bool HasClassToken(string? classes, string expected, bool quirksMode) =>
@@ -771,7 +783,11 @@ internal static class ExplainerCheck
         if (scripts.Any(s => s.Attrs.GetValueOrDefault("id") is ReaderWords or "explainer-reader") || readerScripts.Count > 0)
         {
             var words = Payload(ReaderWords);
-            if (words is not null && !IsSafeReaderWordsObject(words))
+            // Historical readers put the dictionary into HTML.
+            var interpolates = readerScripts.Any(s => InnerHtml.IsMatch(s.Text) && WordsMember.IsMatch(s.Text));
+            var requiresMessages = readerScripts.Any(s => MessagesMember.IsMatch(s.Text));
+            if (words is not null && (!IsSafeReaderWordsObject(words)
+                || (interpolates || requiresMessages) && !MatchesPackagedWords(words, rootAttrs.GetValueOrDefault("lang"), requiresMessages)))
                 Issue("reader-words", "The embedded reader dictionary contains missing or unsafe entries.", "Re-render the validated source with the packaged reader dictionary.",
                     scripts.FirstOrDefault(s => s.Attrs.GetValueOrDefault("id") == ReaderWords));
         }
@@ -801,7 +817,10 @@ internal static class ExplainerCheck
                     if (src is not JsonObject || !IsStr(P(src, "id"))) invalidEnvelope = true;
             }
             if (invalidEnvelope) Issue("canonical-document", "The canonical explainer envelope is invalid.", "Use schema_version:1, diagram_type:\"explainer\", panels:[] and sources:[].");
-            if (sourceText is null || !Is(manifest["sourceSha256"], Hash(sourceText)))
+            // A trimmed page has no draft: the manifest must name the retained hash of it (the draft file is read again on patch).
+            var draftHash = P(bundle, "draftOmitted") is JsonValue omitted && omitted.GetValueKind() == JsonValueKind.True ? Str(P(bundle["source"], "sha256"))
+                : sourceText is null ? null : Hash(sourceText);
+            if (draftHash is null || !Is(manifest["sourceSha256"], draftHash))
                 Issue("source-hash", "The embedded source does not match its immutable source hash.", "Re-render the original draft and retain its exact SHA-256 source hash.");
             try
             {

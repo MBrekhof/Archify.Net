@@ -1239,5 +1239,134 @@
         "text": "## Why? {#first}\n\nNew paragraph.\n\n@architecture id=map\n| ui | Editor | frontend |\n| api | API | backend |\n| ui > api | WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW |\n\n"
       }
     }
+  },
+  {
+    "name": "v350-draft-named-by-id",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      },
+      "after": {
+        "draft.archify.md": null,
+        "patch-document.md": {
+          "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+        }
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n"
+      }
+    }
+  },
+  {
+    "name": "v350-draft-found-by-content",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      },
+      "after": {
+        "draft.archify.md": null,
+        "patch-document.md": {
+          "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n\n"
+        },
+        "Notes.MD": {
+          "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+        }
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n"
+      }
+    }
+  },
+  {
+    "name": "v350-draft-in-its-own-folder",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n",
+        "file": "docs/draft.archify.md"
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n"
+      }
+    }
+  },
+  {
+    "name": "v350-draft-missing",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      },
+      "after": {
+        "draft.archify.md": null
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n"
+      }
+    }
+  },
+  {
+    "name": "v350-draft-edited",
+    "call": "preparePanelPatch",
+    "args": [
+      {
+        "artifactPath": "<DIR>/page.html",
+        "panelId": "first",
+        "replacementPath": "<DIR>/replacement.md"
+      }
+    ],
+    "page": {
+      "draft": {
+        "text": "# What changes? {#patch-document}\n\nOne panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+      },
+      "after": {
+        "draft.archify.md": {
+          "text": "# What changes? {#patch-document}\n\nA panel changes.\n\n@meta locale=en\n\n## Why? {#first}\n\nOld paragraph.\n\n## What stays? {#second}\n\nPreserve this paragraph exactly.\n"
+        }
+      }
+    },
+    "files": {
+      "replacement.md": {
+        "text": "## Why? {#first}\n\nNew paragraph.\n\n"
+      }
+    }
   }
 ]

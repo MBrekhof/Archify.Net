@@ -77,6 +77,13 @@ public static class ExplainerPipeline
         return (lines, scripts.FirstOrDefault(s => s.Attrs.GetValueOrDefault("id") == "archify-explainer-prepared")?.Text);
     }
 
+    /// <summary>The revision a delivered page carries in its manifest (artifact-commands.mjs, commandPatch).</summary>
+    public static string DeliveredRevision(string html)
+    {
+        var view = ExplainerCheck.FindExplainerMarkup(html) ?? ExplainerDomView.Parse(html);
+        return DiagramLoader.ParseNode(view.Scripts.First(s => s.Attrs.GetValueOrDefault("id") == "explainer-manifest").Text)!.Str("revision")!;
+    }
+
     /// <summary>rebindPreparedBundle({...bundle, inputPath}, bundle's own parse): the bundle bound to the draft copy at
     /// <paramref name="inputPath"/> and signed again (archify.mjs:5333-5335, patch).</summary>
     public static JsonObject Rebind(JsonObject bundle, string inputPath)

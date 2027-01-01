@@ -19,7 +19,7 @@ public sealed record PatchResult(JsonObject Bundle, string SourceText, string So
     };
 }
 
-// archify 3.3.5 explainer/patch.mjs: one authored stable panel replaced, every immutable resource outside it retained.
+// archify 3.5.0 explainer/patch.mjs: one authored stable panel replaced, every immutable resource outside it retained.
 internal static partial class ExplainerPatch
 {
     [GeneratedRegex(@"\A/blocks/[0-9]+\z")] private static partial Regex BlockPointer();
@@ -61,6 +61,41 @@ internal static partial class ExplainerPatch
         catch (Exception) { return false; }
     }
 
+    static readonly string[] DraftExtensions = [".archify.md", ".archify.json", ".md", ".json"];
+
+    // recoverSiblingDraft (patch.mjs): a trimmed page omits its draft, so the draft is read from a file in the folder of the page, then in
+    // the retained base folder: first under the name of the document or the page, then any draft file. Only a regular file (no link) of at
+    // most 16 MiB whose bytes hash to the retained identity counts. Path is null when there is none; Searched lists what was tried.
+    static (string? Path, string? Text, List<string> Searched) RecoverDraft(string artifactPath, string directory, JsonObject previous)
+    {
+        var expected = previous["source"].Str("sha256");
+        var searched = new List<string>();
+        string[] stems = [.. new[] { previous["document"]?["meta"].Str("id"), Path.GetFileNameWithoutExtension(artifactPath) }.OfType<string>().Where(stem => stem.Length > 0).Distinct()];
+        string? Matching(string candidate)
+        {
+            searched.Add(Path.GetFileName(candidate));
+            try
+            {
+                var info = new FileInfo(candidate);
+                if (!info.Exists || ExplainerSources.IsLink(info.Attributes, () => info.LinkTarget) || info.Length > 16 * 1024 * 1024) return null;
+                var bytes = File.ReadAllBytes(candidate);
+                return ExplainerSources.Sha256(bytes) == expected ? Encoding.UTF8.GetString(bytes) : null;
+            }
+            catch (Exception) { return null; }
+        }
+        var baseDirectory = previous.Str("baseDir") is { Length: > 0 } baseDir ? Path.GetFullPath(Path.Combine(directory, baseDir)) : directory;
+        foreach (var folder in new[] { directory, baseDirectory }.Distinct())
+        {
+            var named = stems.SelectMany(stem => DraftExtensions.Select(extension => stem + extension)).ToList();
+            string[] entries;
+            try { entries = [.. Directory.EnumerateFileSystemEntries(folder).Select(entry => Path.GetFileName(entry))]; }
+            catch (Exception) { entries = []; }
+            foreach (var name in named.Concat(entries.Where(entry => !named.Contains(entry) && DraftExtensions.Any(extension => Js.ToLowerCase(entry).EndsWith(extension, StringComparison.Ordinal)))))
+                if (Path.Combine(folder, name) is var candidate && Matching(candidate) is { } text) return (candidate, text, searched);
+        }
+        return (null, null, searched);
+    }
+
     static JsonObject Merge(JsonNode? a, JsonNode? b)   // {...a, ...b}
     {
         var merged = new JsonObject();
@@ -95,9 +130,17 @@ internal static partial class ExplainerPatch
         JsonNode? Near(JsonNode? value) => value is JsonValue v && v.TryGetValue<string>(out var s) ? Path.GetFullPath(Path.Combine(pageDirectory, s)) : value?.DeepClone();
         var previous = previousNode as JsonObject;
         var draftText = previous.Str("sourceText");
+        string? recoveredPath = null;
+        if (previous is not null && draftText is null && previous["draftOmitted"] is JsonValue omitted && omitted.GetValueKind() == System.Text.Json.JsonValueKind.True)
+        {
+            (recoveredPath, draftText, var searched) = RecoverDraft(artifactPath, pageDirectory, previous);
+            if (recoveredPath is null)
+                throw Fail("payload", "The trimmed page omits the draft text and no matching draft file was found next to it.", artifactPath, panelId,
+                    $"Keep one of these draft files next to the page and retry: {string.Join(", ", searched)}.");
+        }
         if (previous is null || draftText is null || ExplainerBundle.Hash(draftText) != previous["source"].Str("sha256") || ExplainerPrepare.Digest(previous) != previous.Str("digest"))
             throw Fail("payload", "The embedded original draft is not bound to the prepared resources.", artifactPath, panelId, "Rebuild the original artifact before patching.");
-        var draftSourcePath = Near(previous["sourcePath"]) is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Length > 0 ? ds : null;
+        var draftSourcePath = recoveredPath ?? (Near(previous["sourcePath"]) is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds.Length > 0 ? ds : null);
         var sourcePath = draftSourcePath ?? artifactPath;   // draft.sourcePath || artifactPath
 
         // The original snapshot establishes the patch range, including drafts saved before the current quality checks. Validate the

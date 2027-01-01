@@ -87,7 +87,10 @@ static class PatchCommand
                 ["path"] = artifact, ["revision"] = prepared.PreviousRevision, ["sourceSha256"] = prepared.PreviousSourceSha256,
             };
             result["replacement"] = new JsonObject { ["path"] = replacement };
-            result["revision"] = ExplainerPipeline.Revision(bundle);
+            // The page carries the revision of its trimmed bundle; a failed delivery left the previous output in place.
+            result["revision"] = status == 0
+                ? ExplainerPipeline.DeliveredRevision(File.ReadAllText(NodePath.Resolve(io.Cwd, output), Encoding.UTF8))
+                : ExplainerPipeline.Revision(bundle);
             result["sourceSha256"] = bundle["source"].Str("sha256");
             if (json) io.Out(Js.Stringify(result, 2));
             else if (result["ok"].Truthy()) io.Out($"patched {panelId} {Js.PrimitiveString(result["output"])}");

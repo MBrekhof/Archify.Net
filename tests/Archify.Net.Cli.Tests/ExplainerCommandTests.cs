@@ -151,7 +151,34 @@ public partial class ExplainerCommandTests
         Assert.Equal(expectedInput, JsonNode.Parse(sidecar)!["input"]!.GetValue<string>());
         var (before, after) = (PreparedOf(original), PreparedOf(patched));
         Assert.Equal(before.Select(kv => kv.Key), after.Select(kv => kv.Key));
-        Assert.Equal(before["sourcePath"]!.GetValue<string>(), after["sourcePath"]!.GetValue<string>());
+        // v3.5.0: a page carries neither its draft nor the path of it.
+        Assert.True(after["draftOmitted"]!.GetValue<bool>());
+        foreach (var key in new[] { "sourceText", "sourceMap", "sourcePath", "diagnostics" }) Assert.False(after.ContainsKey(key), key);
+
+    }
+
+    // A page keeps only the plotted columns of a data file, so its revision is not that of the prepared bundle; the receipt names the
+    // page's. The replacement reads a new file: data the first page holds is taken from there, already trimmed.
+    [Fact]
+    public void Patch_receipt_names_the_revision_of_the_page_it_wrote()
+    {
+        static JsonObject Write(string file, string text) => new() { ["write"] = file, ["text"] = text };
+        const string panel = "## What do the days show? {#first}\n\nOld text.\n\n@chart id=daily type=bar data=latency.csv x=day y=p50 unit=ms title=\"Latency\"\n";
+        JsonArray setup =
+        [
+            Write("latency.csv", "day,p50,customer\nMon,12,Acme\nTue,14,Globex\n"),
+            Write("page.md", "# How slow is it? {#slow}\n\nIt is slower on Tuesday.\n\n@meta locale=en\n\n" + panel
+                + "\n## And the numbers? {#numbers}\n\nNot many.\n"),
+            Write("panel.md", panel.Replace("latency.csv", "april.csv")),
+            Write("april.csv", "day,p50,customer\nMon,9,Acme\nTue,8,Globex\n"),
+            .. Steps(["deliver", "explainer", "page.md", "page.html", "--json"]).Select(step => step!.DeepClone()),
+        ];
+        var page = "";
+        var (exit, stdout, _) = CliTestHost.Run(["patch", "explainer", "page.html", "first", "panel.md", "out.html", "--json"], new Dictionary<string, string>(),
+            setup: setup, inspect: work => page = File.Exists(Path.Join(work, "out.html")) ? File.ReadAllText(Path.Join(work, "out.html")) : "");
+        Assert.True(exit == 0, stdout);
+        Assert.DoesNotContain("Globex", page, StringComparison.Ordinal);
+        Assert.Contains($"data-revision=\"{JsonNode.Parse(stdout)!["revision"]!.GetValue<string>()}\"", page, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -168,11 +195,17 @@ public partial class ExplainerCommandTests
     }
 
     [Fact]
-    public void Patched_page_passes_check_and_patches_again()
+    public void Patched_page_passes_check_and_patches_again_with_its_draft()
     {
+        // The patched draft is written nowhere (UPSTREAM-028): a second patch is refused until the draft lies beside the page.
         var checks = new List<(int Exit, string Output)>();
         var (exit, stdout, _) = CliTestHost.Run(Patch("out.html", "again.html"), PatchFiles, setup: Steps(DeliverPage, Patch("page.html", "out.html")), inspect: work =>
         {
+            Assert.False(File.Exists(Path.Join(work, "again.html")));
+            var patched = ExplainerPipeline.Patch(new PatchRequest(Path.Join(work, "page.html"), "first", Path.Join(work, "replacement.json"), null, null, null, null));
+            File.WriteAllText(Path.Join(work, "out.json"), patched.SourceText, new UTF8Encoding(false));
+            var again = new StringWriter();
+            checks.Add((Cli.Run(Patch("out.html", "again.html"), new CliIo(again, again, work, CliServices.Default)), again.ToString()));
             foreach (var args in new[] { new[] { "check", "out.html", "--json", "--require-provenance" }, ["check", "again.html", "--json", "--require-provenance"] })
             {
                 var output = new StringWriter();
@@ -180,7 +213,8 @@ public partial class ExplainerCommandTests
             }
             Assert.DoesNotContain("\"inputPath\"", File.ReadAllText(Path.Join(work, "again.html")), StringComparison.Ordinal);
         });
-        Assert.True(exit == 0, stdout);
+        Assert.Equal(1, exit);
+        Assert.Contains("no matching draft file was found next to it", stdout, StringComparison.Ordinal);
         Assert.All(checks, check => Assert.True(check.Exit == 0, check.Output));
     }
 

@@ -90,7 +90,7 @@ case (the goldens live on Windows).
   `diagnostics` that inline.mjs:120 attaches), otherwise `error.code`.
 - `<name>.fixed.json` or `.fixed.html` beside a golden comes from the corrected oracle: a copy of the skill with
   Decisions 2 and 3 written in (render.mjs:38 `|| 'zh-CN'` becomes `|| 'en'`; the diagrams.mjs:270 branch lane is
-  `Branch ${row}` unless the locale starts with `zh`, the locale passed in at parse.mjs:208). It is written only when it
+  `Branch ${row}` unless the locale starts with `zh`, the locale passed in at parse.mjs:208) and PORT-067 decision 1 (`/` in the relative paths of a page). It is written only when it
   differs from Node's golden, which stays. The test compares the port with the `.fixed` file when it exists. Each
   replacement must occur exactly once in upstream, or the run fails.
 

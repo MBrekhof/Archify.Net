@@ -6156,5 +6156,42 @@
         "text": "service,p50,p99\n\"North, east\",12,40\nA much longer service name,18,95\nAPI,-4,30\n"
       }
     }
+  },
+  {
+    "name": "v350-zh-tw",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# 应该上线哪种缓存方案？ {#cache-plan}\n\n上线读穿透缓存：读延迟**减半**，成本为[典型值](typical:单台预发主机实测)。[](source:bench)\n\n- 读请求先查 Redis。[](source:docs)\n- 写请求仍走数据库。\n\n@answer scope=\"订单接口 · 读路径 · 预发数据\"\n@meta locale=zh-TW\n@source docs title=\"缓存设计说明\" url=https://example.com/cache\n@source bench title=\"预发压测\"\n\n## 两种方案的代价是什么？ {#options}\n\n| 维度 | 读穿透 | 写回 |\n| --- | --- | --- |\n| 延迟 | 12 ms {good:更快} | 20 ms {caution} |\n| 风险 | 读到旧值 | 丢写 {bad} |\n\n@facts id=facts\n| 负责人 | 平台组 |\n\n## 离上限还有多远？ {#limits}\n\n@metric id=p99 label=\"P99 延迟\" value=180 limit=150 unit=ms typical=true\n\n@metric id=capacity label=\"容量\" limit=10 unit=请求\n\n## 先做什么？ {#first}\n\n@steps id=rollout\n| enable | 打开开关 | 先放 1% 的读请求。 |\n| watch | 观察命中率 | 命中率稳定后再扩量。 |\n\n@callout level=note title=\"上线前\"\n| 检查淘汰策略。 |\n\n- [ ] 确认开关默认值\n- [ ] 记录基线\n\n## 代码改了什么？ {#code-change}\n\n@diff id=change\n```diff\n-return db.get(key);\n+return cache.get(key) ?? db.get(key);\n```\n"
+    }
+  },
+  {
+    "name": "v350-zh-tw-flow",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# How does an order move? {#order-flow}\n\nAn order is checked, then paid, then shipped.\n\n@meta locale=zh-TW\n@source checkout title=\"Checkout service\" url=https://example.com/checkout\n\n## Which steps does an order take? {#steps}\n\n@workflow id=order-path title=\"Order path\"\n| lane check | Check |\n| lane fulfil | Fulfil |\n| cart | Cart | frontend | check | source:checkout |\n| verify | Verify stock | backend | check |\n| pay | Take payment | backend | fulfil |\n| ship | Ship | external | fulfil |\n| cart > verify | |\n| verify > pay | in stock |\n| pay > ship | paid | emphasis |\n\n@steps id=walk\n| s-cart | Cart | The customer submits the [cart](node:order-path.cart). | order-path | cart |\n| s-verify | Verify stock | Stock is reserved. | order-path | verify |\n| s-pay | Take payment | Payment follows the [route](route:order-path.verify~pay). | order-path | | verify~pay |\n"
+    }
+  },
+  {
+    "name": "v350-step-links-local-pages",
+    "call": "renderExplainer",
+    "draft": {
+      "text": "# How does an order move? {#order-flow}\n\nAn order is checked, then paid, then shipped.\n\n@meta locale=en allow_relative_links=true\n@source notes title=\"Design notes\" url=./notes.html\n@source checkout title=\"Checkout service\" url=https://example.com/checkout\n\n## Which steps does an order take? {#steps}\n\n@workflow id=order-path title=\"Order path\"\n| lane check | Check |\n| lane fulfil | Fulfil |\n| cart | Cart | frontend | check | source:checkout |\n| verify | Verify stock | backend | check |\n| pay | Take payment | backend | fulfil |\n| ship | Ship | external | fulfil |\n| cart > verify | |\n| verify > pay | in stock |\n| pay > ship | paid | emphasis |\n\n@steps id=walk\n| s-cart | Open the [cart page](./cart.html) first | The customer submits the [cart](node:order-path.cart). | order-path | cart |\n| s-verify | Verify stock[](source:notes) | Stock is reserved. | order-path | verify |\n| s-pay | Take payment | Payment follows the [route](route:order-path.verify~pay). | order-path | | verify~pay |\n"
+    }
+  },
+  {
+    "name": "v350-chart-data-trimmed",
+    "call": "renderExplainer",
+    "draft": {
+      "file": "docs/draft.archify.md",
+      "text": "# How slow is it? {#slow}\n\nIt is slower on Tuesday.\n\n@meta locale=en\n\n## What do the days show? {#days}\n\n@chart id=daily type=line data=latency.csv x=day y=p50,p99 unit=ms title=\"Daily latency\"\n\n@image id=shot path=img/shot.png alt=\"Dashboard\"\n"
+    },
+    "files": {
+      "docs/latency.csv": {
+        "text": "day,p50,p99,customer\nMon,12,40,Acme\nTue,14,55,Globex\n"
+      },
+      "docs/img/shot.png": {
+        "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1EAAAAASUVORK5CYII="
+      }
+    }
   }
 ]

@@ -26,7 +26,8 @@ static class DoctorCommand
     // The explainer runtime line (A:6168-6170 at v3.2.0) under Q3: the reader assets Core embeds and the three page functions of the
     // explainer browser gate the CLI embeds; the .mjs runtime is compiled in.
     static readonly string[] ExplainerRuntime =
-        ["explainer/reader.css", "explainer/reader.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js",
+        ["explainer/reader.css", "explainer/reader.js", "explainer/image.css", "explainer/chunks/chunk-export.js", "explainer/chunks/chunk-viewer.js",
+         "explainer/chunks/chunk-walks.js", "explainer/chunks/chunk-follow-ups.js", "explainer/chunks/chunk-sources.js", "explainer-gate/measure-native-previews.js", "explainer-gate/measure-public-html.js",
          "explainer-gate/showcase-reading-contract.js"];
 
     static readonly string[] Locales = ["manifest", "en", "es", "ko", "zh-CN", "zh-TW", "ar", "ru", "th", "ja", "pt-BR"];
