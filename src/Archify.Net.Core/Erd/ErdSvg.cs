@@ -83,7 +83,7 @@ sealed partial class ErdCompiler
         var box = RelationshipLabelBox(relationship, point);
         return $"        <g data-detail=\"context\" {SvgAttrs.FocusEdgeAttrs(S(relationship.Str("from")), S(relationship.Str("to")), relationship.Str("label"), N(index), relationship.Str("id"))}{ChangeMarks.ChangeEdgeAttrs(changeReview, relationship)} data-er-ends=\"{string.Join(" ", RelationshipEnds(relationship))}\">\n"
             + $"          <rect x=\"{N(box.X)}\" y=\"{N(box.Y)}\" width=\"{N(box.Width)}\" height=\"{N(box.Height)}\" rx=\"3\" class=\"c-mask\"/>\n"
-            + $"          <text x=\"{N(point.X)}\" y=\"{N(point.Y)}\" class=\"{Geometry.VariantAccent(relationship.Str("variant"))}\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
+            + $"          <text x=\"{N(point.X)}\" y=\"{N(box.Y + 10)}\" class=\"{Geometry.VariantAccent(relationship.Str("variant"))}\" font-size=\"{N(RELATIONSHIP_LABEL_FONT)}\" text-anchor=\"middle\">{ChangeMarks.RenderChangeEdgePrefix(relationship)}{Utils.Esc(relationship.Str("label"))}</text>\n"
             + "        </g>";
     }
 

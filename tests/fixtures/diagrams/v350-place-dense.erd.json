@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html"
+  },
+  "entities": [
+    {
+      "id": "suppliers",
+      "label": "suppliers",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "team_members",
+      "label": "team_members",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "settings",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        }
+      ]
+    },
+    {
+      "id": "invoices",
+      "label": "invoices",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "products",
+      "label": "products",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "audit_log",
+      "label": "audit_log",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "id": "stock_levels",
+      "label": "stock_levels",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "settings",
+      "to": "suppliers",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "settings",
+      "to": "team_members",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "invoices",
+      "to": "team_members",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "products",
+      "to": "suppliers",
+      "label": "ships from",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true,
+      "width": 3
+    },
+    {
+      "from": "products",
+      "to": "team_members",
+      "label": "billed by",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "audit_log",
+      "to": "suppliers",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "audit_log",
+      "to": "team_members",
+      "label": "assigned to the responsible team",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "stock_levels",
+      "to": "suppliers",
+      "label": "refers to",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "variant": "security"
+    },
+    {
+      "from": "stock_levels",
+      "to": "team_members",
+      "label": "owns",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "suppliers",
+      "to": "team_members",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    }
+  ],
+  "layout": {
+    "mode": "grid",
+    "gapY": 120
+  }
+}

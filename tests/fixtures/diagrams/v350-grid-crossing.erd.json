@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "invoices",
+      "label": "invoices",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "roles",
+      "label": "roles",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "payments",
+      "label": "payments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "projects",
+      "label": "projects",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "attachments",
+      "label": "attachments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "team_members",
+      "label": "team_members",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        }
+      ],
+      "row": 2,
+      "col": 1
+    },
+    {
+      "id": "refunds",
+      "label": "refunds",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 3,
+      "col": 1
+    }
+  ],
+  "relationships": [
+    {
+      "from": "invoices",
+      "to": "sessions",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "roles",
+      "to": "attachments",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "team_members",
+      "to": "payments",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "projects",
+      "to": "refunds",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "variant": "dashed"
+    }
+  ]
+}

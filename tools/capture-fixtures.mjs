@@ -867,7 +867,7 @@ const c5RouterRows = (inputs) => {
         kind,
         components: [...components.values()].map(({ id, x, y, width, height, cx, cy }) => ({ id, x, y, width, height, cx, cy })),
         connections: conns.map((conn) => JSON.parse(JSON.stringify(conn))),
-        options: Object.fromEntries(Object.entries(options).filter(([, v]) => typeof v !== 'function')),
+        options: out(Object.fromEntries(Object.entries(options).filter(([, v]) => typeof v !== 'function'))),
         callbacks: Object.keys(options).filter((key) => typeof options[key] === 'function').sort(),
         table: [], log: [],
       };

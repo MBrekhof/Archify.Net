@@ -6,7 +6,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// erd/erd-validation.mjs at v3.3.5 with its repair layer: the width probes (widthRepair, entityResizeResult), the domain grid
+// erd/erd-validation.mjs at v3.5.0 with its repair layer: the width probes (widthRepair, entityResizeResult), the domain grid
 // patch (bandGridRepair, captionGapX), the reference bundles, and enrichDiagnostics' position clamp, canvas growth and width
 // bundle, each verified by a complete probe compile (sceneProbe, repairSceneFits).
 sealed partial class ErdCompiler
@@ -259,7 +259,7 @@ sealed partial class ErdCompiler
     }
 
     // :131-160
-    static bool PinnedLabelsStayClear(RepairGeometry before, RepairGeometry after)
+    static bool PinnedLabelsStayClear(RepairGeometry before, RepairGeometry after, int? movedLabelIndex = null)
     {
         foreach (var index in before.Labels.Keys)
         {
@@ -269,7 +269,9 @@ sealed partial class ErdCompiler
         {
             var previous = before.Labels.Get(index);
             var limit = AutomaticLabels.FallbackLabelRouteDistance(label.Rect);
-            if (previous is not null)
+            // A deliberate label move may take it farther from its own route.
+            if (index == movedLabelIndex) { }
+            else if (previous is not null)
             {
                 var allowedDistance = previous.Distance <= limit
                     ? Math.Min(limit, Math.Max(previous.Distance + 2, 14))
@@ -415,7 +417,7 @@ sealed partial class ErdCompiler
     // validateEr(plan, scene, { probe, discoverFixes, rejectCrossings, resizedEntityId, geometryConflicts }): a probe answers
     // whether the scene passes (and, given a conflict list, collects every failed check into it); otherwise a failure throws.
     bool ValidateEr(ErdPlan plan, ErdScene current, bool probe = false, bool? rejectCrossingsOption = null, bool? discoverFixesOption = null,
-        string? resizedEntityId = null, List<string>? geometryConflicts = null)
+        string? resizedEntityId = null, List<string>? geometryConflicts = null, int? movedLabelIndex = null)
     {
         var offerFixes = discoverFixesOption ?? (discoverFixes && !probe);
         var rejectCrossings = rejectCrossingsOption ?? probe;
@@ -432,7 +434,7 @@ sealed partial class ErdCompiler
         }
         // Self-relationships and collapsed routes are reported below; the other route checks need a drawable line.
         var routableRelationships = relationships.Select(relationship =>
-            (JsonNode?)(relationship.Str("from") == relationship.Str("to") || plan.CollapsedRoutes.Has(relationship) ? null : relationship)).ToList();
+            (JsonNode?)(!RenderableRelationship(relationship) || relationship.Str("from") == relationship.Str("to") || plan.CollapsedRoutes.Has(relationship) ? null : relationship)).ToList();
         var headerDetails = new List<Diagnostic>();
         var domainDetails = new List<Diagnostic>();
         var attributeDetails = new List<Diagnostic>();
@@ -625,7 +627,7 @@ sealed partial class ErdCompiler
         }
         // `{ ...er, entities: measuredEntities }`: the measured width only moves a box inside its column, never off it.
         var gridProblems = new List<string>();
-        ErdGrid.ValidateErGridPlacement(er, grid, current.Bands, gridProblems);
+        ErdGrid.ValidateErGridPlacement(rawEntities, grid, current.Bands, gridProblems);
         AddGeometryProblems(gridProblems, null);
         problems.AddRange(duplicates.Select(duplicate => duplicate.Message));
         for (var entityIndex = 0; entityIndex < rawEntities.Count; entityIndex++)
@@ -740,6 +742,7 @@ sealed partial class ErdCompiler
                 problems.Add($"Relationship {N(index)}{id} connects entity \"{S(from)}\" to itself — draw it between two entities or describe the self-reference in a card.");
                 continue;
             }
+            if (!RenderableRelationship(relationship)) continue;
             var points = PointsFor(relationship);
             Pt? start = points.Count > 0 ? points[0] : null;
             Pt? end = points.Count > 0 ? points[^1] : null;
@@ -848,19 +851,41 @@ sealed partial class ErdCompiler
         }
         var labelObstacles = tables.Values.Concat(current.DomainCaptions.Select(caption =>
             new Box { Id = "", Source = NoSource, X = caption.X, Y = caption.Y, Width = caption.Width, Height = caption.Height })).ToList();
+        var remainingLabelProbes = canProbe ? 4 : 0;
         foreach (var rect in labelRects)
         {
+            var relationIndex = rect.RelationIndex!.Value;
+            ReferenceProbe? verifyLabel = null;
             foreach (var entity in tables.Values)
             {
                 if (!Geometry.RectsOverlap(rect, entity, -2)) continue;
-                var hint = finiteEntityGeometry
-                    ? "\n" + Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, entity, "entity", canvasSize, labelObstacles, strictObstacles: true).Message
+                var supportedFixes = new List<string>();
+                bool RepairFits(JsonObject edit)
+                {
+                    if (remainingLabelProbes == 0) return false;
+                    remainingLabelProbes -= 1;
+                    verifyLabel ??= SceneProbe(false, relationIndex);
+                    List<RepairChange> changes = [.. edit.Select(field => new RepairChange(rect.Relation.ContainsKey(field.Key) ? "replace" : "add",
+                        $"/relationships/{N(relationIndex)}/{field.Key}", field.Value?.DeepClone()))];
+                    if (!verifyLabel.Verify(changes)) return false;
+                    supportedFixes.Add(string.Join(" and ", changes.Select(change => $"set {change.Path} to {Js.Stringify(change.Value)}")));
+                    return true;
+                }
+                var hint = remainingLabelProbes > 0
+                    ? "\n" + Geometry.MeasureLabelObstacleFix(rect, rect.Lx!.Value, rect.Ly!.Value, entity, "entity", canvasSize, labelObstacles,
+                        strictObstacles: true, repairFits: RepairFits).Message
                     : "";
-                AddGeometryProblems([$"Label \"{S(rect.Label)}\" overlaps entity \"{entity.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.{hint}"],
-                    new object?[] { rect.RelationIndex, RectGeometry(null, rect), RectGeometry(entity) });
+                var message = $"Label \"{S(rect.Label)}\" overlaps entity \"{entity.Id}\" — adjust labelDx/labelDy/labelSegment or set labelAt.{hint}";
+                AddGeometryProblems([message], new object?[] { rect.RelationIndex, RectGeometry(null, rect), RectGeometry(entity) });
+                if (!probe)
+                    overlapDetails.Add(new Diagnostic("layout/constraint", Severity.Error, message,
+                        Geometry.RelationshipSubject("erd", "relationships", relationIndex, rect.Relation), new JsonObject(), supportedFixes, null));
             }
         }
-        AddGeometryProblems(Geometry.CleanLabelRouteClearanceProblems(sink, routableRelationships, labelRects, EndpointIds(), PointsFor, "erd", "relationships", qualityProfile), null);
+        // Standard still needs a clear slot for the edited label, without imposing showcase clearance on every other label.
+        AddGeometryProblems(Geometry.CleanLabelRouteClearanceProblems(sink, routableRelationships,
+            movedLabelIndex is not null && !showcaseQuality ? labelRects.Where(rect => rect.RelationIndex == movedLabelIndex) : labelRects,
+            EndpointIds(), PointsFor, "erd", "relationships", qualityProfile, showcaseOnly: movedLabelIndex is null), null);
 
         if (probe)
         {
@@ -938,6 +963,7 @@ sealed partial class ErdCompiler
             diagnostics =>
             {
                 var errors = diagnostics.Where(diagnostic => diagnostic.Severity == Severity.Error).ToList();
+                if (offerFixes && finiteEntityGeometry) GridPlacement.OfferGridRepair(er, "entities", errors, changes => SceneProbe(false).Verify(changes));
                 if (!fixedCanvas && canProbe && relationships.Count == 0 && errors.Count > 0 && errors.Count <= 8
                     && errors.All(error => error.Code == "erd/entity-outside-canvas" && (error.Path ?? "undefined").EndsWith("/pos", StringComparison.Ordinal)
                         && (Evidence(error, "overflow", "left") > 0 || Evidence(error, "overflow", "top") > 0)
@@ -1034,14 +1060,14 @@ sealed partial class ErdCompiler
     // :884-904
     RepairGeometry? baselineGeometry;
 
-    ReferenceProbe SceneProbe(bool includeExactResult) =>
+    ReferenceProbe SceneProbe(bool includeExactResult, int? movedLabelIndex = null) =>
         ReferenceRepair.ReferenceProbe(er, "relationships", candidateCtx =>
         {
-            var candidate = new ErdCompiler(candidateCtx, discoverFixes: false);
-            return candidate.RepairSceneFits(baselineGeometry ??= RelationshipRepairGeometry(relationshipPlan)) ? candidate : null;
+            var candidate = Compile(candidateCtx, discoverFixes: false);
+            return candidate.RepairSceneFits(baselineGeometry ??= RelationshipRepairGeometry(relationshipPlan), movedLabelIndex) ? candidate : null;
         }, new ProbeOptions(ctx, qualityProfile) { HasVisibleLegend = legendEntries.Count > 0, IncludeExactResult = includeExactResult });
 
-    bool RepairSceneFits(RepairGeometry previousGeometry)
+    bool RepairSceneFits(RepairGeometry previousGeometry, int? movedLabelIndex)
     {
         var plan = relationshipPlan;
         var glyphBoxes = new List<LabelRect>();
@@ -1053,9 +1079,9 @@ sealed partial class ErdCompiler
             glyphBoxes.Add(LabelBox(relationship, CardinalityGlyphBox(points[^1], plan.ConnectionEndpointSide(relationship, "target"))));
         }
         return Geometry.CollectLabelCanvasOverflow(glyphBoxes, scene.ViewBox, 0).Count == 0
-            && ValidateEr(plan, scene, probe: true, rejectCrossingsOption: showcaseQuality)
+            && ValidateEr(plan, scene, probe: true, rejectCrossingsOption: showcaseQuality, movedLabelIndex: movedLabelIndex)
             && !SceneGeometryConflicts(plan, scene, showcaseQuality).Any()
-            && PinnedLabelsStayClear(previousGeometry, RelationshipRepairGeometry(plan));
+            && PinnedLabelsStayClear(previousGeometry, RelationshipRepairGeometry(plan), movedLabelIndex);
     }
 
     static JsonArray Ids(IEnumerable<string> ids) => new([.. ids.Select(id => (JsonNode?)id)]);

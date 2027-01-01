@@ -36920,7 +36920,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -38357,7 +38369,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -39794,7 +39818,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -42160,7 +42196,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -43312,7 +43360,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -44804,7 +44864,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -45976,7 +46048,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -47559,7 +47643,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -49142,7 +49238,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -52052,7 +52160,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -53350,7 +53470,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -55386,7 +55518,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -132592,7 +132736,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -135427,7 +135583,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -138198,7 +138366,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -141271,7 +141451,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -144010,7 +144202,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -147351,7 +147555,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -150692,7 +150908,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 10
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -153715,7 +153943,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 10
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -356300,7 +356540,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -361457,7 +361709,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -366888,7 +367152,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -372223,7 +372499,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -377902,7 +378190,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -382705,7 +383005,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -386928,7 +387240,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -392155,7 +392479,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -425753,7 +426089,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -427371,7 +427719,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -428977,7 +429337,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -430595,7 +430967,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -432201,7 +432585,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -433795,7 +434191,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -435107,7 +435515,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -436701,7 +437121,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -438013,7 +438445,28 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -439370,7 +439823,28 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "portOrderFor": null,
             "compositionFloors": false,
             "maxPortSpacing": 24,
@@ -447145,7 +447619,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -449757,7 +450243,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -453800,7 +454298,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -455552,7 +456062,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -463817,7 +464339,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -466603,7 +467137,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -469143,7 +469689,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -472081,7 +472639,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -474997,7 +475567,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -480161,7 +480743,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -489687,7 +490281,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -492538,7 +493144,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -495379,7 +495997,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -499089,7 +499719,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -501919,7 +502561,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -507425,7 +508079,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "minimumPortSpacing": 0,
             "distinctAutomaticPorts": false,
@@ -516210,7 +516876,28 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -519126,7 +519813,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -523094,7 +523793,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -526022,7 +526733,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -529124,7 +529847,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -533030,7 +533765,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -535850,7 +536597,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -538734,7 +539493,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -546277,7 +547048,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 7
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -548817,7 +549600,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 7
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -551357,7 +552152,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -554147,7 +554954,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -564328,7 +565147,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -566068,7 +566899,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -567808,7 +568651,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -570164,7 +571019,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -572578,7 +573445,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -574930,7 +575809,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -578166,7 +579057,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -581656,7 +582559,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -595633,7 +596548,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -598081,7 +599008,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -601035,7 +601974,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -602659,7 +603610,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -604283,7 +605246,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 7
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -607241,7 +608216,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 7
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -610859,7 +611846,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -612799,7 +613798,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -619992,7 +621003,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -623106,7 +624129,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -625554,7 +626589,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -628624,7 +629671,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -631568,7 +632627,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "top"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -633404,7 +634475,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -636172,7 +637255,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -638236,7 +639331,19 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "maxPortSpacing": 26,
             "portOrderFor": null,
             "minimumPortSpacing": 0,
@@ -665331,7 +666438,64 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "left"
+                  }
+                ]
+              ]
+            },
             "compositionFloors": false,
             "maxPortSpacing": 24,
             "minimumPortSpacing": 16,
@@ -759941,7 +761105,118 @@
             }
           ],
           "options": {
-            "reservedSides": {},
+            "reservedSides": {
+              "map": [
+                [
+                  {
+                    "conn": 0
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "top"
+                  }
+                ],
+                [
+                  {
+                    "conn": 1
+                  },
+                  {
+                    "fromSide": "top",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 2
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 3
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 4
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ],
+                [
+                  {
+                    "conn": 5
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ],
+                [
+                  {
+                    "conn": 6
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "right"
+                  }
+                ],
+                [
+                  {
+                    "conn": 7
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ],
+                [
+                  {
+                    "conn": 8
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ],
+                [
+                  {
+                    "conn": 9
+                  },
+                  {
+                    "fromSide": "bottom",
+                    "toSide": "left"
+                  }
+                ],
+                [
+                  {
+                    "conn": 10
+                  },
+                  {
+                    "fromSide": "right",
+                    "toSide": "bottom"
+                  }
+                ],
+                [
+                  {
+                    "conn": 11
+                  },
+                  {
+                    "fromSide": "left",
+                    "toSide": "bottom"
+                  }
+                ]
+              ]
+            },
             "compositionFloors": false,
             "maxPortSpacing": 24,
             "minimumPortSpacing": 16,

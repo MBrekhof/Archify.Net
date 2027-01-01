@@ -49,9 +49,9 @@ public class ErdGridTests
         er = DiagramLoader.Normalize(er);
         var grid = ErdGrid.ErGridLayout(er)!;
         var bands = ErdGrid.BandedLayout(er["entities"]!.AsArray().Select(e => GridEntity.From(e!.AsObject(), 50)).ToList(), grid);
-        var problems = new List<string>(); ErdGrid.ValidateErGridPlacement(er, grid, bands, problems);
+        var problems = new List<string>(); ErdGrid.ValidateErGridPlacement([.. er["entities"]!.AsArray().Select(e => e!.AsObject())], grid, bands, problems);
         Assert.Equal(p["withGrid"]!.AsArray().Select(x => x!.GetValue<string>()), problems);
-        var noGrid = new List<string>(); ErdGrid.ValidateErGridPlacement(new JsonObject { ["entities"] = new JsonArray(new JsonObject { ["id"] = "z" }) }, null, null, noGrid);
+        var noGrid = new List<string>(); ErdGrid.ValidateErGridPlacement([new JsonObject { ["id"] = "z" }], null, null, noGrid);
         Assert.Equal(p["noGrid"]!.AsArray().Select(x => x!.GetValue<string>()), noGrid);
     }
 }

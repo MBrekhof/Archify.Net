@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+  },
+  "entities": [
+    {
+      "id": "payments",
+      "label": "payments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "label": "order_items",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "coupons",
+      "label": "coupons",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "audit_log",
+      "label": "audit_log",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ],
+      "tag": "Billing"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "audit_log",
+      "to": "payments",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "order_items",
+      "to": "audit_log",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "from": "coupons",
+      "to": "audit_log",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "audit_log",
+      "to": "events",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "payments",
+      "to": "order_items",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    }
+  ],
+  "layout": {
+    "mode": "grid",
+    "entityW": 260
+  }
+}

@@ -1,0 +1,30 @@
+[
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Relationship 0 references unknown source entity \"shipments\".",
+    "subject": {
+      "diagramType": "erd",
+      "path": "/relationships/0/from"
+    },
+    "evidence": {
+      "value": "shipments",
+      "candidates": []
+    },
+    "supportedFixes": []
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Relationship 2 references unknown source entity \"shipments\".",
+    "subject": {
+      "diagramType": "erd",
+      "path": "/relationships/2/from"
+    },
+    "evidence": {
+      "value": "shipments",
+      "candidates": []
+    },
+    "supportedFixes": []
+  }
+]

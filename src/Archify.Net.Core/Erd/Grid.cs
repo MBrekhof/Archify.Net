@@ -23,6 +23,10 @@ public sealed record Bands(JsMap<double, double> ColumnX, JsMap<double, double> 
 
 public static class ErdGrid
 {
+    // Both the grid and the router budget space for the same cardinality markers. A cardinality glyph is 14 units tall, so
+    // two relationships leaving one table side sit at least a port spacing apart.
+    public const double ERD_PORT_SPACING = 24, PORT_INSET = 16, GLYPH_HALF_HEIGHT = 10, MARKER_GLYPH_WIDTH = 24;
+
     // grid.mjs:5-22 DEFAULT_ER_GRID — the record defaults are its values.
     public static ErGrid DefaultErGrid { get; } = new();
 
@@ -190,12 +194,11 @@ public static class ErdGrid
         return new Pt(columnX + (columnWidth - width) / 2, rowY);
     }
 
-    public static void ValidateErGridPlacement(JsonObject er, ErGrid? grid, Bands? bands, List<string> problems)
+    public static void ValidateErGridPlacement(IReadOnlyList<JsonObject> entities, ErGrid? grid, Bands? bands, List<string> problems)
     {
         var seen = new JsMap<string, string>();
-        foreach (var node in er["entities"].AsArrayOrEmpty())
+        foreach (var entity in entities)
         {
-            var entity = (JsonObject)node!;
             var id = entity.ContainsKey("id") ? Js.PrimitiveString(entity["id"]) : "undefined";   // `${entity.id}`
             var hasPos = entity["pos"] is JsonArray { Count: 2 };
             if (!hasPos && grid is null)

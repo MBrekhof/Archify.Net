@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html"
+  },
+  "entities": [
+    {
+      "id": "tags",
+      "label": "tags",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ]
+    },
+    {
+      "id": "webhooks",
+      "label": "webhooks",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "tags",
+      "to": "webhooks",
+      "label": "refers to",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    }
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Inventory",
+    "locale": "en",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "table0",
+      "label": "Table 0",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table1",
+      "label": "Table 1",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table2",
+      "label": "Table 2",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table3",
+      "label": "Table 3",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table4",
+      "label": "Table 4",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table5",
+      "label": "Table 5",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table6",
+      "label": "Table 6",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table7",
+      "label": "Table 7",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table8",
+      "label": "Table 8",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table9",
+      "label": "Table 9",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table10",
+      "label": "Table 10",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table11",
+      "label": "Table 11",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table12",
+      "label": "Table 12",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table13",
+      "label": "Table 13",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table14",
+      "label": "Table 14",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table15",
+      "label": "Table 15",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "table16",
+      "label": "Table 16",
+      "tag": "Inventory",
+      "attributes": [
+        {
+          "name": "field0",
+          "type": "int"
+        },
+        {
+          "name": "field1",
+          "type": "int"
+        },
+        {
+          "name": "field2",
+          "type": "int"
+        },
+        {
+          "name": "field3",
+          "type": "int"
+        },
+        {
+          "name": "field4",
+          "type": "int"
+        }
+      ]
+    }
+  ],
+  "relationships": []
+}

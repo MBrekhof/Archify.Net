@@ -457,7 +457,7 @@ public static class Geometry
             && left.Str("from") == right.Str("from") && left.Str("to") == right.Str("to");
     }
 
-    static JsonObject RelationshipSubject(string diagramType, string relationCollection, int relationIndex, JsonObject? relation)
+    internal static JsonObject RelationshipSubject(string diagramType, string relationCollection, int relationIndex, JsonObject? relation)
     {
         var subject = new JsonObject { ["diagramType"] = diagramType, ["collection"] = relationCollection, ["index"] = relationIndex };
         if (Truthy(relation.Str("id"))) subject["id"] = relation.Str("id");

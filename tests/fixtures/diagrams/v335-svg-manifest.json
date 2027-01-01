@@ -2226,6 +2226,132 @@
     "card": "v350 C11"
   },
   {
+    "name": "v350-place-pairs.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-pairs.erd.json",
+    "svg": "tests/goldens/v350-svg/place-pairs.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-place-ring.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-ring.erd.json",
+    "svg": "tests/goldens/v350-svg/place-ring.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-grid-crossing.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-grid-crossing.erd.json",
+    "svg": "tests/goldens/v350-svg/grid-crossing.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-place-six.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-six.erd.json",
+    "svg": "tests/goldens/v350-svg/place-six.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-five.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-five.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-five.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-captions.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-captions.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-captions.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-place-two.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-two.erd.json",
+    "svg": "tests/goldens/v350-svg/place-two.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-branch-domains.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-branch-domains.erd.json",
+    "svg": "tests/goldens/v350-svg/branch-domains.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-domains-flowed.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-domains-flowed.erd.json",
+    "svg": "tests/goldens/v350-svg/domains-flowed.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-place-dense.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-dense.erd.json",
+    "svg": "tests/goldens/v350-svg/place-dense.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-domains.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-domains.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-domains.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-thirteen.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-thirteen.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-thirteen.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-place-five.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-place-five.erd.json",
+    "svg": "tests/goldens/v350-svg/place-five.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-grid-detour.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-grid-detour.erd.json",
+    "svg": "tests/goldens/v350-svg/grid-detour.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-grid-ports.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-grid-ports.erd.json",
+    "svg": "tests/goldens/v350-svg/grid-ports.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-seven.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-seven.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-seven.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-fan-extra.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-fan-extra.erd.json",
+    "svg": "tests/goldens/v350-svg/fan-extra.erd.svg",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-grid-shared.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-grid-shared.erd.json",
+    "svg": "tests/goldens/v350-svg/grid-shared.erd.svg",
+    "card": "v350 C11"
+  },
+  {
     "name": "v350-3a8ea6.class",
     "type": "class",
     "input": "tests/fixtures/diagrams/v350-3a8ea6.class.json",

@@ -1,0 +1,205 @@
+1388 outcomes, 195 unreached
+## BranchLanes 8 of 131
+   44 F value < 0
+   164 T At(q, along) != At(turn, along)
+   164 T At(last, along) != At(port, along)
+   164 T At(p, axis) != At(q, axis)
+   164 T At(turn, axis) != At(last, axis)
+   171 T At(p, axis) != At(q, axis)
+   171 T At(peer, along) != At(p, along)
+   171 T At(port, along) != At(q, along)
+## DomainPlacement 1 of 55
+   101 F row < tags.Count
+## ErdLayout 6 of 99
+   185 T cells.Has(second)
+   185 B return false;
+   224 F outer.Y <= inner.Y + epsilon
+   460 F edge != fan.Extra
+   528 F double.IsFinite(from.Y)
+   529 F double.IsFinite(to.Y)
+## ErdRenderer 3 of 64
+   65 T pairs is null
+   72 T cells is null
+   72 B return selected;
+## ErdRouting 10 of 217
+   309 T !IsHorizontalSide(toSide)
+   309 T fromSide == toSide
+   1074 T Coord(path[^3], axis) != lane
+   1074 B continue;
+   1101 T relation == peer.Relation
+   1104 F trunk.Entity.Id == id
+   1150 F x >= peer.X + PORT_INSET
+   1150 F x <= peer.X + peer.Width - PORT_INSET
+   1176 F nextWidth <= width + 3 * LANE_STEP
+   1179 F trial is not null
+## ErdValidation 1 of 44
+   966 F offerFixes
+## FanGrid 2 of 172
+   36 T fixedWidth == 0
+   140 T from == to
+## GridCrossings 19 of 169
+   53 T points.Count < 2
+   53 B return null;
+   85 T !edges.All(canMove)
+   85 B continue;
+   116 T !canMove(left)
+   116 T !canMove(right)
+   116 B continue;
+   129 F canMove(edge)
+   160 T edge.Str("fromSide") == "auto"
+   160 F !edge["toSide"].Truthy()
+   160 T edge.Str("toSide") == "auto"
+   160 F edge.Str("toSide") == "auto"
+   165 F !RoutingGeometry.HasAuthoredRouteGeometry(edge)
+   166 F !box.Source["pos"].Truthy()
+   166 F double.IsInteger(row)
+   166 F double.IsFinite(col)
+   174 T !CanReplanGridRoutes(relationships, boxes)
+   174 B return plan;
+   199 F retry is not null
+## GridPlacement 145 of 437
+   50 F boxes.Count is > 0 and <= MAX_GRID_BANDS * MAX_GRID_BANDS
+   52 F !RoutingGeometry.HasAuthoredRouteGeometry(WithoutEmptyVia(edge))
+   63 F double.IsInteger(value)
+   65 F Integer(box, "col")
+   66 T issue.Evidence["verifiedRepair"].Truthy()
+   84 F next?.AutomaticGridFits() != true
+   86 B return null;
+   87 T double.IsPositiveInfinity(fewest)
+   87 F double.IsPositiveInfinity(fewest)
+   87 B return next;
+   89 T routes.Bends <= previous.Bends
+   89 F routes.Bends <= previous.Bends
+   89 T routes.MaxBends <= previous.MaxBends
+   89 F routes.MaxBends <= previous.MaxBends
+   94 T retry is not null
+   94 T double.IsPositiveInfinity(fewest)
+   94 F double.IsPositiveInfinity(fewest)
+   98 T alternate is not null
+   98 F alternate is not null
+   98 B return alternate;
+   95 B { var alternate = TryAlternate(retry); retry = null; if (alternate is not null) return alt
+   125 F link.From != link.To
+   202 T !children.Has(to)
+   202 F !children.Has(to)
+   202 B children.Set(to, []);
+   200 T generalization
+   201 B { if (!children.Has(to)) children.Set(to, []); children.Get(to)!.Add(from); }
+   211 T clusterHubs
+   211 T degree[link.From] >= HUB_DEGREE
+   211 F degree[link.From] >= HUB_DEGREE
+   211 T degree[link.To] >= HUB_DEGREE
+   211 F degree[link.To] >= HUB_DEGREE
+   215 T clusterHubs
+   216 T clusterHubs
+   270 T busy[l]
+   270 B cost += 2 * stepCost * distance;
+   278 T dy == 0
+   278 F dy == 0
+   278 T dy > 0
+   278 F dy > 0
+   278 T general
+   278 B cost += (dy > 0 ? 110 + dy * 18 : dy == 0 ? sameRowPenalty : 0) + across * 1.5;
+   295 B { first = Math.Min(y[child], first); last = Math.Max(y[child], last); sum += x[child]; }
+   304 T cost >= cutoff
+   304 B return cost;
+   366 T free > step
+   366 F free > step
+   375 T Held(order[a], step)
+   375 F Held(order[a], step)
+   375 B continue;
+   378 T order[a] == order[b]
+   378 F order[a] == order[b]
+   378 T Held(order[b], step)
+   378 F Held(order[b], step)
+   378 B continue;
+   382 T next < value - 0.0001
+   382 F next < value - 0.0001
+   382 B (left, right, value) = (a, b, next);
+   385 T left < 0
+   385 F left < 0
+   385 B break;
+   386 T i >= 0
+   386 F i >= 0
+   386 B freeAt[i] = step + 3;
+   386 B if (i >= 0) freeAt[i] = step + 3;
+   388 T value < lowest
+   388 F value < lowest
+   389 B { lowest = value; best = order.ToList(); }
+   404 T relationships.Count < count
+   404 F relationships.Count < count
+   404 T !GridCrossings.CanSearchGrid(count, relationships.Count)
+   404 F !GridCrossings.CanSearchGrid(count, relationships.Count)
+   404 B return null;
+   406 B degree[box.Id] = default;
+   407 T degree.Count != count
+   407 F degree.Count != count
+   407 B return null;
+   411 T from == to
+   411 F from == to
+   411 T !degree.ContainsKey(from)
+   411 F !degree.ContainsKey(from)
+   411 T !degree.ContainsKey(to)
+   411 F !degree.ContainsKey(to)
+   411 B return null;
+   409 B { var (from, to) = (edge.Str("from")!, edge.Str("to")!); if (from == to || !degree.Contain
+   419 T degree[edge.Str("from")!].Total >= HUB_DEGREE
+   419 F degree[edge.Str("from")!].Total >= HUB_DEGREE
+   419 T degree[edge.Str("to")!].Total >= HUB_DEGREE
+   419 F degree[edge.Str("to")!].Total >= HUB_DEGREE
+   418 T columns <= 3
+   418 F columns <= 3
+   418 T !relationships.Any(edge => degree[edge.Str("from")!].Total >= HUB_DEGREE && degree[edge.St
+   418 F !relationships.Any(edge => degree[edge.Str("from")!].Total >= HUB_DEGREE && degree[edge.St
+   418 T clusterHubs
+   418 F clusterHubs
+   419 B return null;
+   426 T right.Total != left.Total
+   426 F right.Total != left.Total
+   426 B return right.Total - left.Total;
+   427 T right.Outgoing != left.Outgoing
+   427 F right.Outgoing != left.Outgoing
+   427 B return right.Outgoing - left.Outgoing;
+   428 T b.Height != a.Height
+   428 F b.Height != a.Height
+   431 T a.From != b.From
+   431 F a.From != b.From
+   432 T clusterHubs
+   432 F clusterHubs
+   440 T link.Generalization
+   440 F link.Generalization
+   440 T cells[link.From].Row <= cells[link.To].Row
+   440 F cells[link.From].Row <= cells[link.To].Row
+   440 T links.Any(link => link.Generalization && cells[link.From].Row <= cells[link.To].Row)
+   440 F links.Any(link => link.Generalization && cells[link.From].Row <= cells[link.To].Row)
+   440 B return null;
+   451 F !generalization
+   452 T !children.Has(to)
+   452 F !children.Has(to)
+   452 B children.Set(to, []);
+   458 T group.Count < 2
+   458 F group.Count < 2
+   458 T group[0].Row <= cell.Row
+   458 F group[0].Row <= cell.Row
+   458 T !group.All(c => c.Row == group[0].Row)
+   458 F !group.All(c => c.Row == group[0].Row)
+   458 B continue;
+   460 T c != cell
+   460 F c != cell
+   460 T c.Row == cell.Row
+   460 F c.Row == cell.Row
+   461 T Math.Floor(c.Col) <= Math.Ceiling(centre)
+   461 F Math.Floor(c.Col) <= Math.Ceiling(centre)
+   461 T Math.Ceiling(c.Col) >= Math.Floor(centre)
+   461 F Math.Ceiling(c.Col) >= Math.Floor(centre)
+   460 T Math.Abs(centre - cell.Col) == 0.5
+   460 F Math.Abs(centre - cell.Col) == 0.5
+   460 T !cells.Any(c => c != cell && c.Row == cell.Row && Math.Floor(c.Col) <= Math.Ceiling(centre
+   460 F !cells.Any(c => c != cell && c.Row == cell.Row && Math.Floor(c.Col) <= Math.Ceiling(centre
+   461 B cell.Col = centre;
+   585 T link.Generalization
+   585 T cells[link.From].Row <= cells[link.To].Row
+   585 F cells[link.From].Row <= cells[link.To].Row
+   590 T a.Inverted != b.Inverted
+   602 F labelGap is not null
+   603 F !links.Any(link => link.Generalization)

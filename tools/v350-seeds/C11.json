@@ -1542,5 +1542,3453 @@
     }
    ]
   }
+ },
+ {
+  "type": "erd",
+  "name": "place-pairs",
+  "source": "random search; erd/grid-placement.mjs: seven tables without cells",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "roles",
+     "label": "roles",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "refunds",
+     "label": "refunds",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "warehouses",
+     "label": "warehouses",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "plans",
+     "label": "plans",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "stock_levels",
+     "label": "stock_levels",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "permissions",
+     "label": "permissions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ],
+     "tag": "Billing",
+     "change": "modified"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "sessions",
+     "to": "roles",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true,
+     "change": "modified"
+    },
+    {
+     "from": "refunds",
+     "to": "roles",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "warehouses",
+     "to": "refunds",
+     "label": "owns",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "change": "modified"
+    },
+    {
+     "from": "plans",
+     "to": "roles",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "stock_levels",
+     "to": "warehouses",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "permissions",
+     "to": "sessions",
+     "label": "belongs to",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "place-ring",
+  "source": "random search; erd/grid-placement.mjs and erd/erd-routing.mjs: a ring of seven tables",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "comments",
+     "label": "comments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "tasks",
+     "label": "tasks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "webhooks",
+     "label": "webhooks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "permissions",
+     "label": "permissions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "warehouses",
+     "label": "warehouses",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "task_tags",
+     "label": "task_tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "task_tags",
+     "to": "comments",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "task_tags",
+     "to": "tasks",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": true
+    },
+    {
+     "from": "task_tags",
+     "to": "sessions",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "task_tags",
+     "to": "webhooks",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "task_tags",
+     "to": "permissions",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "task_tags",
+     "to": "warehouses",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "webhooks",
+     "to": "comments",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "grid-crossing",
+  "source": "random search; architecture/grid-crossings.mjs: a crossing on an authored grid",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "invoices",
+     "label": "invoices",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "roles",
+     "label": "roles",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "payments",
+     "label": "payments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "projects",
+     "label": "projects",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "row": 3,
+     "col": 0
+    },
+    {
+     "id": "attachments",
+     "label": "attachments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "team_members",
+     "label": "team_members",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "row": 2,
+     "col": 1
+    },
+    {
+     "id": "refunds",
+     "label": "refunds",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 3,
+     "col": 1
+    }
+   ],
+   "relationships": [
+    {
+     "from": "invoices",
+     "to": "sessions",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "roles",
+     "to": "attachments",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "team_members",
+     "to": "payments",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "projects",
+     "to": "refunds",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "variant": "dashed"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "place-six",
+  "source": "random search; erd/grid-placement.mjs: six tables",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "refunds",
+     "label": "refunds",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "attachments",
+     "label": "attachments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ]
+    },
+    {
+     "id": "regions",
+     "label": "regions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      }
+     ]
+    },
+    {
+     "id": "teams",
+     "label": "teams",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "customers",
+     "label": "customers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "sessions",
+     "to": "refunds",
+     "label": "refers to",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": true
+    },
+    {
+     "from": "attachments",
+     "to": "sessions",
+     "label": "places",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "regions",
+     "to": "sessions",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "sessions",
+     "to": "teams",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "customers",
+     "to": "sessions",
+     "label": "has",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-five",
+  "source": "random search; erd/fan-grid.mjs: a hub with an extra relationship",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "notifications",
+     "label": "notifications",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "tasks",
+     "label": "tasks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "team_members",
+     "label": "team_members",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "order_items",
+     "label": "order_items",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales",
+     "width": 160
+    },
+    {
+     "id": "plans",
+     "label": "plans",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Identity and access management"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "notifications",
+     "to": "order_items",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "variant": "security"
+    },
+    {
+     "from": "tasks",
+     "to": "order_items",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "team_members",
+     "to": "order_items",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "plans",
+     "to": "order_items",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "tasks",
+     "to": "plans",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-captions",
+  "source": "random search; erd/fan-grid.mjs and erd/erd-layout.mjs: a hub beside a domain caption",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "team_members",
+     "label": "team_members",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "permissions",
+     "label": "permissions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "addresses",
+     "label": "addresses",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "teams",
+     "label": "teams",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "coupons",
+     "label": "coupons",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "team_members",
+     "to": "permissions",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "team_members",
+     "to": "addresses",
+     "label": "owns",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "team_members",
+     "to": "teams",
+     "label": "assigned to the responsible team",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true,
+     "variant": "security"
+    },
+    {
+     "from": "team_members",
+     "to": "coupons",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "addresses",
+     "to": "teams",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "place-two",
+  "source": "random search; erd/grid-placement.mjs: two tables",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "tags",
+     "label": "tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      }
+     ]
+    },
+    {
+     "id": "webhooks",
+     "label": "webhooks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "tags",
+     "to": "webhooks",
+     "label": "refers to",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "branch-domains",
+  "source": "random search; erd/branch-lanes.mjs and erd/domain-placement.mjs",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "attachments",
+     "label": "attachments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "plans",
+     "label": "plans",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "tag": "Identity and access management"
+    },
+    {
+     "id": "notifications",
+     "label": "notifications",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "coupons",
+     "label": "coupons",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "payments",
+     "label": "payments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "regions",
+     "label": "regions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "plans",
+     "to": "attachments",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "attachments",
+     "to": "notifications",
+     "label": "places",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "coupons",
+     "to": "attachments",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "attachments",
+     "to": "payments",
+     "label": "belongs to",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "attachments",
+     "to": "regions",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "plans",
+     "to": "payments",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": false
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "domains-flowed",
+  "source": "upstream test suite; erd/domain-placement.mjs#flowDomainTops: seventeen tables without relationships",
+  "reach": "data-node-id=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Inventory",
+    "locale": "en",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "table0",
+     "label": "Table 0",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table1",
+     "label": "Table 1",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table2",
+     "label": "Table 2",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table3",
+     "label": "Table 3",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table4",
+     "label": "Table 4",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table5",
+     "label": "Table 5",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table6",
+     "label": "Table 6",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table7",
+     "label": "Table 7",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table8",
+     "label": "Table 8",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table9",
+     "label": "Table 9",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table10",
+     "label": "Table 10",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table11",
+     "label": "Table 11",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table12",
+     "label": "Table 12",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table13",
+     "label": "Table 13",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table14",
+     "label": "Table 14",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table15",
+     "label": "Table 15",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "table16",
+     "label": "Table 16",
+     "tag": "Inventory",
+     "attributes": [
+      {
+       "name": "field0",
+       "type": "int"
+      },
+      {
+       "name": "field1",
+       "type": "int"
+      },
+      {
+       "name": "field2",
+       "type": "int"
+      },
+      {
+       "name": "field3",
+       "type": "int"
+      },
+      {
+       "name": "field4",
+       "type": "int"
+      }
+     ]
+    }
+   ],
+   "relationships": []
+  }
+ },
+ {
+  "type": "erd",
+  "name": "place-dense",
+  "source": "random search; erd/grid-placement.mjs: more relationships than tables",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "suppliers",
+     "label": "suppliers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "team_members",
+     "label": "team_members",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      }
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "settings",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ]
+    },
+    {
+     "id": "invoices",
+     "label": "invoices",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "products",
+     "label": "products",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "audit_log",
+     "label": "audit_log",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      }
+     ]
+    },
+    {
+     "id": "stock_levels",
+     "label": "stock_levels",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "settings",
+     "to": "suppliers",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "settings",
+     "to": "team_members",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "invoices",
+     "to": "team_members",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "products",
+     "to": "suppliers",
+     "label": "ships from",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": true,
+     "width": 3
+    },
+    {
+     "from": "products",
+     "to": "team_members",
+     "label": "billed by",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    },
+    {
+     "from": "audit_log",
+     "to": "suppliers",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "audit_log",
+     "to": "team_members",
+     "label": "assigned to the responsible team",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "stock_levels",
+     "to": "suppliers",
+     "label": "refers to",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "variant": "security"
+    },
+    {
+     "from": "stock_levels",
+     "to": "team_members",
+     "label": "owns",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "suppliers",
+     "to": "team_members",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    }
+   ],
+   "layout": {
+    "mode": "grid",
+    "gapY": 120
+   }
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-domains",
+  "source": "random search; erd/domain-placement.mjs and erd/fan-grid.mjs",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "payments",
+     "label": "payments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "order_items",
+     "label": "order_items",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "coupons",
+     "label": "coupons",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "events",
+     "label": "events",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "audit_log",
+     "label": "audit_log",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "tag": "Billing"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "audit_log",
+     "to": "payments",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "order_items",
+     "to": "audit_log",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "coupons",
+     "to": "audit_log",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "audit_log",
+     "to": "events",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "payments",
+     "to": "order_items",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    }
+   ],
+   "layout": {
+    "mode": "grid",
+    "entityW": 260
+   }
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-thirteen",
+  "source": "random search; erd/erd-layout.mjs: a hub with twelve tables",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "teams",
+     "label": "teams",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "customers",
+     "label": "customers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "tags",
+     "label": "tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "webhooks",
+     "label": "webhooks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "subscriptions",
+     "label": "subscriptions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "attachments",
+     "label": "attachments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "projects",
+     "label": "projects",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "order_items",
+     "label": "order_items",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "invoices",
+     "label": "invoices",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "events",
+     "label": "events",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "task_tags",
+     "label": "task_tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "comments",
+     "label": "comments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "comments",
+     "to": "teams",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "variant": "security"
+    },
+    {
+     "from": "comments",
+     "to": "customers",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "comments",
+     "to": "tags",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "comments",
+     "to": "webhooks",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "comments",
+     "to": "subscriptions",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "comments",
+     "to": "attachments",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "comments",
+     "to": "sessions",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "comments",
+     "to": "projects",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "comments",
+     "to": "order_items",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "comments",
+     "to": "invoices",
+     "label": "billed by",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "variant": "dashed",
+     "identifying": false
+    },
+    {
+     "from": "comments",
+     "to": "events",
+     "label": "has",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "comments",
+     "to": "task_tags",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true
+    },
+    {
+     "from": "teams",
+     "to": "tags",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": false
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "domain-unplaced",
+  "source": "random search; erd/erd-layout.mjs: partly placed tables in a domain",
+  "reach": "erd/domain-not-drawn",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "attachments",
+     "label": "attachments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "subscriptions",
+     "label": "subscriptions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      }
+     ],
+     "tag": "Sales"
+    },
+    {
+     "id": "suppliers",
+     "label": "suppliers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "subscriptions",
+     "to": "attachments",
+     "label": "ships from",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "fromSide": "left"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "unplaced-repeated",
+  "source": "random search; erd/erd-routing.mjs: unplaced tables",
+  "reach": "layout/constraint",
+  "fails": true,
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "subscriptions",
+     "label": "subscriptions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ]
+    },
+    {
+     "id": "teams",
+     "label": "teams",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "shipments",
+     "to": "subscriptions",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "subscriptions",
+     "to": "teams",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "shipments",
+     "to": "subscriptions",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "place-five",
+  "source": "random search; erd/grid-placement.mjs: five tables with a cycle",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "audit_log",
+     "label": "audit_log",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "shipments",
+     "label": "shipments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ]
+    },
+    {
+     "id": "payments",
+     "label": "payments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      }
+     ]
+    },
+    {
+     "id": "settings",
+     "label": "settings",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      }
+     ]
+    },
+    {
+     "id": "order_items",
+     "label": "order_items",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "amount",
+       "type": "numeric(12,2)"
+      }
+     ]
+    }
+   ],
+   "relationships": [
+    {
+     "from": "audit_log",
+     "to": "payments",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "settings",
+     "to": "audit_log",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    },
+    {
+     "from": "order_items",
+     "to": "payments",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "order_items",
+     "to": "audit_log",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "settings",
+     "to": "payments",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    },
+    {
+     "from": "audit_log",
+     "to": "shipments",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "grid-detour",
+  "source": "random search; architecture/grid-crossings.mjs: three relationships on an authored grid",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+   },
+   "entities": [
+    {
+     "id": "shipments",
+     "label": "shipments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "task_tags",
+     "label": "task_tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "projects",
+     "label": "projects",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "row": 2,
+     "col": 0
+    },
+    {
+     "id": "events",
+     "label": "events",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "orders",
+     "label": "orders",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "row": 1,
+     "col": 1
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "row": 2,
+     "col": 1
+    }
+   ],
+   "relationships": [
+    {
+     "from": "orders",
+     "to": "shipments",
+     "fromCardinality": "one",
+     "toCardinality": "many"
+    },
+    {
+     "from": "events",
+     "to": "task_tags",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "projects",
+     "to": "sessions",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "grid-ports",
+  "source": "random search; architecture/grid-crossings.mjs: four tables on an authored grid",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html"
+   },
+   "entities": [
+    {
+     "id": "permissions",
+     "label": "permissions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      }
+     ],
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "notifications",
+     "label": "notifications",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      },
+      {
+       "name": "quantity",
+       "type": "int"
+      }
+     ],
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "payments",
+     "label": "payments",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "external_reference_number",
+       "type": "varchar(64)"
+      },
+      {
+       "name": "status",
+       "type": "varchar(20)"
+      },
+      {
+       "name": "is_active",
+       "type": "bool"
+      }
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "plans",
+     "label": "plans",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "created_at",
+       "type": "timestamptz"
+      }
+     ],
+     "row": 1,
+     "col": 1
+    }
+   ],
+   "relationships": [
+    {
+     "from": "permissions",
+     "to": "notifications",
+     "label": "assigned to the responsible team",
+     "fromCardinality": "many",
+     "toCardinality": "many"
+    },
+    {
+     "from": "notifications",
+     "to": "payments",
+     "label": "places",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "payments",
+     "to": "plans",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "plans",
+     "to": "permissions",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "identifying": true,
+     "variant": "security"
+    }
+   ],
+   "layout": {
+    "mode": "grid",
+    "gapX": 80,
+    "gapY": 44
+   }
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-seven",
+  "source": "random search; erd/fan-grid.mjs: two rows of peers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "refunds",
+     "label": "refunds",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "Identity and access management"
+    },
+    {
+     "id": "tags",
+     "label": "tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ]
+    },
+    {
+     "id": "projects",
+     "label": "projects",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "order_items",
+     "label": "order_items",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "External partner integrations"
+    },
+    {
+     "id": "teams",
+     "label": "teams",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "suppliers",
+     "label": "suppliers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "permissions",
+     "label": "permissions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Sales"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "refunds",
+     "to": "tags",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true
+    },
+    {
+     "from": "refunds",
+     "to": "projects",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "refunds",
+     "to": "order_items",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "refunds",
+     "to": "teams",
+     "label": "belongs to",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true
+    },
+    {
+     "from": "refunds",
+     "to": "suppliers",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "identifying": false
+    },
+    {
+     "from": "refunds",
+     "to": "permissions",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false
+    }
+   ],
+   "layout": {
+    "mode": "grid",
+    "entityW": 200
+   }
+  }
+ },
+ {
+  "type": "erd",
+  "name": "fan-extra",
+  "source": "random search; erd/fan-grid.mjs: an extra relationship between peers",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "audit_log",
+     "label": "audit_log",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ]
+    },
+    {
+     "id": "projects",
+     "label": "projects",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      }
+     ],
+     "tag": "Billing"
+    },
+    {
+     "id": "suppliers",
+     "label": "suppliers",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "addresses",
+     "label": "addresses",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "Order fulfilment and returns"
+    },
+    {
+     "id": "coupons",
+     "label": "coupons",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      },
+      {
+       "name": "on",
+       "type": "bool"
+      }
+     ],
+     "tag": "Identity and access management"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "audit_log",
+     "to": "coupons",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": false
+    },
+    {
+     "from": "coupons",
+     "to": "projects",
+     "fromCardinality": "one",
+     "toCardinality": "one",
+     "toOptional": true
+    },
+    {
+     "from": "coupons",
+     "to": "suppliers",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "addresses",
+     "to": "coupons",
+     "fromCardinality": "many",
+     "toCardinality": "one",
+     "variant": "dashed",
+     "identifying": false
+    },
+    {
+     "from": "audit_log",
+     "to": "projects",
+     "fromCardinality": "many",
+     "toCardinality": "many",
+     "toOptional": true,
+     "identifying": true
+    }
+   ]
+  }
+ },
+ {
+  "type": "erd",
+  "name": "grid-shared",
+  "source": "random search; architecture/grid-crossings.mjs: shared ports",
+  "reach": "data-edge-from=",
+  "doc": {
+   "schema_version": 1,
+   "diagram_type": "erd",
+   "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+   },
+   "entities": [
+    {
+     "id": "task_tags",
+     "label": "task_tags",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "name",
+       "type": "text"
+      }
+     ],
+     "row": 0,
+     "col": 0
+    },
+    {
+     "id": "sessions",
+     "label": "sessions",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      },
+      {
+       "name": "status",
+       "type": "text"
+      }
+     ],
+     "row": 1,
+     "col": 0
+    },
+    {
+     "id": "tasks",
+     "label": "tasks",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      }
+     ],
+     "row": 0,
+     "col": 1
+    },
+    {
+     "id": "invoices",
+     "label": "invoices",
+     "attributes": [
+      {
+       "name": "id",
+       "type": "uuid",
+       "key": "pk"
+      },
+      {
+       "name": "note",
+       "type": "text"
+      },
+      {
+       "name": "qty",
+       "type": "int"
+      }
+     ],
+     "row": 1,
+     "col": 1
+    }
+   ],
+   "relationships": [
+    {
+     "from": "invoices",
+     "to": "task_tags",
+     "label": "places",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "identifying": false
+    },
+    {
+     "from": "tasks",
+     "to": "sessions",
+     "fromCardinality": "many",
+     "toCardinality": "one"
+    },
+    {
+     "from": "tasks",
+     "to": "sessions",
+     "fromCardinality": "one",
+     "toCardinality": "one"
+    },
+    {
+     "from": "sessions",
+     "to": "invoices",
+     "fromCardinality": "one",
+     "toCardinality": "many",
+     "toOptional": true
+    }
+   ]
+  }
  }
 ]

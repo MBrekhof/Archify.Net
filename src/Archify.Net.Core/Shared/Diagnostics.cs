@@ -166,6 +166,14 @@ public sealed class DiagnosticSink
             return Diagnostic.Normalize(entry ?? new Diagnostic(code, Severity.Error, message, subject ?? new JsonObject(), new JsonObject(), [], null));
         }).ToList();
         enrichDiagnostics?.Invoke(diagnostics);
+        // Known deviation: upstream keeps the copy recorded before the enrichment, so a repair verified for a composition error
+        // never reaches the JSON receipt (docs/deviations.md).
+        foreach (var diagnostic in diagnostics.Where(diagnostic => recordingSuppressionDepth == 0 && diagnostic.Evidence.ContainsKey("verifiedRepair")))
+        {
+            var normalized = Diagnostic.Normalize(diagnostic);
+            var index = recorded.FindIndex(entry => DiagnosticKey(entry) == DiagnosticKey(normalized));
+            if (index >= 0) recorded[index] = normalized;
+        }
         return ThrowDiagnosticError($"{prefix}:\n- {string.Join("\n- ", messages)}", diagnostics);
     }
 

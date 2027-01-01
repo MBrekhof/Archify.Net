@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// erd/erd-layout.mjs at v3.3.5: measure, place and size the scene. The module's shared locals are the compiler's fields; its
+// erd/erd-layout.mjs at v3.5.0: measure, place and size the scene. The module's shared locals are the compiler's fields; its
 // closures that later modules read are members.
 sealed partial class ErdCompiler
 {
@@ -143,12 +143,14 @@ sealed partial class ErdCompiler
         return minimumFont;
     }
 
-    // ---- Relationship labels (:187-222) --------------------------------------------
+    // ---- Relationship labels -------------------------------------------------------
     const double RELATIONSHIP_LABEL_FONT = 9;
     const double RELATIONSHIP_LABEL_ADVANCE = 0.62;
     static double RelationshipLabelWidth(string? label, JsonObject? relationship) =>
         Math.Max(30, Utils.TextUnits(label) * RELATIONSHIP_LABEL_FONT * RELATIONSHIP_LABEL_ADVANCE + 10) + ChangeMarks.ChangeEdgeLabelExtraWidth(relationship);
-    const double LABEL_GLYPH_CLEARANCE = 24 + 4;
+    const double LABEL_GLYPH_CLEARANCE = MARKER_GLYPH_WIDTH + 4;
+    static double LabelGap(JsonObject edge) =>
+        edge["label"].Truthy() ? Math.Ceiling(RelationshipLabelWidth(edge.Str("label"), edge) + LABEL_GLYPH_CLEARANCE * 2) : 0;
 
     // ---- Domain bands (:236-372) ---------------------------------------------------
     const double DOMAIN_PAD_X = 12;
@@ -170,11 +172,19 @@ sealed partial class ErdCompiler
     static string CellKey(Box entity) => $"{N(entity.Source.Num("row") ?? double.NaN)}:{N(entity.Source.Num("col") ?? double.NaN)}";
 
     // Every cell of the members' bounding box holds one of them.
-    static bool GridRunIsContiguous(List<Box> members)
+    bool GridRunIsContiguous(List<Box> members)
     {
         var cells = new JsSet<string>();
         foreach (var entity in members) cells.Add(CellKey(entity));
         if (cells.Count != members.Count) return false;
+        // A table that spans both columns of a flowed domain fills two cells.
+        var spanning = flow ? members.Where(entity => entity.Source.Num("span") == 2).ToList() : [];
+        foreach (var entity in spanning)
+        {
+            var second = $"{N(entity.Source.Num("row")!.Value)}:1";
+            if (cells.Has(second)) return false;
+            cells.Add(second);
+        }
         double minCol = double.PositiveInfinity, maxCol = double.NegativeInfinity, minRow = double.PositiveInfinity, maxRow = double.NegativeInfinity;
         foreach (var entity in members)
         {
@@ -183,7 +193,9 @@ sealed partial class ErdCompiler
             minCol = Math.Min(minCol, col); maxCol = Math.Max(maxCol, col);
             minRow = Math.Min(minRow, row); maxRow = Math.Max(maxRow, row);
         }
-        return cells.Count == (maxCol - minCol + 1) * (maxRow - minRow + 1);
+        if (spanning.Count > 0) { minCol = Math.Min(minCol, 1); maxCol = Math.Max(maxCol, 1); }
+        var spans = fan is not null && minCol != maxCol ? members.Count(member => fan.Spans.Contains(member.Source.Num("row")!.Value)) : 0;
+        return cells.Count + spans == (maxCol - minCol + 1) * (maxRow - minRow + 1);
     }
 
     static Rect DomainBandBox(List<Box> members)
@@ -202,10 +214,16 @@ sealed partial class ErdCompiler
     static Pt DomainBandCaption(Rect box) => new(box.X + 10, box.Y + 13);
 
     static Rect DomainCaptionRect(Rect box, string tag) =>
-        new(DomainBandCaption(box).X - 2, box.Y - 7, Math.Ceiling(Utils.TextUnits(tag) * (DOMAIN_CAPTION_FONT * NodeTextFit.WidthFactor + 0.8) + 14), 15);
+        new(DomainBandCaption(box).X - 2, box.Y - 7, DomainCaptionWidth(tag), 15);
 
-    static bool RectContains(Rect outer, Rect inner) =>
-        inner.X >= outer.X && inner.Y >= outer.Y && inner.X + inner.Width <= outer.X + outer.Width && inner.Y + inner.Height <= outer.Y + outer.Height;
+    static double DomainCaptionWidth(string? tag) => Math.Ceiling(Utils.TextUnits(tag) * (DOMAIN_CAPTION_FONT * NodeTextFit.WidthFactor + 0.8) + 14);
+
+    static bool RectContains(Rect outer, Rect inner)
+    {
+        const double epsilon = 1e-9;
+        return outer.X <= inner.X + epsilon && outer.Y <= inner.Y + epsilon
+            && outer.X + outer.Width + epsilon >= inner.X + inner.Width && outer.Y + outer.Height + epsilon >= inner.Y + inner.Height;
+    }
 
     string HueClassOf(string? tag) => $"er-hue-{(Truthy(tag) && domainHue.Has(tag!) ? domainHue.Get(tag!) : "database")}";
 
@@ -227,7 +245,7 @@ sealed partial class ErdCompiler
     }
 
     // ---- Cardinality (:383-498) ----------------------------------------------------
-    const double MARKER_GLYPH_WIDTH = 24;
+    const double MARKER_GLYPH_WIDTH = ErdGrid.MARKER_GLYPH_WIDTH;
     const double MARKER_TOE_X = 22;
     const double MARKER_APEX_X = 8;
     const double MARKER_CIRCLE_X = 3.5;
@@ -393,15 +411,64 @@ sealed partial class ErdCompiler
     // The scene's canvas as upstream's evidence prints it: the authored array itself, or the automatic one.
     JsonNode ViewBoxJson(double[] canvas) => meta["viewBox"] is JsonArray authored ? authored.DeepClone() : new JsonArray(canvas[0], canvas[1]);
 
-    // ---- Measure and place (:143-234) ----------------------------------------------
+    // ---- Measure and place ---------------------------------------------------------
+    static GridEntity MeasureEntity(JsonObject entity, ErGrid? grid, bool growRows, FanLayout? hubOf = null)
+    {
+        var width = ErdGrid.ResolvedEntityWidth(GridEntity.From(entity, 0), grid);
+        if (growRows && !entity.ContainsKey("width"))
+        {
+            var widestRow = entity["attributes"].AsArrayOrEmpty().Aggregate(0d, (max, attribute) => Math.Max(max, RowTextWidth(attribute)));
+            width = Math.Max(width, Math.Ceiling(widestRow + RowInsets(entity)));
+            if (hubOf is not null)
+            {
+                width = Math.Max(width, 2 * PORT_INSET + (hubOf.PortCount - 1) * (2 * GLYPH_HALF_HEIGHT + 1));
+                if (hubOf.BesideCaption > 0)
+                {
+                    var inset = DomainCaptionWidth(entity.Str("tag")) + GLYPH_HALF_HEIGHT;
+                    width = Math.Max(width, 2 * inset + (hubOf.BesideCaption - 1) * ERD_PORT_SPACING);
+                }
+            }
+        }
+        return GridEntity.From(entity, ErdGrid.EntityHeight(entity, grid ?? ErdGrid.DefaultErGrid), width);
+    }
+
+    static bool HasEntityW(JsonObject er) => er["layout"] is JsonObject authored && authored.ContainsKey("entityW");
+
+    // createErdLayout's `placements`: what a diagram without any position is measured for. Its grid owns every coordinate.
+    static List<List<PlacedCell>> Placements(JsonObject er, IReadOnlyList<JsonObject> tables, IReadOnlyList<JsonObject> relationships)
+    {
+        var grid = ErdGrid.ErGridLayout(er) ?? ErdGrid.DefaultErGrid;
+        var measured = tables.Select(table => MeasureEntity(table, grid, !HasEntityW(er))).ToList();
+        return GridPlacement.PlacementCandidates(
+            [.. measured.Select((table, index) => new GridItem(S(table.Id), table.Width!.Value, table.Height, tables[index].Str("tag")))],
+            relationships, grid, RELATIONSHIP_LABEL_FONT, RELATIONSHIP_LABEL_FONT, LabelGap);
+    }
+
     // Each gap between two neighbouring columns widens just enough for its widest label to clear both glyphs, when the grid
     // owns every coordinate.
     JsMap<double, double>? LabelColumnGaps()
     {
         if (!autoGridGeometry) return null;
+        if (fan is not null)
+        {
+            // The innermost lanes carry the farthest peers. Leave room for a label between either table and the nearest lane
+            // on its side.
+            var reach = Js.MaxOf(relationships.Select(LabelGap), 2 * MARKER_GLYPH_WIDTH + 2);
+            var channel = 2 * reach + (fan.PortCount - 1) * ERD_PORT_SPACING;
+            if (fan.Partner?.Str("id") is { } partnerId)
+            {
+                var direct = relationships.First(edge => edge != fan.Extra && (edge.Str("from") == partnerId || edge.Str("to") == partnerId));
+                var hub = measuredEntities.First(table => table.Id == fan.Hub.Str("id"));
+                channel = Math.Max(channel, hub.Width!.Value + 2 * LabelGap(direct));
+            }
+            var single = new JsMap<double, double>();
+            single.Set(0, channel);
+            return single;
+        }
         var byId = new JsMap<string, JsonObject>();
         foreach (var entity in rawEntities) byId.Set(S(entity.Str("id")), entity);
         var gaps = new JsMap<double, double>();
+        var tracks = new JsMap<double, int>();
         foreach (var relationship in relationships)
         {
             if (!relationship["label"].Truthy()) continue;
@@ -411,9 +478,11 @@ sealed partial class ErdCompiler
             var toCol = to?.Num("col");
             if (!IsInteger(fromCol) || !IsInteger(toCol) || Math.Abs(fromCol!.Value - toCol!.Value) != 1) continue;
             var gap = Math.Min(fromCol.Value, toCol.Value);
-            var demand = Math.Ceiling(RelationshipLabelWidth(relationship.Str("label"), relationship) + LABEL_GLYPH_CLEARANCE * 2);
-            gaps.Set(gap, Math.Max(gaps.Get(gap), demand));   // `gaps.get(gap) || 0`: a missing key reads 0
+            // Offset rows need independent tracks for bent, labelled links.
+            if (flow && from!.Num("row") != to!.Num("row")) tracks.Set(gap, tracks.Get(gap) + 1);
+            gaps.Set(gap, Math.Max(gaps.Get(gap), LabelGap(relationship)));   // `gaps.get(gap) || 0`: a missing key reads 0
         }
+        foreach (var (gap, count) in tracks.Entries) gaps.Set(gap, gaps.Get(gap) + (count - 1) * ERD_PORT_SPACING);
         return gaps.Count > 0 ? gaps : null;
     }
 
@@ -421,10 +490,18 @@ sealed partial class ErdCompiler
     JsMap<string, Box> PlaceEntities(List<GridEntity> tables, Bands? placedBands)
     {
         var placed = new JsMap<string, Box>();
+        bool Spans(int index) => rawEntities[index].Num("span") == 2;
+        var tops = flow
+            ? DomainPlacement.FlowDomainTops([.. tables.Select((table, index) => (S(table.Id), rawEntities[index].Str("tag"),
+                new PlacedCell(table.Row!.Value, table.Col!.Value, Spans(index)), table.Height))], grid!)
+            : null;
         for (var index = 0; index < tables.Count; index++)
         {
             var entity = tables[index];
-            var (x, y) = ErdGrid.ResolveEntityPos(entity, grid, placedBands);
+            // An automatic spanning row has one cell covering both columns: reuse the midpoint calculation of a half column.
+            var centered = (flow && Spans(index)) || (fan is not null && (fan.Spans.Contains(entity.Row!.Value) || fan.Hub.Str("id") == entity.Id));
+            var (x, y) = ErdGrid.ResolveEntityPos(centered ? entity with { Col = 0.5 } : entity, grid, placedBands);
+            if (tops is not null) y = tops.Get(S(entity.Id));
             placed.Set(S(entity.Id), new Box { Id = S(entity.Id), Source = rawEntities[index], X = x, Y = y, Width = entity.Width!.Value, Height = entity.Height });
         }
         return placed;
@@ -445,8 +522,11 @@ sealed partial class ErdCompiler
         return clone;
     }
 
+    // A geometry pin can disable automatic placement, also in a repair probe. Keep unplaced tables for validation, but never
+    // route through NaN.
     bool RenderableRelationship(JsonObject relationship) =>
-        EntityOf(relationship.Str("from")) is not null && EntityOf(relationship.Str("to")) is not null;
+        EntityOf(relationship.Str("from")) is { } from && double.IsFinite(from.X) && double.IsFinite(from.Y)
+        && EntityOf(relationship.Str("to")) is { } to && double.IsFinite(to.X) && double.IsFinite(to.Y);
 
     Box? EntityOf(string? id) => id is null ? null : entities.Get(id);
 
@@ -478,22 +558,35 @@ sealed partial class ErdCompiler
     readonly ErdScene scene;
     readonly double[] viewBox;
     // render-erd.mjs's `relationshipPlan`, read late by the svg and validation stages.
-    readonly ErdPlan relationshipPlan;
+    ErdPlan relationshipPlan;
+    // The cells of an automatic placement, one per table, or null.
+    readonly IReadOnlyList<PlacedCell>? cells;
+    readonly FanLayout? fan;
+    readonly bool flow;
 
-    // compileErd (render-erd.mjs:11-35): createErdLayout's module body, then the relationship plan.
-    public ErdCompiler(RenderContext ctx, bool discoverFixes = true)
+    // compileErd for one placement: createErdLayout's module body, then the relationship plan. `Compile` chooses the placement.
+    ErdCompiler(RenderContext ctx, List<JsonObject> relationships, bool discoverFixes, IReadOnlyList<PlacedCell>? cells = null,
+        FanLayout? fan = null, bool flow = false)
     {
         this.ctx = ctx;
         this.discoverFixes = discoverFixes;
+        this.relationships = relationships;
+        this.cells = cells;
+        this.fan = fan;
+        this.flow = flow;
         er = ctx.Diagram;
         meta = ctx.Meta!;
         locale = meta.Str("locale");
         qualityProfile = ctx.Options.Quality?.Name() ?? (Truthy(meta.Str("quality_profile")) ? meta.Str("quality_profile") : null);
         showcaseQuality = qualityProfile == "showcase";
-        grid = ErdGrid.ErGridLayout(er);
+        grid = ErdGrid.ErGridLayout(er) ?? (cells is not null ? ErdGrid.DefaultErGrid : null);
+        // A direct link between adjacent peers needs room for two glyphs.
+        if (fan?.Extra is not null && !(er["layout"] is JsonObject authored && authored.ContainsKey("gapY")))
+            grid = grid! with { GapY = Math.Max(grid.GapY, 2 * MARKER_GLYPH_WIDTH + 8) };
         metrics = grid ?? ErdGrid.DefaultErGrid;
-        rawEntities = er["entities"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
-        relationships = er["relationships"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+        var tables = TablesOf(er);
+        // `{ ...entity, ...cells?.[index] }`
+        rawEntities = cells is null ? tables : [.. tables.Select((table, index) => WithCell(table, cells[index]))];
 
         // Widening a table moves grid columns and route endpoints; leave them alone when coordinates are pinned.
         gridOwnsGeometry = grid is not null
@@ -504,18 +597,8 @@ sealed partial class ErdCompiler
                 || relationship.ContainsKey("channelX") || relationship.ContainsKey("channelY"));
         autoGridGeometry = gridOwnsGeometry && meta["viewBox"] is not JsonArray;
 
-        var entityWAuthored = er["layout"] is JsonObject authoredLayout && authoredLayout.ContainsKey("entityW");
-        measuredEntities = rawEntities.Select(entity =>
-        {
-            var baseWidth = ErdGrid.ResolvedEntityWidth(GridEntity.From(entity, 0), grid);
-            var width = baseWidth;
-            if (autoGridGeometry && !entityWAuthored && !entity.ContainsKey("width"))
-            {
-                var widestRow = entity["attributes"].AsArrayOrEmpty().Aggregate(0d, (max, attribute) => Math.Max(max, RowTextWidth(attribute)));
-                width = Math.Max(baseWidth, Math.Ceiling(widestRow + RowInsets(entity)));
-            }
-            return GridEntity.From(entity, ErdGrid.EntityHeight(entity, metrics), width);
-        }).ToList();
+        var growRows = autoGridGeometry && !HasEntityW(er);
+        measuredEntities = rawEntities.Select((entity, index) => MeasureEntity(entity, grid, growRows, tables[index] == fan?.Hub ? fan : null)).ToList();
         bands = grid is not null ? ErdGrid.BandedLayout(measuredEntities, grid, LabelColumnGaps()) : null;
         entities = PlaceEntities(measuredEntities, bands);
 
@@ -551,9 +634,9 @@ sealed partial class ErdCompiler
             foreach (var (tag, members) in byTag.Entries)
             {
                 var gridPlaced = members.All(PlacedByGrid);
-                var cells = new JsSet<string>();
-                foreach (var entity in members) cells.Add(CellKey(entity));
-                var sharedCell = gridPlaced && cells.Count != members.Count;
+                var ownCells = new JsSet<string>();
+                foreach (var entity in members) ownCells.Add(CellKey(entity));
+                var sharedCell = gridPlaced && ownCells.Count != members.Count;
                 unlabelableDomains.Add(new UnlabelableDomain(tag, members, sharedCell ? "shared-cell" : gridPlaced ? "scattered" : "no-grid",
                     members.Where(entity => !PlacedByGrid(entity)).Select(entity => entity.Id).ToList()));
             }
@@ -614,7 +697,18 @@ sealed partial class ErdCompiler
         scene = LayoutScene(measuredEntities, bands, entities, domainGroups);
         viewBox = scene.ViewBox;
 
-        relationshipPlan = BuildRelationshipPlan(scene);
+        relationshipPlan = BuildRelationshipPlan(scene, fan?.ReservedSides);
+    }
+
+    static List<JsonObject> TablesOf(JsonObject er) => er["entities"].AsArrayOrEmpty().Select(node => (JsonObject)node!).ToList();
+
+    static JsonObject WithCell(JsonObject table, PlacedCell cell)
+    {
+        var placed = (JsonObject)table.DeepClone();
+        placed["row"] = cell.Row;
+        placed["col"] = cell.Col;
+        if (cell.Spans) placed["span"] = 2d;
+        return placed;
     }
 
     // ---- Small JS readings -----------------------------------------------------------

@@ -2,16 +2,19 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// erd/erd-routing.mjs at v3.3.5. The relationship plan is a value: selectRelationshipPlan, selectDepthOrder and
+// erd/erd-routing.mjs at v3.5.0. The relationship plan is a value: selectRelationshipPlan, selectDepthOrder and
 // shortenCrossingApproach build up to four of them over the same scene and keep one.
 sealed partial class ErdCompiler
 {
     const double LANE_STEP = 12;
-    // A cardinality glyph is 14 units tall, so two relationships leaving one table side sit at least this far apart.
-    const double ERD_PORT_SPACING = 24;
-    const double PORT_INSET = 16;
-    const double GLYPH_HALF_HEIGHT = 10;
+    const double ERD_PORT_SPACING = ErdGrid.ERD_PORT_SPACING;
+    const double PORT_INSET = ErdGrid.PORT_INSET;
+    const double GLYPH_HALF_HEIGHT = ErdGrid.GLYPH_HALF_HEIGHT;
     static readonly double[] TRUNK_OFFSETS = [16, 22, 12, 28];
+    // Automatic placement and the second crossing pass need room for the cardinality glyph, its rounded approach and a lane
+    // per hub.
+    const double TRUNK_START = MARKER_GLYPH_WIDTH + 6;
+    static readonly double[] SPREAD_OFFSETS = [TRUNK_START, TRUNK_START + LANE_STEP, TRUNK_START + 2 * LANE_STEP, MARKER_GLYPH_WIDTH, 18];
     const double TRUNK_SNAP = LANE_STEP;
     const double TRUNK_BRIDGE = ERD_PORT_SPACING + 8;
     const double TRUNK_CAP = 10;
@@ -90,36 +93,6 @@ sealed partial class ErdCompiler
         var to = relationship.Str("to") is { } toId ? tables.Get(toId) : null;
         if (from is null || to is null) return null;
         return endpoint == "source" ? Geometry.LegacyDefaultFromSide(from, to) : Geometry.LegacyDefaultToSide(from, to);
-    }
-
-    // The closer peer takes the port toward its row or column when two peers align; peers that do not align keep the
-    // primary order.
-    static Func<JsonObject, string, string, double?> DepthOrderedPorts(JsMap<string, Box> tables)
-    {
-        JsMap<double, double> Ranks(Func<Box, double> axis)
-        {
-            var unique = new JsSet<double>();
-            foreach (var table in tables.Values) unique.Add(axis(table));
-            var coordinates = unique.ToList();
-            Js.Sort(coordinates, (a, b) => a - b);
-            var ranks = new JsMap<double, double>();
-            for (var rank = 0; rank < coordinates.Count; rank++) ranks.Set(coordinates[rank], rank);
-            return ranks;
-        }
-        var cx = Ranks(table => table.Cx);
-        var cy = Ranks(table => table.Cy);
-        return (relationship, endpoint, side) =>
-        {
-            var table = tables.Get(S(endpoint == "source" ? relationship.Str("from") : relationship.Str("to")))!;
-            var peer = tables.Get(S(endpoint == "source" ? relationship.Str("to") : relationship.Str("from")))!;
-            var horizontal = IsHorizontalSide(side);
-            Func<Box, double> along = horizontal ? box => box.Cy : box => box.Cx;
-            Func<Box, double> depth = horizontal ? box => box.Cx : box => box.Cy;
-            var (alongRanks, depthRanks) = horizontal ? (cy, cx) : (cx, cy);
-            var position = alongRanks.Get(along(peer));
-            var separation = Math.Abs(depthRanks.Get(depth(peer)) - depthRanks.Get(depth(table)));
-            return position * (2 * tables.Count) - JsSign(along(peer) - along(table)) * separation;
-        };
     }
 
     static Rect SegmentBox(double x, double y, double otherX, double otherY, double gap = 0) =>
@@ -283,14 +256,16 @@ sealed partial class ErdCompiler
             ? $"i{N(entity.Source.Num("row")!.Value)},{N(entity.Source.Num("col")!.Value)}"
             : $"p{N(Js.Round(Js.Or(entity.X, 0)))},{N(Js.Round(Js.Or(entity.Y, 0)))}";
 
-    ErdPlan PlanRelationships(ErdScene current, OuterRoutes? outer = null, Func<JsonObject, string, string, double?>? portOrderFor = null)
+    ErdPlan PlanRelationships(ErdScene current, OuterRoutes? outer = null, Func<JsonObject, string, string, double?>? portOrderFor = null,
+        JsMap<JsonObject, Sides>? reservedSides = null, bool spread = false, bool fanned = false)
     {
+        var automaticCells = cells is not null;
         var tables = current.Entities;
         var outerRoutes = outer?.Routes ?? new JsMap<JsonObject, OuterRail>();
         // Read by preferredCandidates, which first runs at the first pathFor: both are filled before it.
         JsMap<JsonObject, double> laneOffsets = null!;
         JsMap<JsonObject, TrunkGroup> trunkAssignments = null!;
-        var router = Routing.CreateRouter(tables, relationships, new RouterOptions(
+        var router = Routing.CreateRouter(tables, relationships.Where(RenderableRelationship).ToList(), new RouterOptions(
             SideFor: (relationship, endpoint) => outerRoutes.Get(relationship)?.Side ?? LegacySide(relationship, endpoint, tables),
             PortOrderFor: portOrderFor,
             PreferredCandidates: context =>
@@ -311,7 +286,8 @@ sealed partial class ErdCompiler
             CrossingFreeGridFirst: true,
             ComponentGapPx: 10,
             // A 6-unit corner radius plus the 8-unit micro-segment floor.
-            MinimumTerminalSegmentPx: 14));
+            MinimumTerminalSegmentPx: 14,
+            ReservedSides: reservedSides));
         if (outer is not null)
         {
             foreach (var (relationship, endpoints) in outer.ReservedPorts.Entries)
@@ -320,26 +296,48 @@ sealed partial class ErdCompiler
                 router.Ports.Set(relationship, new SpreadPorts { From = endpoints.From ?? existing?.From, To = endpoints.To ?? existing?.To });
             }
         }
+        // Tables in an automatic row share a top edge. A tall table can meet its shorter neighbour on the latter's centreline,
+        // even when the two centres exceed the shared router's near-alignment limit.
+        if (automaticCells && !fanned)
+        {
+            foreach (var edge in relationships)
+            {
+                if (router.Ports.Has(edge) || !RelationshipAutoRouted(edge)) continue;
+                var (from, to) = (tables.Get(edge.Str("from")!)!, tables.Get(edge.Str("to")!)!);
+                if (from.Y != to.Y || Math.Abs(ColOf(from, "col") - ColOf(to, "col")) != 1 || from.Cy == to.Cy) continue;
+                var (fromSide, toSide) = router.InferredSides(edge);
+                if (!IsHorizontalSide(fromSide) || !IsHorizontalSide(toSide) || fromSide == toSide) continue;
+                var y = Math.Min(from.Cy, to.Cy);
+                router.Ports.Set(edge, new SpreadPorts { From = new(SideAnchor(from, fromSide).X, y), To = new(SideAnchor(to, toSide).X, y) });
+            }
+        }
+        if (fanned) ClearFanCaptions(current, router.Ports, router.InferredSides);
         laneOffsets = PlanLaneOffsets(router.InferredSides, tables);
-        trunkAssignments = PlanTrunkAssignments(router.InferredSides, router.Ports, tables);
+        trunkAssignments = PlanTrunkAssignments(router.InferredSides, router.Ports, tables, spread || automaticCells);
+        return FinishPlan(current, router.PathFor, router.InferredSides, router.ConnectionEndpointSide, trunkAssignments);
+    }
+
+    ErdPlan FinishPlan(ErdScene current, Func<JsonObject, RoutedPath> pathFor, Func<JsonObject, Sides> inferredSides,
+        Func<JsonObject, string, string> connectionEndpointSide, JsMap<JsonObject, TrunkGroup> trunkAssignments)
+    {
         var trunkRunCache = new JsMap<JsonObject, List<TrunkRun>>();
         List<TrunkRun> TrunkRunsFor(JsonObject relationship)
         {
             if (!trunkRunCache.Has(relationship))
-                trunkRunCache.Set(relationship, RelationshipTrunkRuns(relationship, trunkAssignments, router.PathFor, router.ConnectionEndpointSide));
+                trunkRunCache.Set(relationship, RelationshipTrunkRuns(relationship, trunkAssignments, pathFor, connectionEndpointSide));
             return trunkRunCache.Get(relationship)!;
         }
         var collapsedRoutes = new JsSet<JsonObject>();
         foreach (var relationship in relationships)
-            if (RenderableRelationship(relationship) && router.PathFor(relationship).Points.Count < 2) collapsedRoutes.Add(relationship);
+            if (RenderableRelationship(relationship) && pathFor(relationship).Points.Count < 2) collapsedRoutes.Add(relationship);
         // Bundled labels default to the source stub so they don't annotate the bus.
         Pt DefaultLabelPoint(JsonObject relationship) => trunkAssignments.Has(relationship)
-            ? Geometry.LabelPoint(relationship, router.PathFor(relationship).Points, relationship.Num("labelSegment") ?? 0)
-            : Geometry.LabelPoint(relationship, router.PathFor(relationship).Points);
-        var resolvedLabelPoints = PlaceRelationshipLabels(router.PathFor, router.ConnectionEndpointSide, TrunkRunsFor, DefaultLabelPoint, collapsedRoutes, current);
+            ? Geometry.LabelPoint(relationship, pathFor(relationship).Points, relationship.Num("labelSegment") ?? 0)
+            : Geometry.LabelPoint(relationship, pathFor(relationship).Points);
+        var resolvedLabelPoints = PlaceRelationshipLabels(pathFor, connectionEndpointSide, TrunkRunsFor, DefaultLabelPoint, collapsedRoutes, current);
         Pt? ErLabelPoint(JsonObject relationship) => collapsedRoutes.Has(relationship) ? null
             : resolvedLabelPoints.Has(relationship) ? resolvedLabelPoints.Get(relationship) : DefaultLabelPoint(relationship);
-        return new ErdPlan(router.PathFor, router.InferredSides, router.ConnectionEndpointSide, trunkAssignments, TrunkRunsFor,
+        return new ErdPlan(pathFor, inferredSides, connectionEndpointSide, trunkAssignments, TrunkRunsFor,
             resolvedLabelPoints, ErLabelPoint, collapsedRoutes);
     }
 
@@ -387,7 +385,8 @@ sealed partial class ErdCompiler
     }
 
     // ---- Bundled fan-in / fan-out trunks (:302-428) --------------------------------
-    JsMap<JsonObject, TrunkGroup> PlanTrunkAssignments(Func<JsonObject, Sides> inferredSides, JsMap<JsonObject, SpreadPorts> ports, JsMap<string, Box> tables)
+    JsMap<JsonObject, TrunkGroup> PlanTrunkAssignments(Func<JsonObject, Sides> inferredSides, JsMap<JsonObject, SpreadPorts> ports, JsMap<string, Box> tables,
+        bool spread)
     {
         var trunkGroups = new List<TrunkGroup>();
         var trunkAssignments = new JsMap<JsonObject, TrunkGroup>();
@@ -437,8 +436,8 @@ sealed partial class ErdCompiler
             double lowest = double.PositiveInfinity, highest = double.NegativeInfinity;
             foreach (var relationship in group.Members)
             {
-                var spread = ports.Get(relationship);
-                var port = group.Role == "in" ? spread?.To : spread?.From;
+                var ends = ports.Get(relationship);
+                var port = group.Role == "in" ? ends?.To : ends?.From;
                 var coordinate = Coord(port ?? SideAnchor(group.Entity, group.Side), portAxis);
                 lowest = Math.Min(lowest, coordinate);
                 highest = Math.Max(highest, coordinate);
@@ -456,16 +455,16 @@ sealed partial class ErdCompiler
                 ? (group.Side == "left" ? group.Entity.X : group.Entity.X + group.Entity.Width)
                 : (group.Side == "top" ? group.Entity.Y : group.Entity.Y + group.Entity.Height);
             var outward = group.Side is "left" or "top" ? -1 : 1;
-            foreach (var offset in TRUNK_OFFSETS)
+            foreach (var offset in spread ? SPREAD_OFFSETS : TRUNK_OFFSETS)
             {
                 var candidate = @base + outward * offset;
                 if (!ClearsSpan(candidate)) continue;
-                var near = chosenLines.FirstOrDefault(line => line.Axis == group.Axis
+                var near = spread ? null : chosenLines.FirstOrDefault(line => line.Axis == group.Axis
                     && line.StyleKey == group.StyleKey
                     && Math.Abs(line.Coordinate - candidate) < TRUNK_SNAP);
                 if (near is not null && !ClearsSpan(near.Coordinate)) continue;
                 var clashing = chosenLines.Any(line => line.Axis == group.Axis
-                    && line.StyleKey != group.StyleKey
+                    && (spread || line.StyleKey != group.StyleKey)
                     && Math.Abs(line.Coordinate - candidate) < TRUNK_SNAP);
                 if (clashing) continue;
                 group.Coordinate = near is not null ? near.Coordinate : candidate;
@@ -1035,7 +1034,7 @@ sealed partial class ErdCompiler
             new[] { "fromSide", "toSide", "labelDx", "labelDy", "labelSegment" }.Any(relationship.ContainsKey))) return baseline;
         var routable = Routable();
         if (!HasCrossingAtAlignedPorts(baseline, routable, current.Entities)) return baseline;
-        var candidate = SelectRelationshipPlan(current, DepthOrderedPorts(current.Entities));
+        var candidate = SelectRelationshipPlan(current, GridCrossings.DepthOrderedPorts(current.Entities));
         if (candidate.CollapsedRoutes.Count > 0) return baseline;
         var before = Budget(baseline, routable);
         var after = Budget(candidate, routable);
@@ -1047,10 +1046,169 @@ sealed partial class ErdCompiler
         return candidate;
     }
 
-    ErdPlan BuildRelationshipPlan(ErdScene current)
+    // A branch whose last parallel run ends at a table face. `Path` runs towards that face.
+    sealed record Approach(JsonObject Relation, List<Pt> Path, double Lane, TrunkGroup? Trunk, Func<double, JsonObject, List<Pt>?> Move);
+
+    // Work on the chosen layout only: fixing an early grid can otherwise prevent the placement search from finding a much
+    // straighter one.
+    ErdPlan SeparateCrossedBranches(ErdPlan plan, ErdScene current)
     {
+        if (relationships.Count > 36 || !relationships.All(RenderableRelationship)) return plan;
+        var paths = new JsMap<JsonObject, RoutedPath>();
+        var faces = new JsMap<string, List<Approach>>();
+        RoutedPath PathFor(JsonObject edge) => paths.Get(edge) ?? plan.PathFor(edge);
+        void SetPath(JsonObject edge, List<Pt> points) => paths.Set(edge, new(Geometry.RoundedPath(points, 8), points));
+
+        foreach (var relation in relationships)
+        {
+            var points = plan.PathFor(relation).Points;
+            if (points.Count < 4) continue;
+            foreach (var end in new[] { "source", "target" })
+            {
+                var side = plan.ConnectionEndpointSide(relation, end);
+                var id = relation.Str(end == "source" ? "from" : "to");
+                var key = $"{id}:{side}";
+                var axis = IsHorizontalSide(side) ? 0 : 1;
+                var path = end == "source" ? points.AsEnumerable().Reverse().ToList() : points;
+                var lane = Coord(path[^2], axis);
+                if (Coord(path[^3], axis) != lane) continue;
+                var trunk = plan.TrunkAssignments.Get(relation);
+                var peers = faces.Get(key) ?? [];
+
+                // Keep the exact ports, directions and length. Only the final parallel run moves, leaving full room for both
+                // cardinality glyphs.
+                List<Pt>? Move(double offset, JsonObject partner)
+                {
+                    if (offset == lane) return points;
+                    foreach (var adjacent in new[] { path[^4], path[^1] })
+                    {
+                        var distance = offset - Coord(adjacent, axis);
+                        if ((lane - Coord(adjacent, axis)) * distance <= 0 || Math.Abs(distance) < MARKER_GLYPH_WIDTH) return null;
+                    }
+                    var next = path.ToList();
+                    foreach (var i in new[] { next.Count - 3, next.Count - 2 }) next[i] = axis == 0 ? next[i] with { X = offset } : next[i] with { Y = offset };
+                    // An occupied lane may carry several branches. Never lay a different stroke over it even when the two no
+                    // longer cross.
+                    List<Pt> run = [next[^3], next[^2]];
+                    if (relationships.Any(other => other != relation && other != partner
+                        && !(trunk is not null && trunk.Coordinate == offset && plan.TrunkAssignments.Get(other) == trunk)
+                        && RoutingGeometry.CloseParallelRuns(run, PathFor(other).Points, LANE_STEP).Any())) return null;
+                    if (end == "source") next.Reverse();
+                    return next;
+                }
+                foreach (var peer in peers)
+                {
+                    if (relation == peer.Relation || lane == peer.Lane || paths.Has(relation) || paths.Has(peer.Relation)) continue;
+                    var (a, b) = (SegmentsFor(path[^4..]), SegmentsFor(peer.Path[^4..]));
+                    if (!a.Any(p => b.Any(q => Geometry.ProperSegmentIntersection(p.Start, p.End, q.Start, q.End) is not null))) continue;
+                    var shared = trunk is not null && peer.Trunk == trunk && trunk.Entity.Id == id && trunk.Side == side;
+                    // Rejoin a shared trunk after a bypass. Otherwise try nesting the two lanes, or move just one branch past
+                    // the occupied lane.
+                    var step = JsSign(peer.Lane - lane) * LANE_STEP;
+                    (double Here, double There)[] slots = shared ? [(trunk!.Coordinate!.Value, trunk.Coordinate.Value)]
+                        : [(peer.Lane, lane), (peer.Lane + step, peer.Lane), (lane, lane - step)];
+                    foreach (var (here, there) in slots)
+                    {
+                        var left = Move(here, peer.Relation);
+                        var right = peer.Move(there, relation);
+                        if (left is null || right is null) continue;
+                        SetPath(relation, left);
+                        SetPath(peer.Relation, right);
+                        break;
+                    }
+                }
+                peers.Add(new(relation, path, lane, trunk, Move));
+                faces.Set(key, peers);
+            }
+        }
+        if (paths.Count == 0) return plan;
+        var candidate = FinishPlan(current, PathFor, plan.InferredSides, plan.ConnectionEndpointSide, plan.TrunkAssignments);
+        return PlanFits(candidate, current, rejectCrossings: true) ? candidate : plan;
+    }
+
+    // A long domain name can cover the top port of the first table. Shift both ends of an aligned link together to keep it
+    // straight.
+    void ClearFanCaptions(ErdScene current, JsMap<JsonObject, SpreadPorts> ports, Func<JsonObject, Sides> inferredSides)
+    {
+        foreach (var edge in relationships)
+        {
+            var (fromSide, toSide) = inferredSides(edge);
+            if (fromSide != "top" && toSide != "top") continue;
+            var atSource = fromSide == "top";
+            var table = current.Entities.Get(edge.Str(atSource ? "from" : "to")!)!;
+            var index = current.DomainGroups.FindIndex(group => group.Tag == table.Source.Str("tag"));
+            if (index < 0) continue;
+            var caption = current.DomainCaptions[index];
+            if (caption.Y + caption.Height < table.Y - MARKER_GLYPH_WIDTH) continue;
+            var x = caption.X + caption.Width + GLYPH_HALF_HEIGHT + 2;
+            var known = ports.Get(edge);
+            if (x <= ((atSource ? known?.From : known?.To)?.X ?? table.Cx) || x > table.X + table.Width - PORT_INSET) continue;
+            Pt here = new(x, table.Y);
+            var there = atSource ? known?.To : known?.From;
+            var peer = current.Entities.Get(edge.Str(atSource ? "to" : "from")!)!;
+            if ((atSource ? toSide : fromSide) == "bottom" && ColOf(peer, "col") == ColOf(table, "col")
+                && x >= peer.X + PORT_INSET && x <= peer.X + peer.Width - PORT_INSET) there = new Pt(x, peer.Y + peer.Height);
+            ports.Set(edge, atSource ? new SpreadPorts { From = here, To = there } : new SpreadPorts { From = there, To = here });
+        }
+    }
+
+    bool PlanFits(ErdPlan candidate, ErdScene current, bool rejectCrossings) =>
+        !RelationshipGeometryConflicts(candidate, relationships, current, rejectCrossings).Any()
+        && ProbeAccepts(candidate, current) && LegendFits(candidate, current);
+
+    ErdPlan BuildRelationshipPlan(ErdScene current, JsMap<JsonObject, Sides>? fanSides = null)
+    {
+        if (fanSides is not null)
+            return PlanRelationships(current, portOrderFor: GridCrossings.DepthOrderedPorts(current.Entities), reservedSides: fanSides, fanned: true);
         var plan = SelectRelationshipPlan(current);
         if (plan.CollapsedRoutes.Count > 0) return plan;
-        return ShortenCrossingApproach(SelectDepthOrder(plan, current), current);
+        var baseline = ShortenCrossingApproach(SelectDepthOrder(plan, current), current);
+        if (!autoGridGeometry || !relationships.All(RenderableRelationship)
+            || !GridCrossings.CanReplanGridRoutes(relationships, current.Entities)) return baseline;
+
+        var (width, height) = (current.ViewBox[0], current.ViewBox[1]);
+        ErdScene? CanvasFor(ErdPlan candidate)
+        {
+            var right = Js.MaxOf(relationships.SelectMany(edge => candidate.PathFor(edge).Points.Select(point => point.X + RelationshipStrokeWidth(edge) / 2)));
+            if (right <= width) return current;
+            // The rightmost branch can need another lane outside the margin.
+            var nextWidth = Math.Ceiling(right + 8);
+            return nextWidth <= width + 3 * LANE_STEP ? current with { ViewBox = [nextWidth, height] } : null;
+        }
+        bool SpreadFits(ErdPlan candidate, ErdScene? trial, bool rejectCrossings) =>
+            trial is not null && !BranchLanes.HasAmbiguousRuns(candidate.PathFor, relationships, MarkerStyleOf)
+            && (!showcaseQuality || DesktopReadability.MeetsDesktopReadabilityFloor(trial.ViewBox[0], trial.ViewBox[1],
+                MinimumErSourceTextPx(trial.Entities, trial.DomainGroups), READER_MINIMUM_TEXT_PX))
+            && PlanFits(candidate, trial, rejectCrossings);
+        ErdPlan Nest(ErdPlan candidate) =>
+            BranchLanes.NestBranchLanes(new(candidate.PathFor, candidate.ConnectionEndpointSide, candidate.InferredSides), relationships,
+                MarkerStyleOf, MARKER_GLYPH_WIDTH, LANE_STEP) is { } branches
+                ? FinishPlan(current, branches.PathFor, branches.InferredSides, branches.ConnectionEndpointSide, candidate.TrunkAssignments) : candidate;
+        OuterRoutes? outer = null;
+        var selected = GridCrossings.ResolveGridCrossings(baseline, relationships, current.Entities,
+            pointsFor: (candidate, edge) => candidate.PathFor(edge).Points,
+            accepts: (candidate, spread) => spread ? SpreadFits(candidate, CanvasFor(candidate), false) : PlanFits(candidate, current, false),
+            replan: sides => PlanRelationships(current, reservedSides: sides),
+            retry: sides =>
+            {
+                // Keep unrelated outer routes clear of intervening domain titles.
+                outer ??= OuterRowRoutes(current, null);
+                var clash = sides.Keys.Any(outer.ReservedPorts.Has);
+                return Nest(PlanRelationships(current, clash ? null : outer, reservedSides: sides, spread: true));
+            });
+        // A passing plan can still cross at a shared table or obscure a dash. A final branch-only change must clear every
+        // crossing in the scene.
+        var nested = Nest(selected);
+        if (!ReferenceEquals(nested, selected))
+        {
+            var trial = CanvasFor(nested);
+            if (SpreadFits(nested, trial, true))
+            {
+                current.ViewBox[0] = trial!.ViewBox[0];
+                return nested;
+            }
+        }
+        if (!ReferenceEquals(selected, baseline)) current.ViewBox[0] = CanvasFor(selected)!.ViewBox[0];
+        return selected;
     }
 }

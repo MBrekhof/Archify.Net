@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "notifications",
+      "label": "notifications",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "tasks",
+      "label": "tasks",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "team_members",
+      "label": "team_members",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "order_items",
+      "label": "order_items",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales",
+      "width": 160
+    },
+    {
+      "id": "plans",
+      "label": "plans",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Identity and access management"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "notifications",
+      "to": "order_items",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "variant": "security"
+    },
+    {
+      "from": "tasks",
+      "to": "order_items",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "from": "team_members",
+      "to": "order_items",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "from": "plans",
+      "to": "order_items",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "tasks",
+      "to": "plans",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    }
+  ]
+}

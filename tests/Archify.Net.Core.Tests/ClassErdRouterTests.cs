@@ -19,7 +19,7 @@ public class ClassErdRouterTests
     public static IEnumerable<object[]> Inputs() => Rows.Select(row => new object[] { row!["input"]!.GetValue<string>() });
 
     static readonly string[] ScalarOptions = ["componentGapPx", "compositionFloors", "crossingFreeGridFirst", "distinctAutomaticPorts",
-        "maxPortSpacing", "minimumPortSpacing", "minimumTerminalSegmentPx", "portOrderFor", "preferReadableRoutes"];
+        "maxPortSpacing", "minimumPortSpacing", "minimumTerminalSegmentPx", "portOrderFor", "preferReadableRoutes", "reservedSides"];
     static readonly string[] Callbacks = ["portOrderFor", "preferredCandidates", "sideFor"];
 
     [Theory, MemberData(nameof(Inputs))]
@@ -54,7 +54,10 @@ public class ClassErdRouterTests
         var log = record["log"]!.AsArray().Select(node => (JsonObject)node!).ToList();
         var at = 0;
 
-        JsonNode Conn(JsonObject conn) => new JsonObject { ["conn"] = connections.FindIndex(c => ReferenceEquals(c, conn)) };
+        // The ERD renderer gives the router only the relationships between placed tables, but asks it for the sides of the others
+        // too. The capture writes such a relationship out in full.
+        JsonNode Conn(JsonObject conn) => connections.FindIndex(c => ReferenceEquals(c, conn)) is >= 0 and var index
+            ? new JsonObject { ["conn"] = index } : conn.DeepClone();
         // The capture writes a non-finite number as `{ number: String(value) }` (an unplaced entity's NaN centre).
         static JsonNode Number(double value) => double.IsFinite(value) ? JsonValue.Create(value)
             : new JsonObject { ["number"] = double.IsNaN(value) ? "NaN" : value > 0 ? "Infinity" : "-Infinity" };
@@ -72,7 +75,14 @@ public class ClassErdRouterTests
             Assert.True(table.TryGetValue(id, out var value), $"{name}: the router asked {id}, which upstream never asked");
             return value;
         }
-        JsonObject Connection(JsonNode node) => connections[(int)node["conn"]!.D()];
+        JsonObject Connection(JsonNode node) => node["conn"] is { } index ? connections[(int)index.D()] : (JsonObject)node.DeepClone();
+        JsMap<JsonObject, Sides>? reservedSides = null;
+        if (options["reservedSides"] is { } reserved)
+        {
+            reservedSides = new();
+            foreach (var entry in reserved["map"]!.AsArray())
+                reservedSides.Set(Connection(entry![0]!), new(entry[1].Str("fromSide")!, entry[1].Str("toSide")!));
+        }
 
         var router = Routing.CreateRouter(components, connections, new RouterOptions(
             DistinctAutomaticPorts: options["distinctAutomaticPorts"]?.GetValue<bool>() ?? false,
@@ -83,6 +93,7 @@ public class ClassErdRouterTests
             CrossingFreeGridFirst: options["crossingFreeGridFirst"]?.GetValue<bool>() ?? false,
             ComponentGapPx: options["componentGapPx"]?.D() ?? 0,
             MinimumTerminalSegmentPx: options["minimumTerminalSegmentPx"]?.D() ?? 0,
+            ReservedSides: reservedSides,
             SideFor: callbacks.Contains("sideFor")
                 ? (conn, endpoint) => Lookup("sideFor", new JsonArray(Conn(conn), endpoint)) is JsonValue side && side.TryGetValue<string>(out var text) ? text : null
                 : null,

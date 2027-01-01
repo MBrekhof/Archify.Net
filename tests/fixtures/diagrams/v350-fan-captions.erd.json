@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+  },
+  "entities": [
+    {
+      "id": "team_members",
+      "label": "team_members",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "permissions",
+      "label": "permissions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "addresses",
+      "label": "addresses",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "teams",
+      "label": "teams",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    },
+    {
+      "id": "coupons",
+      "label": "coupons",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        }
+      ],
+      "tag": "Order fulfilment and returns"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "team_members",
+      "to": "permissions",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "team_members",
+      "to": "addresses",
+      "label": "owns",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "team_members",
+      "to": "teams",
+      "label": "assigned to the responsible team",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "variant": "security"
+    },
+    {
+      "from": "team_members",
+      "to": "coupons",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "addresses",
+      "to": "teams",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ]
+}

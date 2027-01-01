@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+  },
+  "entities": [
+    {
+      "id": "teams",
+      "label": "teams",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "customers",
+      "label": "customers",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "tags",
+      "label": "tags",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "webhooks",
+      "label": "webhooks",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "subscriptions",
+      "label": "subscriptions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "attachments",
+      "label": "attachments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "projects",
+      "label": "projects",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "order_items",
+      "label": "order_items",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "invoices",
+      "label": "invoices",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "task_tags",
+      "label": "task_tags",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "comments",
+      "label": "comments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "comments",
+      "to": "teams",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "variant": "security"
+    },
+    {
+      "from": "comments",
+      "to": "customers",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "comments",
+      "to": "tags",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "comments",
+      "to": "webhooks",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "comments",
+      "to": "subscriptions",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "comments",
+      "to": "attachments",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "comments",
+      "to": "sessions",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "comments",
+      "to": "projects",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "comments",
+      "to": "order_items",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "comments",
+      "to": "invoices",
+      "label": "billed by",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "variant": "dashed",
+      "identifying": false
+    },
+    {
+      "from": "comments",
+      "to": "events",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "comments",
+      "to": "task_tags",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true
+    },
+    {
+      "from": "teams",
+      "to": "tags",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false
+    }
+  ]
+}

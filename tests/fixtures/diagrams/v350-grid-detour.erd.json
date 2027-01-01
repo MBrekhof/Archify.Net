@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "standard"
+  },
+  "entities": [
+    {
+      "id": "shipments",
+      "label": "shipments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "task_tags",
+      "label": "task_tags",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "projects",
+      "label": "projects",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "events",
+      "label": "events",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "orders",
+      "label": "orders",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "on",
+          "type": "bool"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "row": 2,
+      "col": 1
+    }
+  ],
+  "relationships": [
+    {
+      "from": "orders",
+      "to": "shipments",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "events",
+      "to": "task_tags",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "projects",
+      "to": "sessions",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": true
+    }
+  ]
+}

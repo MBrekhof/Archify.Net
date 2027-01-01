@@ -494,6 +494,13 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   SVG otherwise equals Node's. Pinned by `ClassMarkerDefinitionTests` against Node's
   `tests/fixtures/diagrams/class-bus-change-marker.class.svg` and the `v335-c8-members.class` seed row (its known-deviation
   set, `KnownDeviationSvgs`). Upstream issue to follow.
+- *A verified repair for a composition error is missing from the JSON receipt (UPSTREAM-022, found in PORT-060 on v3.5.0):* a
+  showcase ERD on a hand-placed grid with a crossing is compiled again without its cells, and when that drawing fits, the
+  error gets the repair "use automatic placement for all entities". The composition check has recorded the error by then, and
+  `recordDiagnostic` keeps the first copy with the same code, message and subject, so the JSON receipt prints the error without
+  the repair (the text output has it). The port puts the repaired copy in the recorded one's place. Checked against a scratch
+  copy of upstream with the same change: 6,500 random ERDs give equal receipts. Pinned by
+  `ErdTests.Verified_grid_repair_reaches_the_receipt`. Upstream issue to follow.
 - *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
   `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
   relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind

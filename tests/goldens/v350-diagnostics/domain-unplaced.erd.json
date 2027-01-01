@@ -1,0 +1,110 @@
+[
+  {
+    "code": "erd/domain-not-drawn",
+    "severity": "error",
+    "message": "Domain \"Sales\" is named but cannot be drawn: \"attachments\", \"subscriptions\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "attachments",
+      "domain": "Sales",
+      "path": "/entities/0/tag"
+    },
+    "evidence": {
+      "domain": "Sales",
+      "entities": [
+        "attachments",
+        "subscriptions"
+      ],
+      "reason": "no-grid",
+      "offGrid": [
+        "attachments",
+        "subscriptions"
+      ]
+    },
+    "supportedFixes": [
+      "Give every domain member row/col cells.",
+      "Drop the tag to group nothing."
+    ]
+  },
+  {
+    "code": "erd/domain-not-drawn",
+    "severity": "error",
+    "message": "Domain \"Billing\" is named but cannot be drawn: \"suppliers\" have no grid cells, and a band is measured from them. Give every member row/col cells, or drop the tag.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "suppliers",
+      "domain": "Billing",
+      "path": "/entities/2/tag"
+    },
+    "evidence": {
+      "domain": "Billing",
+      "entities": [
+        "suppliers"
+      ],
+      "reason": "no-grid",
+      "offGrid": [
+        "suppliers"
+      ]
+    },
+    "supportedFixes": [
+      "Give every domain member row/col cells.",
+      "Drop the tag to group nothing."
+    ]
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"attachments\" needs pos [x,y] or a grid layout with row/col.",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"subscriptions\" needs pos [x,y] or a grid layout with row/col.",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "layout/constraint",
+    "severity": "error",
+    "message": "Entity \"suppliers\" needs pos [x,y] or a grid layout with row/col.",
+    "subject": {
+      "diagramType": "erd"
+    },
+    "evidence": {},
+    "supportedFixes": []
+  },
+  {
+    "code": "erd/attribute-text-capacity",
+    "severity": "error",
+    "message": "Entity \"suppliers\" attribute 5 \"external_reference_number\" needs 243px of text but only 186px is available — For this attribute row's text capacity, entities[2].width needs at least 297px. Preserve the attribute name, type and key roles and revalidate the layout.",
+    "subject": {
+      "diagramType": "erd",
+      "entityId": "suppliers",
+      "attributeIndex": 5,
+      "attributeName": "external_reference_number",
+      "path": "/entities/2/attributes/5"
+    },
+    "evidence": {
+      "entityWidth": 240,
+      "requiredEntityWidth": 297,
+      "combinedWidthFloor": 297,
+      "availableTextWidth": 186,
+      "requiredTextWidth": 242.3,
+      "paddingWidth": 24,
+      "keyColumnWidth": 30,
+      "nameFontSize": 11,
+      "typeFontSize": 10.5
+    },
+    "supportedFixes": [
+      "For this attribute row's text capacity, entities[2].width needs at least 297px. Preserve the attribute name, type and key roles and revalidate the layout."
+    ]
+  }
+]

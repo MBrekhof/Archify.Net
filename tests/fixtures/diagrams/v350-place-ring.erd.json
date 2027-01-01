@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "comments",
+      "label": "comments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "tasks",
+      "label": "tasks",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "webhooks",
+      "label": "webhooks",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "permissions",
+      "label": "permissions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "warehouses",
+      "label": "warehouses",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "task_tags",
+      "label": "task_tags",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "task_tags",
+      "to": "comments",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "task_tags",
+      "to": "tasks",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "from": "task_tags",
+      "to": "sessions",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "task_tags",
+      "to": "webhooks",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "task_tags",
+      "to": "permissions",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true,
+      "identifying": false
+    },
+    {
+      "from": "task_tags",
+      "to": "warehouses",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "webhooks",
+      "to": "comments",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false
+    }
+  ]
+}

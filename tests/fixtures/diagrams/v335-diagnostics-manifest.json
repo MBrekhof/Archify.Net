@@ -612,6 +612,20 @@
     "card": "v350 C11"
   },
   {
+    "name": "v350-domain-unplaced.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-domain-unplaced.erd.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/domain-unplaced.erd.json",
+    "card": "v350 C11"
+  },
+  {
+    "name": "v350-unplaced-repeated.erd",
+    "type": "erd",
+    "input": "tests/fixtures/diagrams/v350-unplaced-repeated.erd.json",
+    "diagnostics": "tests/goldens/v350-diagnostics/unplaced-repeated.erd.json",
+    "card": "v350 C11"
+  },
+  {
     "name": "v350-cf62bc.class",
     "type": "class",
     "input": "tests/fixtures/diagrams/v350-cf62bc.class.json",

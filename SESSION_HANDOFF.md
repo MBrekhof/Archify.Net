@@ -58,11 +58,13 @@ Updated 2026-12-31 (after PORT-057): **PORT-058 (C9: architecture `layout.mode: 
 
 Updated 2027-01-01 (after PORT-058): **PORT-059 (C10: architecture `auto` at showcase)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-059): **PORT-060 (C11: ERD)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-060 (C11: ERD) is next**, on `repin-350`. The cards C11, C13, C14, C17 and
+- **PORT-061 (C12: class) is next**, on `repin-350`. The cards C12, C13, C14, C17 and
   C19 do not depend on each other. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
@@ -71,7 +73,19 @@ Updated 2027-01-01 (after PORT-058): **PORT-059 (C10: architecture `auto` at sho
 - Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
-- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), and UPSTREAM-020 (to reproduce first).
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022
+  (reproduced; needs the go of Martin).
+
+## State: PORT-060 (2027-01-01)
+
+- **The branch is red by design: 1106 of 9416 tests** (without the Browser category). No test that was green turned red. The ERD
+  renderer is complete.
+- `ErdCompiler.Compile` is the entry: it places tables without cells and compiles several candidates. `new ErdCompiler` compiles one.
+- For PORT-061: `GridPlacement` (`CompactGridPlacement`, `ExploreSwaps`, `CentreParents`, the retry and fallback of `SelectGridPlan`) and
+  `GridCrossings` are ready for the class renderer. No test reaches the class-only parts yet; the implementation round compared them by eye.
+- **The port differs from upstream on purpose** for a showcase ERD with a crossing on a hand-placed grid: the receipt has the repair
+  "use automatic placement" (UPSTREAM-022). Class diagrams will have it too, so a comparison with Node needs a copy of upstream with the
+  same fix, or must leave that repair out.
 
 ## State: PORT-059 (2027-01-01)
 

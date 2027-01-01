@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html",
+    "quality_profile": "showcase"
+  },
+  "entities": [
+    {
+      "id": "attachments",
+      "label": "attachments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "label": "plans",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "status",
+          "type": "text"
+        },
+        {
+          "name": "qty",
+          "type": "int"
+        }
+      ],
+      "tag": "Identity and access management"
+    },
+    {
+      "id": "notifications",
+      "label": "notifications",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "coupons",
+      "label": "coupons",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "payments",
+      "label": "payments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "External partner integrations"
+    },
+    {
+      "id": "regions",
+      "label": "regions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        }
+      ],
+      "tag": "External partner integrations"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "plans",
+      "to": "attachments",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "attachments",
+      "to": "notifications",
+      "label": "places",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false
+    },
+    {
+      "from": "coupons",
+      "to": "attachments",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "attachments",
+      "to": "payments",
+      "label": "belongs to",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false
+    },
+    {
+      "from": "attachments",
+      "to": "regions",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "plans",
+      "to": "payments",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": false
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html"
+  },
+  "entities": [
+    {
+      "id": "permissions",
+      "label": "permissions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        }
+      ],
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "notifications",
+      "label": "notifications",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        }
+      ],
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "payments",
+      "label": "payments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        }
+      ],
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "plans",
+      "label": "plans",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "row": 1,
+      "col": 1
+    }
+  ],
+  "relationships": [
+    {
+      "from": "permissions",
+      "to": "notifications",
+      "label": "assigned to the responsible team",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "notifications",
+      "to": "payments",
+      "label": "places",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "payments",
+      "to": "plans",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "plans",
+      "to": "permissions",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "identifying": true,
+      "variant": "security"
+    }
+  ],
+  "layout": {
+    "mode": "grid",
+    "gapX": 80,
+    "gapY": 44
+  }
+}

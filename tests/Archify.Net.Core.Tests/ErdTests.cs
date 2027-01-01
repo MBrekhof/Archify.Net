@@ -70,6 +70,43 @@ public class ErdTests
         ParityTests.AssertReceipt(expected, ArchifyNet.Render(DiagramType.Erd, d));
     }
 
+    // Known deviation (docs/deviations.md, UPSTREAM-022): the repair that releases a hand-placed grid reaches the receipt. Following
+    // it gives a drawing without the crossing.
+    [Fact] public void Verified_grid_repair_reaches_the_receipt()
+    {
+        static JsonObject Table(string id, int row, int col) => new()
+        {
+            ["id"] = id, ["label"] = id, ["row"] = (double)row, ["col"] = (double)col,
+            ["attributes"] = new JsonArray(new JsonObject { ["name"] = "id", ["type"] = "int", ["key"] = "pk" }),
+        };
+        static JsonObject Relation(string from, string to) => new()
+        {
+            ["from"] = from, ["to"] = to, ["fromCardinality"] = "one", ["toCardinality"] = "many",
+        };
+        var er = new JsonObject
+        {
+            ["schema_version"] = 1d, ["diagram_type"] = "erd",
+            ["meta"] = new JsonObject { ["title"] = "Crossing", ["output"] = "c.html", ["quality_profile"] = "showcase" },
+            ["entities"] = new JsonArray(Table("customer", 0, 0), Table("order", 1, 0), Table("product", 2, 0),
+                Table("invoice", 0, 1), Table("payment", 1, 1), Table("stock", 2, 1)),
+            ["relationships"] = new JsonArray(Relation("customer", "stock"), Relation("order", "payment"), Relation("product", "invoice")),
+        };
+        var crossing = Assert.Single(ArchifyNet.Render(DiagramType.Erd, er.DeepClone().AsObject()).Diagnostics);
+        Assert.Equal("composition/proper-crossing", crossing.Code);
+        Assert.StartsWith("If every grid cell is flexible, use automatic placement for all entities.", crossing.SupportedFixes[0]);
+        var repair = crossing.Evidence["verifiedRepair"]!;
+        Assert.Equal("optional-grid-placement", repair["kind"]!.GetValue<string>());
+        foreach (var change in repair["changes"]!.AsArray())
+        {
+            Assert.Equal("remove", change!["op"]!.GetValue<string>());
+            var path = change["path"]!.GetValue<string>().Split('/');
+            Assert.True(er["entities"]![int.Parse(path[2])]!.AsObject().Remove(path[3]));
+        }
+        var repaired = ArchifyNet.Render(DiagramType.Erd, er);
+        Assert.Empty(repaired.Diagnostics);
+        Assert.NotEqual("", repaired.Html);
+    }
+
     // Review Focus 5 (P1): the Showcase option pins gateProfile for the four profile-taking gates, as ARCHIFY_QUALITY_PROFILE does.
     [Fact] public void Erd_quality_option_reaches_the_gates_like_the_env_var()
     {

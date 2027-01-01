@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html"
+  },
+  "entities": [
+    {
+      "id": "audit_log",
+      "label": "audit_log",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "shipments",
+      "label": "shipments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        }
+      ]
+    },
+    {
+      "id": "payments",
+      "label": "payments",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        }
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "settings",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "id": "order_items",
+      "label": "order_items",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "audit_log",
+      "to": "payments",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "settings",
+      "to": "audit_log",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "order_items",
+      "to": "payments",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "toOptional": true
+    },
+    {
+      "from": "order_items",
+      "to": "audit_log",
+      "fromCardinality": "one",
+      "toCardinality": "one"
+    },
+    {
+      "from": "settings",
+      "to": "payments",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "from": "audit_log",
+      "to": "shipments",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    }
+  ]
+}

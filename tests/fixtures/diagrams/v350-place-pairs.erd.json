@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Data model",
+    "output": "model.html"
+  },
+  "entities": [
+    {
+      "id": "roles",
+      "label": "roles",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "sessions",
+      "label": "sessions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "refunds",
+      "label": "refunds",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "warehouses",
+      "label": "warehouses",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "plans",
+      "label": "plans",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        },
+        {
+          "name": "is_active",
+          "type": "bool"
+        },
+        {
+          "name": "amount",
+          "type": "numeric(12,2)"
+        }
+      ],
+      "tag": "Billing"
+    },
+    {
+      "id": "stock_levels",
+      "label": "stock_levels",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "external_reference_number",
+          "type": "varchar(64)"
+        }
+      ],
+      "tag": "Sales"
+    },
+    {
+      "id": "permissions",
+      "label": "permissions",
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "note",
+          "type": "text"
+        },
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "status",
+          "type": "varchar(20)"
+        }
+      ],
+      "tag": "Billing",
+      "change": "modified"
+    }
+  ],
+  "relationships": [
+    {
+      "from": "sessions",
+      "to": "roles",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "toOptional": true,
+      "change": "modified"
+    },
+    {
+      "from": "refunds",
+      "to": "roles",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "from": "warehouses",
+      "to": "refunds",
+      "label": "owns",
+      "fromCardinality": "many",
+      "toCardinality": "many",
+      "change": "modified"
+    },
+    {
+      "from": "plans",
+      "to": "roles",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "stock_levels",
+      "to": "warehouses",
+      "fromCardinality": "many",
+      "toCardinality": "many"
+    },
+    {
+      "from": "permissions",
+      "to": "sessions",
+      "label": "belongs to",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true
+    }
+  ]
+}
