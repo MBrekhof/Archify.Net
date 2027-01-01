@@ -149,6 +149,66 @@ public sealed partial class LayoutReport(JsonObject report)
         return report;
     }
 
+    internal const string V2Contract = "archify-layout/v2";
+
+    // The edge id of a v2 report: a repeated id gets `#1`, `#2`, …
+    internal static string EdgeId(Dictionary<string, int> counts, string baseId)
+    {
+        var seen = counts.GetValueOrDefault(baseId);
+        counts[baseId] = seen + 1;
+        return seen == 0 ? baseId : $"{baseId}#{Js.Num(seen)}";
+    }
+
+    // layoutReportToV2 for its one caller, the workflow receipt: nodes and edges without labels, no groups, and labels that are
+    // placed by their text anchor. `labelEdges` holds the edge index of each label.
+    internal static JsonObject WorkflowV2(JsonObject report, int[] labelEdges)
+    {
+        // Match workflow-layout.mjs (EDGE_LABEL_ASCENT=10, EDGE_LABEL_HEIGHT=14) and wrapped-lines.mjs.
+        const double ascent = 10, lineHeight = 14;
+        var labels = report["labels"].AsArrayOrEmpty().OfType<JsonObject>().Zip(labelEdges)
+            .Where(pair => ((string[])["x", "y", "width", "height"]).All(key => pair.First.Num(key) is { } value && double.IsFinite(value)))
+            .ToDictionary(pair => pair.Second, pair => pair.First);
+        var nodes = new JsonArray();
+        foreach (var (index, source) in report["nodes"].AsArrayOrEmpty().OfType<JsonObject>().Index())
+        {
+            var id = source["id"] is { } given ? Js.String(given) : $"node-{Js.Num(index)}";
+            var node = new JsonObject { ["id"] = id, ["external_id"] = id, ["kind"] = source["lane"].Truthy() ? "lane-node" : "node", ["label"] = id };
+            foreach (var key in (string[])["x", "y", "width", "height"]) if (source.Num(key) is { } value && double.IsFinite(value)) node[key] = value;
+            if (IsInteger(source.Num("col"))) node["col"] = source.Num("col");
+            nodes.Add(node);
+        }
+        var counts = new Dictionary<string, int>(StringComparer.Ordinal);   // lookup only
+        var edges = new JsonArray();
+        foreach (var (index, source) in report["edges"].AsArrayOrEmpty().OfType<JsonObject>().Index())
+        {
+            var (from, to) = (Js.String(source["from"]), Js.String(source["to"]));
+            var authoredId = source["id"] is { } given && Js.String(given) is { Length: > 0 } text ? text : null;
+            var id = EdgeId(counts, authoredId ?? $"{from}->{to}");
+            var edge = new JsonObject { ["id"] = id, ["external_id"] = authoredId ?? id, ["from"] = from, ["to"] = to, ["variant"] = "default" };
+            var label = labels.GetValueOrDefault(index);
+            if (label is not null) edge["label"] = Js.String(label["label"]);
+            edge["points"] = source["points"]?.DeepClone() ?? new JsonArray();
+            if (label is not null)
+            {
+                var (x, y, width, height) = (label.Num("x")!.Value, label.Num("y")!.Value, label.Num("width")!.Value, label.Num("height")!.Value);
+                edge["label_rect"] = new JsonObject
+                {
+                    ["x"] = x - width / 2, ["y"] = y - ascent - (height - lineHeight) / 2, ["width"] = width, ["height"] = height, ["anchor"] = new JsonArray(x, y),
+                };
+            }
+            edges.Add(edge);
+        }
+        return new()
+        {
+            ["contract"] = V2Contract, ["ok"] = report["ok"]!.DeepClone(), ["diagram_type"] = "workflow", ["quality_profile"] = "standard",
+            ["viewBox"] = report["viewBox"] is JsonArray { Count: >= 2 } box ? new JsonArray(box[0]!.DeepClone(), box[1]!.DeepClone()) : null,
+            ["layout_meta"] = new JsonObject { ["mode"] = "auto" }, ["nodes"] = nodes, ["groups"] = new JsonArray(), ["edges"] = edges,
+            ["diagnostics"] = report["diagnostics"]!.DeepClone(),
+        };
+    }
+
+
+
     // `{ ...buildLayoutReport(), ...rendererFailure(error), contract }` (render-architecture.mjs, render-class.mjs): `ok` keeps
     // its slot at index 0.
     internal static LayoutOutcome Failed(RenderContext ctx, JsonObject report, ArchifyDiagnosticException error, string contract)
@@ -159,7 +219,7 @@ public sealed partial class LayoutReport(JsonObject report)
         report["source"] = "renderer";
         report["error"] = message;
         report["diagnostics"] = new JsonArray([.. diagnostics.Select(d => (JsonNode?)d.ToJson())]);
-        report["contract"] = contract;
+        if (!report.ContainsKey("contract")) report["contract"] = contract;
         return new(false, report, message, diagnostics);
     }
 

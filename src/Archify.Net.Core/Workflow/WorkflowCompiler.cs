@@ -17,6 +17,8 @@ internal sealed record WorkflowCompileResult(bool Ok, string? Svg, JsonObject Re
     public JsMap<string, Box>? MeasuredNodes { get; init; }
     // The cards whose title takes two lines: the chooser charges for the avoidable ones.
     public int SplitTitles { get; init; }
+    // The edge index of each label in the receipt (upstream: a hidden symbol on the label), for layout report v2.
+    public int[] LabelEdges { get; init; } = [];
 }
 
 // The rendered-SVG verifier render-workflow.mjs:27-34 passes: `(svg, { complete = false, diagram = workflow })`; a null diagram is

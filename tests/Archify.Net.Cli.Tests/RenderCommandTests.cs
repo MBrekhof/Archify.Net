@@ -102,7 +102,7 @@ public class RenderCommandTests
             AssertSameBytes(Upstream + "web-app-rendered.html", Path.Join(work, "out.html"));
             Assert.Equal(Expected(seed.Keys), Entries(work));
         });
-        Assert.Equal((0, "<WORK>\\out.html\n", ""), (exit, stdout, stderr));
+        Assert.Equal((0, "<WORK>\\out.html\n", CliTestHost.Fixture("deliver/web-app.architecture-json").Stderr), (exit, stdout, stderr));
     }
 
     [Theory]

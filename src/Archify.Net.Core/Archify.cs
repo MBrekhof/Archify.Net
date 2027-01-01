@@ -94,14 +94,15 @@ public static class ArchifyNet
     /// <summary><c>validate &lt;type&gt; &lt;input&gt; --layout-json</c>: the same gates as <see cref="Render"/>, then the layout
     /// report each renderer's `--layout-json` branch prints (v3.3.5): tree, timeline and waterfall without rendering the SVG,
     /// dataflow, lifecycle and sequence read back from the rendered SVG.</summary>
-    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null) =>
+    /// <param name="v2">`--layout-format v2`: the contract <c>archify-layout/v2</c>, for architecture and workflow only.</param>
+    public static LayoutOutcome Layout(DiagramType type, JsonNode diagram, RenderOptions? options = null, bool v2 = false) =>
         Run(type, diagram, options, null, (ctx, _) =>
         {
             LayoutOutcome Report(JsonObject report) => new(true, report, null, ctx.Diagnostics.Recorded);
             return type switch
             {
-                DiagramType.Architecture => ArchitectureRenderer.LayoutMode(ctx),
-                DiagramType.Workflow => WorkflowRenderer.LayoutMode(ctx),
+                DiagramType.Architecture => ArchitectureRenderer.LayoutMode(ctx, v2),
+                DiagramType.Workflow => WorkflowRenderer.LayoutMode(ctx, v2),
                 DiagramType.Class => ClassRenderer.LayoutMode(ctx),
                 DiagramType.Erd => Report(ErdRenderer.BuildLayoutReport(ctx)),
                 DiagramType.Tree => Report(TreeRenderer.LayoutJson(ctx)),
@@ -199,7 +200,7 @@ public static class ArchifyNet
         var render = Render(type, diagram, options);
         if (render.Html.Length == 0) return render.Diagnostics;   // both failure paths of Render emit no HTML
         var check = Check(render.Html);
-        return check.Ok ? render.Diagnostics : [.. render.Diagnostics, .. CheckerDiagnostics.From(check.Report)];
+        return check.Ok ? render.Diagnostics : [.. render.Diagnostics, .. CheckerDiagnostics.From(check.Report, type, diagram)];
     }
 }
 
@@ -231,10 +232,22 @@ public static class CheckerDiagnostics
         ["composition/short-interior-segment"] = ["if authored via/route/channelX/channelY controls exist and are not required by the user, remove them to let the renderer re-plan; otherwise preserve that intent and move the route/channel/via point so every interior turn has at least 16px"],
     };
 
+    // A workflow without authored lanes for its relationships: nothing to remove or adjust, so the order of the steps has to change.
+    static readonly Dictionary<string, string[]> ZERO_PIXEL_WORKFLOW_FIXES = new(StringComparer.Ordinal)   // lookup only
+    {
+        ["composition/proper-crossing"] = ["order independent branches consistently across lanes so their edges do not cross (keep normal steps out of exception lanes)"],
+        ["composition/ambiguous-corridor"] = ["separate unrelated handoffs into different columns or reorder independent steps within their lanes"],
+    };
+
+    static bool IsZeroPixelWorkflow(DiagramType? type, JsonNode? specification) =>
+        type == DiagramType.Workflow && (specification as JsonObject)?["edges"] is JsonArray edges
+        && !edges.OfType<JsonObject>().Any(edge => edge["via"] is JsonArray || edge.ContainsKey("channelX") || edge.ContainsKey("channelY"));
+
     static readonly string[] PathCodes = ["artifact/svg-path-malformed", "artifact/svg-path-unsupported"];
 
-    public static IReadOnlyList<Diagnostic> From(JsonObject? checker)
+    public static IReadOnlyList<Diagnostic> From(JsonObject? checker, DiagramType? type = null, JsonNode? specification = null)
     {
+        var zeroPixelWorkflow = IsZeroPixelWorkflow(type, specification);
         // The explainer arm (A:2723 at v3.2.0): the checker's own error diagnostics, rebuilt through diagnostic().
         var explainerErrors = checker.Str("family") == "explainer"
             ? checker.Arr("diagnostics").AsArrayOrEmpty().OfType<JsonObject>().Where(entry => entry.Str("severity") == "error").ToList() : [];
@@ -254,7 +267,7 @@ public static class CheckerDiagnostics
                 ? new JsonObject { ["relationship"] = issue["relationship"]!.DeepClone() }
                 : new JsonObject { ["check"] = "composition" };
             if (!issue["relationship"].Truthy() && issue["nodeId"].Truthy()) subject["nodeId"] = issue["nodeId"]!.DeepClone();
-            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, [.. CompositionFixes(issue)], null));
+            diagnostics.Add(new(code, Severity.Error, $"Final artifact failed {code}.", subject, evidence, [.. CompositionFixes(issue, zeroPixelWorkflow)], null));
         }
         foreach (var node in checker.Arr("checks").AsArrayOrEmpty())
         {
@@ -283,9 +296,11 @@ public static class CheckerDiagnostics
             "Final artifact check failed without a classified diagnostic.", new JsonObject { ["check"] = "unknown" }, new JsonObject(), [], null)];
     }
 
-    static IReadOnlyList<string> CompositionFixes(JsonObject issue)
+    static IReadOnlyList<string> CompositionFixes(JsonObject issue, bool zeroPixelWorkflow)
     {
         var code = issue.Str("code");
+        if (code == "composition/crossing-analysis-budget") return [.. issue.Arr("supportedFixes").AsArrayOrEmpty().Select(Js.PrimitiveString)];
+        if (zeroPixelWorkflow && code is not null && ZERO_PIXEL_WORKFLOW_FIXES.TryGetValue(code, out var reorder)) return reorder;
         if (code == "composition/viewport-height")
         {
             // String(issue.detail || '').replace(/^\[[^\]]+\]\s*/, '')

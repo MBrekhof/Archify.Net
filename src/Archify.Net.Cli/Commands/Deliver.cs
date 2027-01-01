@@ -224,7 +224,7 @@ static partial class DeliverCommand
             var check = store.Check(artifact, outputPath);
             if (!check.Ok)
                 return ReportDelivery(Failure("check", outputPath, "Final artifact check failed; the previous artifact was preserved.",
-                    CheckerDiagnostics.From(check.Report)) with { Checker = check.Report });
+                    CheckerDiagnostics.From(check.Report, type, diagram)) with { Checker = check.Report });
 
             // 7. receipt
             JsonObject? sourceEvidence;

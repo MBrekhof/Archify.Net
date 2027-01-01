@@ -64,6 +64,19 @@ static class Args
         return (rest, quality);
     }
 
+    // extractLayoutFormatArgs (artifact-commands.mjs); the value is checked after the loop.
+    public static (string[] Remaining, string? LayoutFormat) LayoutFormat(string[] args)
+    {
+        const string fix = "provide --layout-format v1 or --layout-format v2";
+        var (rest, format) = Extract(args, "--layout-format", () => MissingValue("--layout-format", "--layout-format requires v1 or v2.", fix));
+        if (format is not null and not ("v1" or "v2"))
+            throw new CliArgumentException($"Invalid --layout-format value \"{format}\". Expected v1 or v2.", "cli/invalid-option-value",
+                new JsonObject { ["option"] = "--layout-format" },
+                new JsonObject { ["value"] = format, ["supportedValues"] = new JsonArray("v1", "v2") },
+                ["use --layout-format v1 or --layout-format v2"]);
+        return (rest, format);
+    }
+
     // extractRepoRootArgs (A:2341-2368): path.resolve(repoRoot) against the command's cwd.
     public static (string[] Remaining, string? RepoRoot) RepoRoot(string[] args, string cwd)
     {

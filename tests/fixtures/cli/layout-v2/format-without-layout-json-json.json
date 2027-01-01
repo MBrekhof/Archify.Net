@@ -1,0 +1,16 @@
+{
+  "args": [
+    "validate",
+    "workflow",
+    "agent-tool-call.workflow.json",
+    "--layout-format",
+    "v2",
+    "--json"
+  ],
+  "files": {
+    "agent-tool-call.workflow.json": "upstream/examples/agent-tool-call.workflow.json"
+  },
+  "exit": 2,
+  "stdout": "{\n  \"schemaVersion\": 1,\n  \"ok\": false,\n  \"command\": \"validate\",\n  \"stage\": \"arguments\",\n  \"error\": \"--layout-format requires --layout-json.\",\n  \"diagnostics\": [\n    {\n      \"code\": \"cli/unsupported-option\",\n      \"severity\": \"error\",\n      \"message\": \"--layout-format requires --layout-json.\",\n      \"subject\": {\n        \"command\": \"validate\",\n        \"option\": \"--layout-format\"\n      },\n      \"evidence\": {},\n      \"supportedFixes\": [\n        \"add --layout-json\"\n      ]\n    }\n  ]\n}\n",
+  "stderr": ""
+}

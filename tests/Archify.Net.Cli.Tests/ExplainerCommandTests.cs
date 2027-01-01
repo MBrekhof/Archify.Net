@@ -193,7 +193,7 @@ public partial class ExplainerCommandTests
         // git and Chromium injected as present (the real resource lookup stays), so the fact holds on a machine without either
         var (exit, stdout, _) = CliTestHost.Run(["doctor"], services: CliServices.Default with { GitOnPath = () => true, HeadlessShell = () => "x" });
         Assert.Equal(0, exit);
-        Assert.Contains("[ok] explainer schema and example\n[ok] Explainer runtime and reader assets\n", stdout);
+        Assert.Contains("[ok] explainer schema and example\n[ok] Draft guide authoring defaults\n[ok] Explainer runtime and reader assets\n", stdout);
     }
 
     // assertPreparedDependencies before the commit (A:5120-5123): a frozen file that changes after the check fails the commit, and

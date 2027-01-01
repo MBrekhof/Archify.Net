@@ -68,11 +68,13 @@ Updated 2027-01-01 (after PORT-062): **PORT-063 (C14: workflow without `layout.m
 
 Updated 2027-01-01 (after PORT-063): **PORT-064 (C15: workflow `layout.mode: auto`)** is built, reviewed and pushed on `repin-350`.
 
+Updated 2027-01-01 (after PORT-064): **PORT-065 (C16: CLI, MCP, `guide --draft`, layout report v2)** is built, reviewed and pushed on `repin-350`.
+
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-065 (C16: CLI, MCP and `guide --draft`, layout report v2) is next**, on `repin-350`. C17 and C19 do not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
+- **PORT-066 (C17: explainer author model and charts) is next**, on `repin-350`. C19 (PORT-068) does not depend on it. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
   `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
@@ -82,6 +84,18 @@ Updated 2027-01-01 (after PORT-063): **PORT-064 (C15: workflow `layout.mode: aut
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
 - Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
   UPSTREAM-023, UPSTREAM-024 and UPSTREAM-025 (reproduced; need the go of Martin).
+
+## State: PORT-065 (2027-01-01)
+
+- **The branch is red by design: 586 of 9,602 tests** (without the Browser category). No test that was green turned red. What is left: the
+  explainer (PORT-066, PORT-067), Code Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070).
+- `DraftGuide` is the port of `guide --draft`; `archify_get_template` answers from it. `Templates.cs` is gone.
+- `--layout-format v2`: `ArchitectureCompiler.BuildLayoutReportV2` and `LayoutReport.WorkflowV2`.
+- Renderer warnings are now in the receipts and on stderr (`Cli.RendererWarnings`). Only the route advisories of architecture write `subject`
+  before `message`.
+- Browser tests of the card are green. `FinalizeTool_ExplainerWithBrowserCheck_RunsTheBrowserGate` is red, and was before this card: the explainer
+  page does not open the v3.5.0 Viewer yet (PORT-067).
+- `node tools/capture-cli-fixtures.mjs --only layout-v2` records that group alone, in seconds.
 
 ## State: PORT-064 (2027-01-01)
 
@@ -236,9 +250,7 @@ Updated 2027-01-01 (after PORT-063): **PORT-064 (C15: workflow `layout.mode: aut
 
 ## State: MCP-002 (2026-12-27)
 
-- `src/Archify.Net.Mcp/Templates.cs` holds the examples, text budgets and tips. After a change there, run `McpTemplateAndInlineTests`
-  with the Browser category: it checks every template and every budget.
-- PORT-065 replaces `Templates.cs` by a port of upstream's `guide --draft`.
+- After a change to the templates, run `McpTemplateAndInlineTests` with the Browser category. Since PORT-065 they come from `DraftGuide`.
 
 ## State: DIST-003, versions (2026-12-19)
 

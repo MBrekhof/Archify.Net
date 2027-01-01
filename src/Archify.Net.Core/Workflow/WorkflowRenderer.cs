@@ -20,12 +20,12 @@ public sealed class WorkflowRenderer : IDiagramRenderer
     }
 
     // :32-34 — layout mode prints the receipt whether or not the compile succeeded, and records nothing.
-    internal static LayoutOutcome LayoutMode(RenderContext ctx)
+    internal static LayoutOutcome LayoutMode(RenderContext ctx, bool v2)
     {
         var compiled = Compile(ctx);
         return compiled.Ok
-            ? new(true, Receipt(compiled), null, ctx.Diagnostics.Recorded)
-            : new(false, Receipt(compiled), string.IsNullOrEmpty(compiled.Error) ? "Workflow compilation failed." : compiled.Error, compiled.Diagnostics);
+            ? new(true, Receipt(compiled, v2), null, ctx.Diagnostics.Recorded)
+            : new(false, Receipt(compiled, v2), string.IsNullOrEmpty(compiled.Error) ? "Workflow compilation failed." : compiled.Error, compiled.Diagnostics);
     }
 
     static WorkflowCompileResult Compile(RenderContext ctx)
@@ -107,11 +107,11 @@ public sealed class WorkflowRenderer : IDiagramRenderer
     // port fills `diagnostics` from the final result here. A failed measured receipt already has the key (before `ok`).
     // layoutReport (render-workflow.mjs:46): `{ ok, diagram_type: 'workflow', ...compiled.receipt }`; a receipt key of the same
     // name overwrites in place, as the spread does.
-    static JsonObject Receipt(WorkflowCompileResult compiled)
+    static JsonObject Receipt(WorkflowCompileResult compiled, bool v2 = false)
     {
         var report = new JsonObject { ["ok"] = compiled.Ok, ["diagram_type"] = "workflow" };
         foreach (var (key, value) in compiled.Receipt) report[key] = value?.DeepClone();
         report["diagnostics"] = new JsonArray([.. compiled.Diagnostics.Select(d => (JsonNode?)d.ToJson())]);
-        return report;
+        return v2 ? LayoutReport.WorkflowV2(report, compiled.LabelEdges) : report;
     }
 }

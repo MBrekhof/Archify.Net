@@ -1,0 +1,16 @@
+{
+  "args": [
+    "validate",
+    "workflow",
+    "agent-tool-call.workflow.json",
+    "--layout-json",
+    "--layout-format",
+    "v3"
+  ],
+  "files": {
+    "agent-tool-call.workflow.json": "upstream/examples/agent-tool-call.workflow.json"
+  },
+  "exit": 2,
+  "stdout": "",
+  "stderr": "Invalid --layout-format value \"v3\". Expected v1 or v2.\n"
+}

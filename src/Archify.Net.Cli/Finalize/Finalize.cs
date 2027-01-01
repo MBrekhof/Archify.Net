@@ -201,6 +201,13 @@ internal static partial class FinalizeGate
         catch (JsonException) { return null; }
     }
 
+    // The candidate is a user file: as with JSON.parse, a duplicate key keeps its last value.
+    static JsonNode? ParsedCandidate(byte[] bytes)
+    {
+        try { return DiagramLoader.ParseNode(Js.Trim(Utf8.GetString(bytes))); }
+        catch (JsonException) { return null; }
+    }
+
     static bool ValidIdentity(JsonNode? value) =>
         value is JsonObject && Text(P(value, "sha256")) is { } sha && Sha256Hex().IsMatch(sha) && Number(P(value, "bytes")) is { } bytes && IsSafeInteger(bytes) && bytes >= 0;
 
@@ -602,19 +609,19 @@ internal static partial class FinalizeGate
             var path = NodePath.Resolve(cwd, file);
             try
             {
-                var bytes = request.ReadFile(path);
-                return new JsonObject { ["path"] = path, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(bytes)), ["bytes"] = bytes.Length };
+                return IdentityOf(path, request.ReadFile(path));
             }
-            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return new JsonObject { ["path"] = path }; }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException) { return IdentityOf(path, null); }
         }
+        static JsonObject IdentityOf(string path, byte[]? bytes) => bytes is null ? new JsonObject { ["path"] = path }
+            : new JsonObject { ["path"] = path, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(bytes)), ["bytes"] = bytes.Length };
 
         var resolvedInput = NodePath.Resolve(cwd, request.Input);
         // readFileIdentity (finalize.mjs:33-45): the candidate read once; its bytes feed the preparation and the repair's capture.
         byte[]? candidateBytes = null;
         try { candidateBytes = request.ReadFile(resolvedInput); }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
-        var specification = candidateBytes is null ? new JsonObject { ["path"] = resolvedInput }
-            : new JsonObject { ["path"] = resolvedInput, ["sha256"] = Convert.ToHexStringLower(SHA256.HashData(candidateBytes)), ["bytes"] = candidateBytes.Length };
+        var specification = IdentityOf(resolvedInput, candidateBytes);
         if (request.CandidateSha256 is { Length: > 0 } candidate && Text(specification["sha256"]) != candidate)
         {
             var evidence = new JsonObject { ["candidate"] = resolvedInput, ["expectedSha256"] = candidate };
@@ -672,12 +679,14 @@ internal static partial class FinalizeGate
         };
         var stages = receipt["stages"]!.AsObject();
         JsonObject? prepared = null;
-        void PersistReceipts()
+        JsonObject PersistReceipts(byte[]? finalBytes = null)
         {
             if (type == "explainer") receipt["diagnostics"] = Located(receipt["diagnostics"], prepared, resolvedInput);
             AssertReceiptPaths();
             DeliveryStore.PublishFile(resolvedReceipt, Utf8.GetBytes(Js.Stringify(receipt, 2) + "\n"), null);
-            DeliveryStore.PublishFile(resolvedSummary, Utf8.GetBytes(Js.Stringify(Compact(receipt), 2) + "\n"), null);
+            var summary = Compact(receipt, frozen: request.CandidateSha256 is { Length: > 0 }, finalBytes);
+            DeliveryStore.PublishFile(resolvedSummary, Utf8.GetBytes(Js.Stringify(summary, 2) + "\n"), null);
+            return summary;
         }
         PersistReceipts();
         if (request.Prepare is not null)
@@ -696,8 +705,7 @@ internal static partial class FinalizeGate
                 receipt["artifact"] = Identity(resolvedOutput);
                 receipt["finishedAt"] = Iso(services.Now());
                 receipt["durationMs"] = Elapsed(started);
-                PersistReceipts();
-                return new FinalizeResult(1, receipt, Compact(receipt));
+                return new FinalizeResult(1, receipt, PersistReceipts());
             }
         }
 
@@ -818,8 +826,8 @@ internal static partial class FinalizeGate
                     }
                     PersistReceipts();
                 }
-                // autoRepair (finalize.mjs:1344-1361): a validate failure made only of past-EOF end lines is narrowed in place and rerun once
-                if (attempt == 0 && exitCode != 0 && Is(receipt["failedStage"], "validate")
+                // autoRepair: without a frozen candidate, a validate failure made only of past-EOF end lines is narrowed in place and rerun once
+                if (request.CandidateSha256 is not { Length: > 0 } && attempt == 0 && exitCode != 0 && Is(receipt["failedStage"], "validate")
                     && RepairSourceRanges(resolvedInput, receipt["diagnostics"], specification, candidateBytes, request.ReadFile) is { } repaired)
                 {
                     repair = repaired;
@@ -860,9 +868,16 @@ internal static partial class FinalizeGate
                 if (FinalArtifactDiagnostic(request, resolvedOutput, deliveryReceipt, Identity) is { } diagnostic)
                     Fail(diagnostic);
             }
-            if (ok && !IdentitiesMatch(specification, Identity(resolvedInput)))
+            byte[]? finalBytes = null;
+            if (ok)
+            {
+                try { finalBytes = request.ReadFile(resolvedInput); }
+                catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+            }
+            var finalIdentity = IdentityOf(resolvedInput, finalBytes);
+            if (ok && !IdentitiesMatch(specification, finalIdentity))
                 Fail(Diagnostic("finalize/candidate-changed", "The frozen candidate changed before the final handoff.", new JsonObject { ["candidate"] = resolvedInput },
-                    new JsonObject { ["expected"] = specification.DeepClone(), ["actual"] = Identity(resolvedInput) },
+                    new JsonObject { ["expected"] = specification.DeepClone(), ["actual"] = finalIdentity },
                     "restore the frozen candidate, or finalize the edited candidate as a new attempt"));
             if (repair is not null)
             {
@@ -891,15 +906,14 @@ internal static partial class FinalizeGate
                 try
                 {
                     var root = NodePath.Resolve(request.Cwd, request.RepoRoot);
-                    if (type == "architecture" && CodeAnalysis.CSharpAdapter.HasDefaultSources(root)) receipt["codeAnalysisOffer"] = CodeAnalysisOffer(candidateBytes!, root, resolvedInput, quality);
+                    if (type == "architecture" && CodeAnalysis.CSharpAdapter.HasDefaultSources(root)) receipt["codeAnalysisOffer"] = CodeAnalysisOffer(finalBytes!, root, resolvedInput, quality);
                 }
                 catch (Exception) { }
             }
             receipt["artifact"] = ok ? Spread(new JsonObject { ["path"] = resolvedOutput }, P(P(stages["deliver"], "receipt"), "artifact")) : Identity(resolvedOutput);
             receipt["finishedAt"] = Iso(services.Now());
             receipt["durationMs"] = Elapsed(started);
-            PersistReceipts();
-            return new FinalizeResult(exitCode, receipt, Compact(receipt));
+            return new FinalizeResult(exitCode, receipt, PersistReceipts(finalBytes));
         }
         catch (Exception error)
         {
@@ -1011,22 +1025,35 @@ internal static partial class FinalizeGate
             var (left, right) = (P(crossing, "left"), P(crossing, "right"));
             if (!shared.Truthy())
             {
-                hints.Add($"{Name(left)} crosses {Name(right)}: move the node of whichever is a branch, return, or second entrance to the other side of the main path, so that relationship runs through an empty corridor.");
+                hints.Add($"{Name(left)} crosses {Name(right)}. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.");
                 continue;
             }
             var (leftNeighbour, rightNeighbour) = (Other(left, shared!), Other(right, shared!));
             var location = $"{Name(left)} and {Name(right)} cross next to {Template(shared)}";
             hints.Add(leftNeighbour == rightNeighbour
                 ? $"{location}: trace both routes near {Template(shared)} and check whether each has room for a separate approach."
-                : $"{location}: move node {leftNeighbour} or {rightNeighbour} so the two reach {Template(shared)} from different sides (for example one level with it, one directly above or below it).");
+                : $"{location}. If the approaches are hard to distinguish, move node {leftNeighbour} or {rightNeighbour} so the two reach {Template(shared)} from different sides.");
         }
         foreach (var detour in P(routeReview, "detours").AsArrayOrEmpty())
         {
             if (P(detour, "directCorridorBlockers") is JsonArray { Count: > 0 } || Text(P(detour, "directCorridorBlockers")) is { Length: > 0 }) continue;
             var relationship = P(detour, "relationship");
-            hints.Add($"{Name(relationship)} needs {T(detour, "bends")} bends: move node {T(relationship, "from")} or {T(relationship, "to")} so they share a row or column with matching centers, or sit diagonally with a clear corner.");
+            hints.Add($"{Name(relationship)} needs {T(detour, "bends")} bends. If the detour is confusing, move node {T(relationship, "from")} or {T(relationship, "to")} to align their centers on one row or column.");
         }
         return [.. hints.Distinct().Take(8)];
+    }
+
+    // A class diagram or dataflow with optional rows or cells: let the renderer place them.
+    static string? GridReleaseAdvice(JsonNode? type, JsonNode? candidate)
+    {
+        var isClass = Is(type, "class");
+        if (!isClass && !Is(type, "dataflow")) return null;
+        if (P(candidate, isClass ? "types" : "nodes") is not JsonArray items
+            || !items.Any(item => Number(P(item, "row")) is not null || isClass && Number(P(item, "col")) is not null)) return null;
+        var edit = isClass
+            ? "If all cells are optional and no pos, canvas, route, side or label is pinned, remove types[].row and types[].col from every type together."
+            : "Remove optional nodes[].row values in the affected stages, including those crossed by a bypass. Keep each node in its stage.";
+        return $"For an unclear path, try automatic placement on a copy. {edit} Preserve user-fixed geometry and every relationship, member and source. Rerun finalize once and compare the routes.";
     }
 
     // A JS Set/Map key: SameValueZero for the strings, null and undefined that codes are.
@@ -1050,8 +1077,10 @@ internal static partial class FinalizeGate
         _ => Text(value) is { Length: > 0 },
     };
 
-    public static JsonObject Compact(JsonObject receipt)
+    // `frozen`: the caller named the candidate by its hash, so no hint may ask for an edit. `candidateBytes` are known once it is final.
+    public static JsonObject Compact(JsonObject receipt, bool frozen = false, byte[]? candidateBytes = null)
     {
+        var finalCandidate = candidateBytes is null ? null : ParsedCandidate(candidateBytes);
         var gates = new JsonObject();
         foreach (var stage in Stages) gates[stage] = P(P(P(receipt, "stages"), stage), "status") is { } status && status.Truthy() ? status.DeepClone() : "not-run";
         var all = P(receipt, "diagnostics") as JsonArray ?? [];
@@ -1086,12 +1115,12 @@ internal static partial class FinalizeGate
         for (var index = 0; index < all.Count; index++)
             if (P(P(all[index], "subject"), "path") is { } path && IsRepairOwner(index)) ownersByPath.TryAdd(Js.Stringify(path), index);
         int? OwnerAt(JsonNode? path) => ownersByPath.TryGetValue(Js.Stringify(path), out var owner) ? owner : null;
-        void RetainOwner(int? index)
+        void RetainOwner(int? index, int requester)
         {
             if (index is not { } owner || !IsRepairOwner(owner) || selectedIndexes.Contains(owner)) return;
             if (selectedIndexes.Count == limit)
             {
-                var replace = order.LastOrDefault(selected => selected is { } s && !IsRepairOwner(s));
+                var replace = order.LastOrDefault(selected => selected is { } s && s != requester && !IsRepairOwner(s));
                 if (replace is not { } removed) return;
                 selectedIndexes.Remove(removed);
                 order[order.LastIndexOf(removed)] = null;
@@ -1104,8 +1133,8 @@ internal static partial class FinalizeGate
         {
             if (order[at] is not { } index) continue;
             var evidence = P(all[index], "evidence");
-            if (IntegerIndex(P(evidence, "verifiedRepairIndex")) is { } repairIndex) RetainOwner(repairIndex);
-            if (selectedIndexes.Contains(index) && Has(evidence, "verifiedRepairAt")) RetainOwner(OwnerAt(P(evidence, "verifiedRepairAt")));
+            if (IntegerIndex(P(evidence, "verifiedRepairIndex")) is { } repairIndex) RetainOwner(repairIndex, index);
+            if (Has(evidence, "verifiedRepairAt")) RetainOwner(OwnerAt(P(evidence, "verifiedRepairAt")), index);
         }
 
         var selectedOrder = order.OfType<int>().ToList();
@@ -1194,9 +1223,10 @@ internal static partial class FinalizeGate
         if (ok && signals.Count > 0)
         {
             var routeReview = P(composition, "routeReview");
-            var hints = routeReview.Truthy() ? PlacementHints(routeReview!) : [];
-            // modes without free node placement cannot act on node-move hints
-            var advisoryOnly = type.Truthy() && !Is(type, "architecture");
+            // Modes without free node placement cannot act on node-move hints.
+            var canMoveNodes = !frozen && (!type.Truthy() || Is(type, "architecture"));
+            var hints = routeReview.Truthy() && canMoveNodes ? PlacementHints(routeReview!) : [];
+            var gridAdvice = !frozen && signals.Any(signal => signal.Key != "coincidentCardinalityPorts") ? GridReleaseAdvice(type, finalCandidate) : null;
             var cardinalityPorts = P(routeReview, "coincidentCardinalityPorts").AsArrayOrEmpty().ToList();
             var recommendation = new JsonObject
             {
@@ -1219,14 +1249,28 @@ internal static partial class FinalizeGate
                 affected["truncated"] = crossings.Count > 8 || detours.Count > 8 || cardinalityPorts.Count > 8
                     || cardinalityPorts.Any(port => P(port, "ends").AsArrayOrEmpty().Count() > 8);
                 recommendation["affectedRoutes"] = affected;
-                if (hints.Count > 0 && !advisoryOnly) recommendation["hints"] = new JsonArray([.. hints.Select(h => (JsonNode?)h)]);
-                recommendation["repair"] = !advisoryOnly
-                    ? "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
-                    : cardinalityPorts.Count > 0
-                        ? "Trace the named relationships. If a free side has a clear route, set the named fromSide or toSide on one relationship to use it and check both ends. If that would tangle the routes, move the adjacent tables to open a clear corridor. Keep the relationships and cardinalities, then rerun finalize."
-                        : "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings.";
+                if (hints.Count > 0) recommendation["hints"] = new JsonArray([.. hints.Select(h => (JsonNode?)h)]);
             }
+            if (routeReview.Truthy() || gridAdvice is not null)
+                recommendation["repair"] = frozen
+                    ? "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+                    : canMoveNodes
+                    ? "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
+                    : gridAdvice ?? (cardinalityPorts.Count > 0
+                        ? "Trace the named relationships. If a free side has a clear route, set the named fromSide or toSide on one relationship to use it and check both ends. If that would tangle the routes, move the adjacent tables to open a clear corridor. Keep the relationships and cardinalities, then rerun finalize."
+                        : "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings.");
             compact["visualReviewRecommendation"] = recommendation;
+        }
+        if (ok && Is(type, "waterfall") && WaterfallGap.Largest(finalCandidate) is { } gap)
+        {
+            var duration = Js.Num(Js.ToNumber(Js.ToPrecision(gap.Num("duration")!.Value, 12)));
+            compact["timingReviewRecommendation"] = new JsonObject
+            {
+                ["action"] = "inspect-unattributed-time", ["evidence"] = gap,
+                ["reason"] = $"Direct children leave {T(gap, "start")}–{T(gap, "end")} {T(gap, "unit")} unattributed ({duration} {T(gap, "unit")}, {Js.ToFixed(gap.Num("share")!.Value * 100, 2)}% of {T(gap, "parentId")}).",
+                ["repair"] = "Verify instrumentation or explain the unattributed time. Preserve measured spans. Do not infer idle time or hidden work."
+                    + (frozen ? " Keep the frozen candidate unchanged." : ""),
+            };
         }
         var leadingSpace = P(composition, "leadingSpace");
         if (ok && IsTrue(P(leadingSpace, "reviewSuggested")))
@@ -1244,7 +1288,9 @@ internal static partial class FinalizeGate
                 ["reason"] = "Fixed participant columns leave substantial unused space on the right, after accounting for message labels and notes. This is a layout suggestion, not a failed gate.",
                 ["repair"] = "Check whether the explicit fixed column geometry is intentional. Only when changing that geometry is authorized, save the passing fixed candidate, set only meta.column_fit to \"spread\", and rerun the complete finalize once with --out-dir <folder>/width-review. If that attempt fails, restore the saved candidate and finalize it with --out-dir <folder>/width-restore; report the remaining suggestion instead of iterating. Preserve participant order, every message, its y position, labels, notes, sources and canvas dimensions. Retain intentional fixed layouts; report the suggestion instead of changing them automatically.",
             };
-        if (!ok && Is(P(receipt, "status"), "fail") && Is(P(receipt, "failedStage"), "validate"))
+        if (frozen && compact["layoutReviewRecommendation"] is JsonObject layoutReview)
+            layoutReview["repair"] = "Check whether the unused space is intentional. Keep the frozen candidate unchanged and report any readability issue.";
+        if (!frozen && !ok && Is(P(receipt, "status"), "fail") && Is(P(receipt, "failedStage"), "validate") && !all.Any(entry => Is(P(entry, "code"), "input/read")))
         {
             var nextAction = new JsonObject { ["action"] = "edit-in-place" };
             CopyIfPresent(nextAction, "candidate", P(receipt, "specification"), "path");

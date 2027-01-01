@@ -15,7 +15,8 @@ static partial class ValidateCommand
     {
         var (afterQuality, quality) = Args.Quality(args);
         var (afterRepoRoot, repoRoot) = Args.RepoRoot(afterQuality, io.Cwd);
-        var (options, writingMode) = Args.ExtractExplainerWritingArgs(afterRepoRoot);
+        var (afterWriting, writingMode) = Args.ExtractExplainerWritingArgs(afterRepoRoot);
+        var (options, layoutFormat) = Args.LayoutFormat(afterWriting);
         string[] knownOptions = command == "validate" ? ["--json", "--layout-json", "--with-layout"] : ["--json", "--layout-json"];
         if (options.FirstOrDefault(arg => arg.StartsWith("--", StringComparison.Ordinal) && !knownOptions.Contains(arg)) is { } unknown)
             throw new CliArgumentException($"Unknown {command} option \"{unknown}\".", "cli/unknown-option", new JsonObject { ["option"] = unknown },
@@ -45,6 +46,13 @@ static partial class ValidateCommand
                 supportedFixes: layoutJson
                     ? ["use --json --with-layout for the verdict and layout together", "use --layout-json alone for the layout only"]
                     : ["add --json"]);
+        if (layoutFormat is not null && !layoutJson)
+            throw new CliArgumentException("--layout-format requires --layout-json.", "cli/unsupported-option",
+                new JsonObject { ["command"] = command, ["option"] = "--layout-format" }, supportedFixes: ["add --layout-json"]);
+        if (layoutFormat is not null && type is not (DiagramType.Architecture or DiagramType.Workflow))
+            throw new CliArgumentException($"--layout-format is currently supported for architecture and workflow; got \"{typeName}\".", "cli/unsupported-option",
+                new JsonObject { ["command"] = command, ["option"] = "--layout-format", ["type"] = typeName },
+                supportedFixes: [$"use validate {typeName} <input.json> --layout-json without --layout-format"]);
 
         var explainer = type == DiagramType.Explainer;
         var inputPath = NodePath.Resolve(io.Cwd, rest[1]);
@@ -88,9 +96,10 @@ static partial class ValidateCommand
         if (layoutJson)
         {
             // A:7026-7059: the layout report on success; on failure the renderer's own receipt when it has a contract and diagnostics.
-            var layoutOutcome = ArchifyNet.Layout(type, document, renderOptions);
+            var layoutOutcome = ArchifyNet.Layout(type, document, renderOptions, v2: layoutFormat == "v2");
             if (layoutOutcome.Report is { } report && (layoutOutcome.Ok || report["contract"].Truthy() && report["diagnostics"] is JsonArray))
             {
+                if (command == "inspect") report["textBudgets"] = TextBudgets.For(typeName);
                 io.Out(Js.Stringify(report, 2));
                 return layoutOutcome.Ok ? 0 : 1;
             }
@@ -123,7 +132,7 @@ static partial class ValidateCommand
         }
         foreach (var warning in warnings) io.Err($"archify: {warning.Str("message")}");
         var check = Cli.CheckArtifact(new UTF8Encoding(false).GetBytes(html), page);
-        if (!check.Ok) return Cli.ReportArtifactFailure(io, json, CheckFailure(command, typeName, inputPath, check.Report));
+        if (!check.Ok) return Cli.ReportArtifactFailure(io, json, CheckFailure(command, typeName, inputPath, check.Report, document));
 
         // engineeringProfileFromArtifact (A:4394-4397)
         var profileMatch = EngineeringProfile().Match(html);
@@ -174,11 +183,11 @@ static partial class ValidateCommand
 
     // The check stage (A:7111-7132): the checker's report with `file` naming the input (in place of the checked page at key index
     // 1), and its failures classified by checkerDiagnostics.
-    internal static ArtifactFailure CheckFailure(string command, string type, string inputPath, JsonObject checker)
+    internal static ArtifactFailure CheckFailure(string command, string type, string inputPath, JsonObject checker, JsonObject? specification = null)
     {
         if (checker.ContainsKey("file")) checker["file"] = inputPath;
         else checker.Insert(1, "file", inputPath);
-        return new(command, "check", "Final artifact check failed.", CheckerDiagnostics.From(checker)) { Type = type, Input = inputPath, Checker = checker };
+        return new(command, "check", "Final artifact check failed.", CheckerDiagnostics.From(checker, Args.DiagramType(type), specification)) { Type = type, Input = inputPath, Checker = checker };
     }
 
     [GeneratedRegex(@"<svg[^>]*\sdata-engineering-profile=""([^""]+)""")]

@@ -3,7 +3,7 @@
 // Usage: node tools/capture-cli-fixtures.mjs   (from repo root; needs C:\projects\archify at tag v3.5.0, commit e34325a0)
 // `--only explainer` is a development shortcut the capture never uses: it re-mints the explainer group alone and reads every
 // earlier fixture back from disk. `--only auto-repair` mints the finalize autoRepair fixtures alone (finalize and finalize-chromium
-// groups, names auto-repair-*) and deletes nothing.
+// groups, names auto-repair-*) and deletes nothing. `--only layout-v2` mints that group alone.
 //
 // Each case runs `node <SKILL>/bin/archify.mjs …args` in a fresh temp workdir seeded with `files` and writes
 // tests/fixtures/cli/<group>/<name>.json = {args, files, exit, stdout, stderr}. `files` maps a workdir-relative name to the
@@ -69,9 +69,9 @@ function tokenise(text, work) {
 }
 
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : undefined;
-if (ONLY !== undefined && ONLY !== 'explainer' && ONLY !== 'auto-repair') throw new Error('--only takes explainer or auto-repair');
+if (ONLY !== undefined && !['explainer', 'auto-repair', 'layout-v2'].includes(ONLY)) throw new Error('--only takes explainer, auto-repair or layout-v2');
 // Every group is re-minted (sidecar-failure too, since the v3.3.5 re-pin).
-for (const group of ONLY === 'auto-repair' ? [] : ONLY ? ['explainer'] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)) : []) {
+for (const group of ONLY === 'auto-repair' ? [] : ONLY ? [ONLY] : fs.existsSync(repo(CLI_FIX)) ? fs.readdirSync(repo(CLI_FIX)) : []) {
   fs.rmSync(repo(`${CLI_FIX}/${group}`), { recursive: true, force: true });
 }
 const minted = new Set();
@@ -365,6 +365,49 @@ for (const [name, args] of [['validate-with-layout-needs-json', ['validate', 'wo
   ['validate-with-layout-explainer', ['validate', 'explainer', expl, '--json', '--with-layout']],
   ['inspect-with-layout', ['inspect', 'architecture', arch, '--with-layout']]]) {
   expect(mint('arguments', name, args, filesFor(args)).fixture.exit === 2, `${name} is an argument refusal`);
+}
+
+// --- layout-v2: validate --layout-json --layout-format v2 (v3.5.0) for every architecture and workflow example, v1 once, a failure of
+// each kind, documents with repeated edge ids and with groups and edges without ids, and the refusals ---
+const V2 = ['--layout-json', '--layout-format', 'v2'];
+const v2Document = (f, edit) => { const doc = example(f); edit(doc); return JSON.stringify(doc); };
+craft('v2-ids.architecture.json', v2Document(arch, (doc) => {
+  doc.boundaries = doc.boundaries.map(({ id, ...b }) => b);
+  doc.boundaries[0].id = `${doc.boundaries[1].kind}-1`;
+  doc.connections = doc.connections.map(({ id, ...c }) => c);
+  doc.components[0].change = 'added';
+  doc.connections[0].change = 'modified';
+  doc.connections.push({ from: doc.connections[0].from, to: doc.connections[0].to });
+}));
+craft('v2-ids.workflow.json', v2Document('tool-approval.workflow.json', (doc) => {
+  doc.edges = doc.edges.map(({ id, ...e }, i) => (i % 2 ? e : { ...e, id: `edge-${i}` }));
+}));
+for (const f of EXAMPLES.filter((name) => ['architecture', 'workflow'].includes(typeOf(name)))) {
+  const { fixture } = mint('layout-v2', stem(f), ['validate', typeOf(f), f, ...V2], exFiles(f));
+  expect(fixture.exit === 0 && JSON.parse(fixture.stdout).contract === 'archify-layout/v2', `layout-v2 ${f}`);
+}
+for (const type of ['architecture', 'workflow']) {
+  const f = `v2-ids.${type}.json`;
+  const { fixture } = mint('layout-v2', `ids-${type}`, ['validate', type, f, ...V2], { [f]: inputs[f] });
+  expect(fixture.exit === 0, `layout-v2 ${f}: ${fixture.stdout}${fixture.stderr}`);
+}
+mint('layout-v2', 'format-v1', ['validate', 'workflow', wf, '--layout-json', '--layout-format=v1'], exFiles(wf));
+mint('layout-v2', 'format-v2-inspect', ['inspect', 'architecture', arch, '--layout-format', 'v2'], exFiles(arch));
+for (const [name, type, file] of layoutFailures) {
+  const { fixture } = mint('layout-v2', name, ['validate', type, file, ...V2], { [file]: inputs[file] });
+  expect(fixture.exit === 1 && fixture.stdout.includes('"contract"') === !name.includes('-pre'), `layout-v2 ${name}`);
+}
+for (const [name, args] of [['format-missing', ['validate', 'workflow', wf, '--layout-json', '--layout-format']],
+  ['format-empty', ['validate', 'workflow', wf, '--layout-json', '--layout-format=']],
+  ['format-unknown', ['validate', 'workflow', wf, '--layout-json', '--layout-format', 'v3']],
+  ['format-without-layout-json', ['validate', 'workflow', wf, '--layout-format', 'v2']],
+  ['format-without-layout-json-json', ['validate', 'workflow', wf, '--layout-format', 'v2', '--json']],
+  ['format-sequence', ['validate', 'sequence', seq, ...V2]]]) {
+  expect(mint('layout-v2', name, args, filesFor(args)).fixture.exit === 2, `layout-v2 ${name} is an argument refusal`);
+}
+if (ONLY === 'layout-v2') {
+  console.log(`minted the layout-v2 group (${[...minted].filter((rel) => rel.includes('/layout-v2/')).length} fixtures); every earlier group read back`);
+  process.exit(0);
 }
 
 // --- check: the 20 checked-in goldens (the TARGETS of scripts/render-examples.mjs, upstream/UPSTREAM.md), plus a missing artifact ---

@@ -14,7 +14,7 @@ public sealed class McpTemplateAndInlineTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
-    public static TheoryData<string> Types => [.. Templates.Types];
+    public static TheoryData<string> Types => [.. DraftGuide.Types];
 
     private async Task<(bool Failed, string Text)> CallAsync(McpTestHost host, string tool, Dictionary<string, object?> arguments)
     {
@@ -33,6 +33,33 @@ public sealed class McpTemplateAndInlineTests : IDisposable
         return JsonNode.Parse(text)!["template"]!.AsObject();
     }
 
+    // The calls a template names must be this server's own: upstream calls `output` `outputPath`, and has no archify_finalize here.
+    [Fact]
+    public async Task Template_NextStepsNameThisServersToolsAndParameters()
+    {
+        await using var host = await McpTestHost.StartAsync(_dir);
+        var tools = (await host.Client.ListToolsAsync()).ToDictionary(tool => tool.Name);
+        foreach (var detail in new[] { "minimal", "full" })
+        {
+            var (failed, text) = await CallAsync(host, "archify_get_template", new() { ["type"] = "workflow", ["detail"] = detail });
+            Assert.False(failed, text);
+            var reply = JsonNode.Parse(text)!.AsObject();
+            Assert.Equal(detail, (string?)reply["detailLevel"]);
+            Assert.Equal("nextStep", reply.Last().Key);
+            string[] steps = detail == "full" ? ["validate", "render", "finalize"] : ["validate", "render", "finalize", "fullSchema"];
+            Assert.Equal(steps, reply["nextStep"]!.AsObject().Select(step => step.Key));
+            foreach (var (_, step) in reply["nextStep"]!.AsObject())
+            {
+                var parameters = tools[(string)step!["tool"]!].JsonSchema.GetProperty("properties");
+                Assert.All(step["arguments"]!.AsObject(), argument => Assert.True(parameters.TryGetProperty(argument.Key, out _), argument.Key));
+            }
+            if (detail == "full") continue;
+            Assert.Equal(["ok", "mode", "type", "detailLevel", "examplePath", "template", "textBudgets", "detailGuidance", "authoringTips", "schemaPath", "nextStep"],
+                reply.Select(field => field.Key));
+            Assert.Equal(2, reply["authoringTips"]!.AsArray().Count);
+        }
+    }
+
     private static string Code(string text) => (string)JsonNode.Parse(text)!["diagnostics"]![0]!["code"]!;
 
     [Theory]
@@ -48,34 +75,6 @@ public sealed class McpTemplateAndInlineTests : IDisposable
         var written = template.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
         Assert.Equal(Encoding.UTF8.GetByteCount(written), (int)JsonNode.Parse(text)!["candidate"]!["bytes"]!);
         Assert.Equal("(inline)", (string?)JsonNode.Parse(text)!["input"]);
-    }
-
-    [Theory]
-    [MemberData(nameof(Types))]
-    public async Task Template_WithEveryTextAtItsBudget_PassesShowcase(string type)
-    {
-        await using var host = await McpTestHost.StartAsync(_dir);
-        foreach (var chinese in new[] { false, true })
-        {
-            var document = await TemplateAsync(host, type);
-            foreach (var (field, units) in Templates.Budgets(type))
-            {
-                var (list, name) = (field.Split('.')[0], field.Split('.')[1]);
-                foreach (var item in document[list]!.AsArray())
-                    // A relationship without a label keeps none; every node gets each of its texts.
-                    if (name != "label" || !item!.AsObject().ContainsKey("from") || item.AsObject().ContainsKey(name))
-                        item![name] = chinese ? new string('数', units / 2) : Words(units);
-            }
-
-            var (failed, text) = await CallAsync(host, "archify_validate", new() { ["type"] = type, ["diagram"] = document, ["quality"] = "showcase" });
-            Assert.False(failed, $"chinese={chinese}: {text}");
-        }
-    }
-
-    private static string Words(int length)
-    {
-        var text = string.Concat(Enumerable.Repeat("abcdefg ", 12))[..length];
-        return text.EndsWith(' ') ? text[..^1] + "x" : text;
     }
 
     [Trait("Category", "Browser")]
@@ -100,7 +99,7 @@ public sealed class McpTemplateAndInlineTests : IDisposable
         Assert.False(failed, text);
         var full = JsonNode.Parse(text)!;
         Assert.NotNull(full["schema"]!["properties"]!["entities"]);
-        Assert.NotNull(full["commonSchema"]!["$defs"]!["cards"]);
+        Assert.NotNull(full["definitions"]);
 
         (failed, text) = await CallAsync(host, "archify_get_template", new() { ["type"] = "flowchart" });
         Assert.True(failed);

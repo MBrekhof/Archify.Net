@@ -1,0 +1,16 @@
+{
+  "args": [
+    "validate",
+    "sequence",
+    "cache-miss-request.sequence.json",
+    "--layout-json",
+    "--layout-format",
+    "v2"
+  ],
+  "files": {
+    "cache-miss-request.sequence.json": "upstream/examples/cache-miss-request.sequence.json"
+  },
+  "exit": 2,
+  "stdout": "",
+  "stderr": "--layout-format is currently supported for architecture and workflow; got \"sequence\".\n"
+}

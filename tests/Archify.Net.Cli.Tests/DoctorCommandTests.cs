@@ -13,7 +13,7 @@ public class DoctorCommandTests
         $".NET {Environment.Version}", "Core template", "Locale catalogs", "Scenario recipe guide", "Viewer settle script", "Viewer metrics script",
         "architecture schema and example", "workflow schema and example", "sequence schema and example", "dataflow schema and example",
         "lifecycle schema and example", "erd schema and example", "tree schema and example", "class schema and example",
-        "timeline schema and example", "waterfall schema and example", "explainer schema and example", "Explainer runtime and reader assets",
+        "timeline schema and example", "waterfall schema and example", "explainer schema and example", "Draft guide authoring defaults", "Explainer runtime and reader assets",
         "git on PATH", "Chromium for browser gates",
     ];
 
@@ -31,16 +31,16 @@ public class DoctorCommandTests
     }
 
     // The default resource lookup finds every resource doctor asks for: template, 9 locale files (manifest + 8), recipes, 2 viewer-gate
-    // scripts, 11 schemas, 34 examples, and the explainer's 2 reader assets and 3 gate scripts.
+    // scripts, 12 schemas, 39 examples, the authoring defaults, and the explainer's 2 reader assets and 3 gate scripts.
     [Fact]
     public void Every_checked_resource_is_embedded()
     {
         var asked = new List<string>();
         var services = Ready with { HasResource = name => { asked.Add(name); return CliServices.Default.HasResource(name); } };
         Assert.Equal((0, Lines(_ => "ok") + "\nArchify is ready.\n", ""), CliTestHost.Run(["doctor"], services: services));
-        Assert.Equal(65, asked.Distinct().Count());
-        Assert.Equal(34, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
-        Assert.Equal(11, asked.Count(n => n.StartsWith("schemas/", StringComparison.Ordinal)));
+        Assert.Equal(72, asked.Distinct().Count());
+        Assert.Equal(39, asked.Count(n => n.StartsWith("examples/", StringComparison.Ordinal)));
+        Assert.Equal(12, asked.Count(n => n.StartsWith("schemas/", StringComparison.Ordinal)));
         Assert.Contains("viewer-gate/settle.js", asked);
         Assert.Contains("viewer-gate/metrics.js", asked);
         Assert.Contains("explainer/reader.js", asked);

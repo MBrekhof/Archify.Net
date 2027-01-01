@@ -9,8 +9,9 @@ static class DoctorCommand
     static readonly (string Type, string[] Examples)[] Types =
     [
         ("architecture", ["web-app", "brand-aware-delivery", "checkout-platform.base", "checkout-platform.head", "production-deployment",
-            "checkout-ledger", "drilldown-overview", "drilldown-platform", "drilldown-integrations"]),
-        ("workflow", ["agent-tool-call", "holiday-planning", "incident-response", "release-delivery"]),
+            "checkout-ledger", "deployment-auto", "deployment-grid", "drilldown-overview", "drilldown-platform", "drilldown-integrations",
+            "web-app-auto", "web-app-grid"]),
+        ("workflow", ["agent-tool-call", "holiday-planning", "incident-response", "release-delivery", "tool-approval"]),
         ("sequence", ["cache-miss-request", "async-job-roundtrip", "checkout-ledger", "drilldown-api"]),
         ("dataflow", ["product-analytics", "event-stream", "drilldown-api"]),
         ("lifecycle", ["agent-run", "deployment-release"]),
@@ -52,6 +53,7 @@ static class DoctorCommand
         };
         foreach (var (type, examples) in Types)
             checks.Add(($"{type} schema and example", Missing([$"schemas/{type}.schema.json", .. examples.Select(e => $"examples/{e}.{type}.json")]), 0));
+        checks.Add(("Draft guide authoring defaults", Missing("references/authoring-defaults.md", "schemas/common.schema.json"), 0));
         checks.Add(("Explainer runtime and reader assets", Missing(ExplainerRuntime), 0));
         checks.Add(("git on PATH", 0, services.GitOnPath() ? 0 : 1));
         checks.Add(("Chromium for browser gates", 0, services.HeadlessShell() is null ? 1 : 0));

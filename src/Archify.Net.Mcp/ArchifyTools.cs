@@ -86,7 +86,7 @@ public sealed partial class ArchifyTools : IDisposable
         string? detail = null)
     {
         var name = type?.Trim() ?? string.Empty;
-        if (!Templates.Types.Contains(name))
+        if (DraftGuide.For(name) is not { } guide)
         {
             return CreateErrorResult(BuildErrorJson(
                 "template/type",
@@ -94,7 +94,7 @@ public sealed partial class ArchifyTools : IDisposable
                     ? "An explainer is a Markdown page and has no template. Templates exist for the diagram types."
                     : $"There is no template for type \"{name}\".",
                 ("type", name),
-                $"use one of: {string.Join(", ", Templates.Types)}"));
+                $"use one of: {string.Join(", ", DraftGuide.Types)}"));
         }
 
         var level = string.IsNullOrWhiteSpace(detail) ? "minimal" : detail.Trim();
@@ -106,7 +106,40 @@ public sealed partial class ArchifyTools : IDisposable
         return new CallToolResult
         {
             IsError = false,
-            Content = [new TextContentBlock { Text = Templates.Reply(name, level == "full").ToJsonString(Relaxed) }],
+            Content = [new TextContentBlock { Text = TemplateReply(guide, level == "full").ToJsonString(Relaxed) }],
+        };
+    }
+
+    // mcp/server.mjs archify_get_template over `guide --draft --json`. The next calls name this server's parameters, and finalize, which
+    // is how a page is delivered here.
+    static JsonObject TemplateReply(JsonObject guide, bool full)
+    {
+        var type = guide["type"]!.GetValue<string>();
+        JsonObject Call(string tool, params (string Key, string Value)[] arguments) => new()
+        {
+            ["tool"] = tool,
+            ["arguments"] = new JsonObject([KeyValuePair.Create("type", (JsonNode?)type), .. arguments.Select(a => KeyValuePair.Create(a.Key, (JsonNode?)a.Value))]),
+        };
+        const string authored = "<authored-json>", page = "<output-path>.html";
+        var nextStep = new JsonObject
+        {
+            ["validate"] = Call("archify_validate", ("diagram", authored)),
+            ["render"] = Call("archify_render", ("diagram", authored), ("output", page)),
+            ["finalize"] = Call("archify_finalize", ("diagram", authored), ("output", page)),
+        };
+        if (full)
+        {
+            guide["detailLevel"] = "full";
+            guide["nextStep"] = nextStep;
+            return guide;
+        }
+        nextStep["fullSchema"] = Call("archify_get_template", ("detail", "full"));
+        return new()
+        {
+            ["ok"] = true, ["mode"] = "draft", ["type"] = type, ["detailLevel"] = "minimal", ["examplePath"] = guide["examplePath"]!.DeepClone(),
+            ["template"] = guide["example"]!.DeepClone(), ["textBudgets"] = guide["textBudgets"]!.DeepClone(), ["detailGuidance"] = guide["detail"]!.DeepClone(),
+            ["authoringTips"] = new JsonArray([.. guide["checklist"]!.GetValue<string>().Split("\n\n").Take(2).Select(tip => (JsonNode?)tip)]),
+            ["schemaPath"] = guide["schemaPath"]!.DeepClone(), ["nextStep"] = nextStep,
         };
     }
 

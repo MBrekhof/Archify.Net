@@ -12,6 +12,7 @@ namespace Archify.Net.Cli.Tests;
 public partial class DeliverCommandTests
 {
     const string Upstream = "upstream/examples/";
+    static readonly string WebAppWarnings = CliTestHost.Fixture("deliver/web-app.architecture-json").Stderr;
     const string Inputs = "tests/fixtures/cli/inputs/";
     // V8's JSON.parse text (Q8): compared with the reason masked.
     static readonly string[] V8Text = ["deliver/json-parse-json", "deliver/json-parse-human", "deliver/json-parse-existing-artifact-json"];
@@ -204,7 +205,7 @@ public partial class DeliverCommandTests
         };
         var (exit, stdout, stderr, entries, sidecars) = Deliver(["deliver", "architecture", "web-app.architecture.json", "out.html", "--json"], seed, store,
             inspect: work => AssertSameBytes(Upstream + "sequence-cache-miss-request.html", Path.Join(work, "out.html")));
-        Assert.Equal((1, ""), (exit, stderr));
+        Assert.Equal((1, WebAppWarnings), (exit, stderr));
         Assert.Equal(["out.delivery-pending.json", "out.delivery.json", "out.html", "web-app.architecture.json"], entries);
         var receipt = JsonNode.Parse(stdout)!;
         Assert.Equal(("commit", "failed"), (receipt["stage"]!.GetValue<string>(), receipt["provenance"]!.GetValue<string>()));
@@ -274,7 +275,7 @@ public partial class DeliverCommandTests
         {
             var (exit, stdout, stderr, entries, _) = Deliver(["deliver", "architecture", "web-app.architecture.json", "out.html", "--json"], seed, store,
                 inspect: work => AssertSameBytes(Upstream + "web-app-rendered.html", Path.Join(work, "out.html")));
-            Assert.Equal((0, ""), (exit, stderr));
+            Assert.Equal((0, WebAppWarnings), (exit, stderr));
             Assert.True(JsonNode.Parse(stdout)!["ok"]!.GetValue<bool>());
             Assert.Equal(["out.delivery.json", "out.html", "web-app.architecture.json"], entries);
             Assert.True(waited >= TimeSpan.FromMilliseconds(150), $"the swap returned after {waited.TotalMilliseconds} ms, before the hold was released");
@@ -308,7 +309,7 @@ public partial class DeliverCommandTests
                 checkExit = Cli.Run(["check", "out.html", "--json"], new CliIo(output, new StringWriter(), work, CliServices.Default));
                 checkStdout = output.ToString();
             });
-        Assert.Equal((1, ""), (exit, stderr));
+        Assert.Equal((1, WebAppWarnings), (exit, stderr));
         Assert.Equal(["out.delivery-pending.json", "out.delivery.json", "out.html", "web-app.architecture.json"], entries);
         var receipt = JsonNode.Parse(stdout)!;
         Assert.Equal(("check", "failed", "Final artifact check failed; the previous artifact was preserved."),
@@ -336,7 +337,7 @@ public partial class DeliverCommandTests
         var receipt = JsonNode.Parse(stdout)!.AsObject();
         Assert.Equal("open", receipt.Last().Key);
         Assert.Equal("""{"requested":true,"status":"unsupported","target":"<WORK>\\out.html","method":null}""", Js.Stringify(receipt["open"]));
-        Assert.Equal("Could not open the verified artifact (unsupported). Open it manually. Target: <WORK>\\out.html\n", stderr);
+        Assert.Equal(WebAppWarnings + "Could not open the verified artifact (unsupported). Open it manually. Target: <WORK>\\out.html\n", stderr);
     }
 
     // processIsRunning (A:218-226): a missing pid is ESRCH (dead); any pid OpenProcess rejects as invalid reads as ESRCH in libuv.

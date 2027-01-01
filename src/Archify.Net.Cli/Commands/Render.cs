@@ -72,6 +72,7 @@ static class RenderCommand
             foreach (var warning in result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal))) io.Err($"archify: {warning.Message}");
             if (result.Error is not null) throw new ArchifyDiagnosticException(result.Error, result.ThrownDiagnostics);
             WriteHtml(outPath!, result.Html, request);
+            foreach (var warning in Cli.RendererWarnings(type, result)) io.Err($"archify: {warning.Str("message")}");
             io.Out(outPath!);
             return 0;
         }

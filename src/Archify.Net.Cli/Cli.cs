@@ -5,29 +5,29 @@ namespace Archify.Net.Cli;
 
 public static class Cli
 {
-    // COMMAND_USAGE (bin/cli/runtime.mjs:15-57 at v3.3.5), Q3: without code-analysis (but prepare, check, verify-change and task: PORT-042, PORT-040, PORT-038), story, compare, preview, export-svg (until
+    // COMMAND_USAGE (bin/cli/runtime.mjs at v3.5.0, PORT-049 decision 4), Q3: without code-analysis (but prepare, check, verify-change and task: PORT-042, PORT-040, PORT-038), story, compare, preview, export-svg (until
     // card C11), pr, migrate and brands; install-browser after doctor.
     static readonly (string Command, string Form)[] CommandUsage =
     [
         // PORT-037, with the facts input.
-        ("start", "<repo-root> [--facts raw-facts.json] [--ir <architecture.json>] [--locale en|zh-CN] [--out <dir>] [--pr <URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path] [--language csharp|ts|py|java|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase]"),
+        ("start", "<repo-root> [--facts raw-facts.json] [--ir <architecture.json>] [--locale en|zh-CN|zh-TW] [--out <dir>] [--pr <URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase]"),
         // `prepare` and `check` with the facts input (PORT-040 decision 5); `task` without --base-root (PORT-038).
-        ("code-analysis", "prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN] [--language csharp|ts|py|java|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase] [--pr <URL-or-number> [--repository OWNER/REPO] | --base <commit> --head <commit>] [--scope path]"),
-        ("code-analysis", "check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|go|rust|c|cpp] [--config file] [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir] [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]"),
+        ("code-analysis", "prepare <repo-root> [--facts raw-facts.json] --out <dir> [--ir <architecture.json>] [--locale en|zh-CN|zh-TW] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--map file] [--config file] [--baseline file] [--quality standard|showcase] [--pr <URL-or-number> [--repository OWNER/REPO] [--scope path] | --base <commit> --head <commit> [--scope path]]"),
+        ("code-analysis", "check <repo-root> [--facts raw-facts.json] [--language csharp|ts|py|java|kotlin|go|rust|c|cpp] [--config file] [--ir <architecture.json> [--map file]] [--baseline file] [--compare findings.json] [--out dir] [--fail-on error|warning|info|never] [--new-only] [--update-baseline | --accept id | --revoke id] [--reason text] [--json]"),
         ("code-analysis", "verify-change <analysis-dir> --task <task.json> [--checks <checks.json> | --checks-template]"),
-        ("code-analysis", "task <analysis-dir> --finding <id> [--finding <id> …] [--root <repo-root>] [--command cmd] [--format md|json] [--out file] [--require-valid]"),
-        ("code-analysis", "task [<analysis-dir>] --question <text> --entry <file> --root <repo-root> [--function <name>] [--format md|json] [--out file]"),
-        ("code-analysis", "task --verify <task.json> --root <repo-root> [--format md|json] [--out file] [--require-valid]"),
+        ("code-analysis", "task <analysis-dir> --finding <id> [--finding <id> …] [--root <repo-root> [--require-valid]] [--command <cmd> …] [--format md|json] [--out file] [--json]"),
+        ("code-analysis", "task [<analysis-dir>] --question <text> --entry <file> --root <repo-root> [--function <name>] [--context <translation-unit>] [--format md|json] [--out file] [--json]"),
+        ("code-analysis", "task --verify <task.json> --root <repo-root> [--require-valid] [--format md|json] [--out file] [--json]"),
         ("render", "<type> <input.json> [output.html] [--quality standard|showcase] [--repo-root path]"),
         ("deliver", "<type> <input.json> [output.html] [--json] [--open] [--no-update-notice] [--quality standard|showcase] [--repo-root path]"),
         ("patch", "explainer <artifact.html> <panel-id> <replacement-file> <output.html> [--json] [--quality standard|showcase] [--repo-root path]"),
         ("finalize", "<type> <input.json> <output.html> [--json] [--browser-check] [--no-update-notice] [--receipt path] [--out-dir <dir>] [--quality standard|showcase] [--repo-root path] [--candidate-sha256 hex]"),
-        ("validate", "<type> <input.json> [--json [--with-layout]] [--layout-json] [--quality standard|showcase] [--repo-root path]"),
-        ("inspect", "<type> <input.json>"),
+        ("validate", "<type> <input.json> [--json [--with-layout]] [--layout-json [--layout-format v1|v2]] [--quality standard|showcase] [--repo-root path]"),
+        ("inspect", "architecture <input.json>"),
         ("check", "<output.html> [--json] [--require-provenance]"),
         ("browser-check", "<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]"),
         ("visual-check", "<output.html> [--json|--summary] [--require-provenance] [--out-dir <dir>]"),
-        ("guide", "[scenario or question] [--json] [--lang en|zh]"),
+        ("guide", "[scenario or question] [--json] [--lang en|zh] | --draft <native-type> [--json]"),
         ("examples", ""),
         ("doctor", ""),
         ("install-browser", ""),
@@ -36,11 +36,17 @@ public static class Cli
 
     internal static string UsageOf(string command) => CommandUsage.First(u => u.Command == command).Form;
 
-    // usage() (A:2212-2225 at v3.2.0)
+    // usage()
     internal static string Usage() =>
         "Usage:\n" + string.Join("\n", CommandUsage.Select(u => $"  archify {u.Command}{(u.Form.Length > 0 ? " " + u.Form : "")}")) +
+        "\n  (start and code-analysis require --ir when using --map.)" +
+        "\n  (For task, --format json selects the task body. --json prints only the receipt." +
+        "\n   Single-entry questions outside JS/TS need matching saved analysis." +
+        "\n   Use --context for C/C++ headers.)" +
         "\n  (finalize --out-dir relocates browser-check and default finalize receipts; HTML and its delivery receipt stay at the requested output path)" +
         "\n\nTypes:\n  architecture, workflow, sequence, dataflow, lifecycle, erd, tree, class, timeline, waterfall, explainer\n" +
+        "  Use inspect architecture <input.json> to inspect an existing layout.\n" +
+        "  For layout JSON outside architecture, use validate <native-type> <input.json> --layout-json.\n" +
         "\nExplainer writing checks (validate, deliver, finalize, patch):\n  --writing warn|strict|off (default: warn)\n";
 
     // The dispatch of A:7059-7138. Returns the exit code; a non-argument exception escapes (Program.Main: stack, exit 1). `prepared` is
@@ -148,14 +154,32 @@ public static class Cli
     internal static IReadOnlyList<Diagnostic> WithInput(IReadOnlyList<Diagnostic> diagnostics, string inputPath) =>
         [.. diagnostics.Select(d => d.Code == "internal/unclassified" && d.Subject.Count == 0 ? d with { Subject = new JsonObject { ["input"] = inputPath } } : d)];
 
-    // The warnings a successful render discloses before the check (artifact-commands.mjs:438-442,
-    // delivery-command.mjs:586-590): rendererWarnings(render.stderr) first, which only render-workflow.mjs:61-63 emits
-    // (its receipt's warnings), then specificationLocaleDiagnostics.
+    // The `warnings` a renderer hands to writeDiagram: repository evidence, then its own (the route advisories of architecture, the
+    // receipt's warnings of workflow). Other recorded diagnostics stay unprinted.
+    internal static List<JsonObject> RendererWarnings(DiagramType type, RenderResult result)
+    {
+        List<JsonObject> warnings = [.. result.Diagnostics.Where(d => d.Code is "repository-evidence/comment-only-citation"
+            or "architecture/outline-run" or "architecture/label-drift").Select(WarningJson)];
+        if (type == DiagramType.Workflow && result.Layout?.Report["diagnostics"] is JsonArray receipt)
+            warnings.AddRange(receipt.OfType<JsonObject>().Where(d => d.Str("severity") == "warning").Select(d => d.DeepClone().AsObject()));
+        return warnings;
+    }
+
+    // architectureRouteAdvisories is the one place that writes `subject` before `message`.
+    static JsonObject WarningJson(Diagnostic warning)
+    {
+        var json = warning.ToJson();
+        if (!warning.Code.StartsWith("architecture/", StringComparison.Ordinal) || json["subject"] is not { } subject) return json;
+        json.Remove("subject");
+        json.Insert(json.IndexOf("message"), "subject", subject);
+        return json;
+    }
+
+    // The warnings a successful render discloses before the check (artifact-commands.mjs, delivery-command.mjs): the renderer's, then
+    // specificationLocaleDiagnostics.
     internal static List<JsonObject> SuccessWarnings(DiagramType type, RenderResult result)
     {
-        List<JsonObject> warnings = type == DiagramType.Workflow && result.Layout?.Report["diagnostics"] is JsonArray receipt
-            ? [.. receipt.OfType<JsonObject>().Where(d => d.Str("severity") == "warning").Select(d => d.DeepClone().AsObject())]
-            : [];
+        var warnings = RendererWarnings(type, result);
         warnings.AddRange(result.Diagnostics.Where(d => d.Code.StartsWith("i18n/", StringComparison.Ordinal)).Select(d => d.ToJson()));
         return warnings;
     }

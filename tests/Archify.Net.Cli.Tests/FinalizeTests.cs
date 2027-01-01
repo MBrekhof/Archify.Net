@@ -313,6 +313,40 @@ public sealed class FinalizeTests
         Assert.Contains("architecture-layout-repair.md", (string)compact["visualReviewRecommendation"]!["repair"]!);
     }
 
+    // finalize-hints.json (tools/capture-fixtures.mjs): grid advice, frozen candidates and the unattributed time of a waterfall.
+    [Fact]
+    public void Compact_hints_from_the_final_candidate_match_node()
+    {
+        var rows = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.RepoRoot, "tests/fixtures/js/finalize-hints.json")))!.AsArray();
+        Assert.Equal(20, rows.Count);
+        Assert.All(rows, row =>
+        {
+            var compact = FinalizeGate.Compact(row!["receipt"]!.AsObject(), (bool)row["frozen"]!, Encoding.UTF8.GetBytes(Js.Stringify(row["candidate"])));
+            AssertJson(Js.Stringify(row["visual"]), compact["visualReviewRecommendation"]);
+            AssertJson(Js.Stringify(row["timing"]), compact["timingReviewRecommendation"]);
+        });
+    }
+
+    // JSON.parse keeps the last value of a duplicate key; the commands accept such a diagram, so the summary must too.
+    [Fact]
+    public void Compact_reads_a_candidate_with_a_duplicate_key()
+    {
+        var row = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.RepoRoot, "tests/fixtures/js/finalize-hints.json")))!.AsArray()
+            .First(row => row!["timing"] is not null)!;
+        var candidate = Js.Stringify(row["candidate"]);
+        var compact = FinalizeGate.Compact(row["receipt"]!.AsObject(), (bool)row["frozen"]!, Encoding.UTF8.GetBytes("{\"spans\":[]," + candidate[1..]));
+        AssertJson(Js.Stringify(row["timing"]), compact["timingReviewRecommendation"]);
+    }
+
+    // finalize-summaries.json: whole summaries, editable and frozen.
+    [Fact]
+    public void Compact_summaries_match_node()
+    {
+        var rows = JsonNode.Parse(CliTestHost.ReadLf(Path.Combine(CliTestHost.RepoRoot, "tests/fixtures/js/finalize-summaries.json")))!.AsArray();
+        Assert.Equal(20, rows.Count);
+        Assert.All(rows, row => AssertJson(Js.Stringify(row!["compact"]), FinalizeGate.Compact(row["receipt"]!.AsObject(), (bool)row["frozen"]!)));
+    }
+
     // T:322
     [Fact]
     public void Compact_success_turns_route_evidence_into_node_move_hints_that_keep_relationships()

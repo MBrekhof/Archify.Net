@@ -14,6 +14,7 @@ public class ValidateCommandTests
     [
         .. CliTestHost.FixtureNames("validate").Where(n => !V8Text.Contains(n)),
         .. CliTestHost.FixtureNames("layout"),
+        .. CliTestHost.FixtureNames("layout-v2"),
         .. CliTestHost.FixtureNames("arguments", "validate-"),
         .. CliTestHost.FixtureNames("arguments", "inspect-"),
     ];

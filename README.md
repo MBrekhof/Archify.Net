@@ -241,12 +241,12 @@ timeline, waterfall, or `explainer` for `validate`, `deliver`, `render` and `fin
 | `render` | `archify render architecture web-app.json web-app.html` |
 | `deliver` | `archify deliver architecture web-app.json web-app.html --json` |
 | `finalize` | `archify finalize architecture web-app.json web-app.html --receipt receipt.json` |
-| `validate` | `archify validate architecture web-app.json --layout-json` |
+| `validate` | `archify validate architecture web-app.json --layout-json --layout-format v2` |
 | `inspect` | `archify inspect architecture web-app.json` |
 | `check` | `archify check web-app.html --require-provenance` |
 | `browser-check` | `archify browser-check web-app.html --summary` |
 | `visual-check` | `archify visual-check web-app.html --out-dir evidence` |
-| `guide` | `archify guide "payment flow" --lang en` |
+| `guide` | `archify guide "payment flow" --lang en`, or `archify guide --draft workflow` for the fields, text budgets and an example of a type |
 | `examples` | `archify examples` (renders 15 example diagrams to HTML in `./examples/`) |
 | `patch` | `archify patch explainer answer.html clauses replacement.md revised.html --json` (explainer pages only) |
 | `doctor` | `archify doctor` |

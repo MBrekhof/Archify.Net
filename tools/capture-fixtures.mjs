@@ -3616,6 +3616,29 @@ for (const f of fs.readdirSync(checkerDir).filter((f) => f.endsWith('.html')).so
     });
   if (rows.filter((row) => row.timing).length < 7 || !rows.find((row) => row.name === 'class-cells').visual.repair.includes('types[].col')) throw new Error('finalize hints: a branch is not reached');
   write('fixtures/js/finalize-hints.json', rows);
+  // PORT-065: whole summaries, for the texts and the order of their keys: {name, receipt, frozen, compact}.
+  const scene = { crossings: [{ left: relationship, right: { from: 'c', to: 'b' }, sharedNode: 'b' }, { left: relationship, right: { from: 'c', to: 'd' } }],
+    detours: [{ relationship: { from: 'e', to: 'f' }, bends: 5 }], crowdedSides: [{ node: 'app', side: 'right', relationships: 4, sidePx: 70, neededPx: 74 }] };
+  const metrics = { resolvedCrossovers: 2, routesOverSuggestedBends: 1 };
+  const failed = (type, diagnostics) => ({ ok: false, status: 'fail', failedStage: 'validate', type, specification: { path: 'draft.json' }, diagnostics });
+  const entry = (code, subject, evidence = {}, supportedFixes = []) => ({ code, severity: 'error', message: code, subject, evidence, supportedFixes });
+  const spaced = { ok: true, type: 'architecture', stages: { check: { receipt: { composition: { leadingSpace: { reviewSuggested: true, top: 300 } } } } } };
+  // Nine diagnostics for eight places: the only one that is not an owner asks for the ninth, so it has to stay.
+  const owners = [entry('a/requester', { path: '/r' }, { verifiedRepairIndex: 8 }, ['apply diagnostics[8] together.']),
+    ...Array.from({ length: 8 }, (_, i) => entry(`a/${i}`, { path: `/${i}` }, { verifiedRepair: { at: i } }))];
+  const summaries = [
+    ['architecture-hints', checked('architecture', metrics, scene)],
+    ['untyped-hints', checked(undefined, metrics, scene)],
+    ['workflow-advisory', checked('workflow', metrics, scene)],
+    ['erd-ports', checked('erd', { coincidentCardinalityPorts: 1 }, { coincidentCardinalityPorts: [{ node: 'a', side: 'right', ends: [1, 2] }] })],
+    ['architecture-signals-only', checked('architecture', metrics, undefined)],
+    ['leading-space', spaced],
+    ['failed-route', failed('architecture', [entry('composition/proper-crossing', { id: 'x' })])],
+    ['failed-schema', failed('sequence', [entry('schema/enum', { path: '/x' })])],
+    ['failed-unreadable', failed('sequence', [entry('input/read', { input: 'x' })])],
+    ['owner-requester', failed('architecture', owners)],
+  ].flatMap(([name, receipt]) => [false, true].map((frozen) => ({ name: frozen ? `${name}-frozen` : name, receipt, frozen, compact: compactFinalizeReceipt(receipt, { frozen }) })));
+  write('fixtures/js/finalize-summaries.json', summaries);
 }
 // --- PORT-008 charts: tools/chart-seeds/<group>.json -> tests/goldens/charts/<group>/<name>.json (layout: tools/chart-seeds/README.md) ---
 const { compileExplainerChart, chartFromData } = await import('file:///C:/projects/archify/archify/explainer/charts.mjs');

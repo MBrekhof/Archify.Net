@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 
 namespace Archify.Net;
 
-// architecture-output.mjs at v3.5.0. `layout v2` comes with PORT-065.
+// architecture-output.mjs at v3.5.0.
 public sealed partial class ArchitectureCompiler
 {
     LabelRect? ConnectionLabelBox(JsonObject conn) => labelBoxes.Get(conn);
@@ -46,6 +46,83 @@ public sealed partial class ArchitectureCompiler
             })]);
         report["labels"] = labels;
         return report;
+    }
+
+    // buildLayoutReportV2. The schema knows no external ids, so each one is the element id.
+    public JsonObject BuildLayoutReportV2()
+    {
+        static JsonObject Copy(JsonObject target, JsonObject source, params string[] keys)
+        {
+            foreach (var key in keys) if (source.TryGetPropertyValue(key, out var value)) target[key] = value?.DeepClone();
+            return target;
+        }
+        var layoutMeta = new JsonObject { ["mode"] = grid is not null ? "grid" : automaticPositions is not null ? "auto" : "free" };
+        if (grid is not null)
+            layoutMeta["grid"] = Copy([], grid.Raw, adaptiveGrid ? ["cols", "origin", "columns", "rows", "cellW", "cellH", "gapX", "gapY"] : ["cols", "cellW", "cellH", "gapX", "gapY"]);
+        var nodes = new JsonArray();
+        foreach (var c in components.Values)
+        {
+            var node = new JsonObject { ["id"] = c.Id, ["external_id"] = c.Id, ["kind"] = c.Source["type"]?.DeepClone(), ["label"] = c.Source["label"]?.DeepClone() };
+            Copy(node, c.Source, "sublabel", "tag");
+            // Preserve exact finite geometry so fractional node borders align with edge points.
+            (node["x"], node["y"], node["width"], node["height"]) = (c.X, c.Y, c.Width, c.Height);
+            foreach (var key in (string[])["row", "col"]) if (c.Source.Num(key) is { } cell && double.IsInteger(cell)) node[key] = cell;
+            if (c.Source["change"].Truthy()) Copy(node, c.Source, "change");
+            if (c.Source["sources"] is JsonArray) Copy(node, c.Source, "sources");
+            nodes.Add(node);
+        }
+        var boundaries = composition.Titles.Boundaries;
+        var usedGroupIds = boundaries.Where(b => b.Source.ContainsKey("id")).Select(b => Js.PrimitiveString(b.Source["id"])).ToHashSet(StringComparer.Ordinal);
+        var groups = new JsonArray();
+        foreach (var (index, b) in boundaries.Index())
+        {
+            string id;
+            if (b.Source.ContainsKey("id")) id = Js.PrimitiveString(b.Source["id"]);
+            else
+            {
+                var suffix = index;
+                while (!usedGroupIds.Add(id = $"{FrameKind(b)}-{Js.Num(suffix)}")) suffix++;
+            }
+            var group = new JsonObject
+            {
+                ["id"] = id, ["external_id"] = id, ["kind"] = FrameKind(b), ["label"] = b.Source["label"]?.DeepClone(),
+                ["x"] = b.X, ["y"] = b.Y, ["width"] = b.Width, ["height"] = b.Height,
+                ["member_ids"] = new JsonArray([.. b.Source["wraps"].AsArrayOrEmpty().Select(member => (JsonNode?)Js.String(member))]),
+            };
+            if (b.Title is { } title) group["title_rect"] = new JsonObject { ["x"] = title.X, ["y"] = title.Y, ["width"] = title.Width, ["height"] = title.Height };
+            groups.Add(group);
+        }
+        var edgeIdCounts = new Dictionary<string, int>(StringComparer.Ordinal);   // lookup only
+        var edges = new JsonArray();
+        foreach (var conn in connections)
+        {
+            if (conn.Str("from") is not { } from || conn.Str("to") is not { } to || !components.Has(from) || !components.Has(to)) continue;
+            var routed = PathFor(conn);
+            var box = ConnectionLabelBox(conn);
+            var authoredId = conn.Str("id") is { Length: > 0 } given ? given : null;
+            var id = LayoutReport.EdgeId(edgeIdCounts, authoredId ?? $"{from}->{to}");
+            var edge = new JsonObject
+            {
+                ["id"] = id, ["external_id"] = authoredId ?? id, ["from"] = from, ["to"] = to, ["variant"] = conn["variant"]?.DeepClone() ?? "default",
+            };
+            if (conn["label"] is not null) Copy(edge, conn, "label");
+            // Preserve exact floating-point port coordinates for native rendering and repair.
+            edge["points"] = new JsonArray([.. routed.Points.Select(p => (JsonNode?)new JsonArray(p.X, p.Y))]);
+            if (box is not null)
+                edge["label_rect"] = new JsonObject
+                {
+                    ["x"] = box.X, ["y"] = box.Y, ["width"] = box.Width, ["height"] = box.Height, ["anchor"] = new JsonArray(box.Lx!.Value, box.Ly!.Value),
+                };
+            if (conn["change"].Truthy()) Copy(edge, conn, "change");
+            edges.Add(edge);
+        }
+        return new()
+        {
+            ["contract"] = LayoutReport.V2Contract, ["ok"] = true, ["diagram_type"] = "architecture",
+            ["quality_profile"] = ctx.Options.Quality?.Name() ?? meta["quality_profile"]?.DeepClone() ?? "standard",
+            ["viewBox"] = new JsonArray(viewBox[0], viewBox[1]), ["layout_meta"] = layoutMeta,
+            ["nodes"] = nodes, ["groups"] = groups, ["edges"] = edges, ["diagnostics"] = new JsonArray(),
+        };
     }
 
     // Keep failing authored geometry intact for the projection diagnostic

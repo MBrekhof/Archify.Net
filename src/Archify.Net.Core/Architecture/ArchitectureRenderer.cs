@@ -23,19 +23,20 @@ public sealed class ArchitectureRenderer : IDiagramRenderer
     // layoutJsonMode (render-architecture.mjs:26-40): no renderSvg. A diagnostic rejection inside validation still returns the
     // partial report as repair evidence; anything else, and everything thrown before (compilation included), propagates to
     // the renderer failure boundary.
-    internal static LayoutOutcome LayoutMode(RenderContext ctx)
+    internal static LayoutOutcome LayoutMode(RenderContext ctx, bool v2)
     {
         var choice = ArchitectureChoice.Choose(ctx);
         var compiled = choice?.Plan ?? new ArchitectureCompiler(ctx);
+        JsonObject Report(ArchitectureCompiler plan) => v2 ? plan.BuildLayoutReportV2() : plan.BuildLayoutReport();
         try
         {
             if (choice is null) ArchitectureRepairs.ValidateWithRepairs(ctx, compiled, layoutJsonMode: true);
         }
         catch (ArchifyDiagnosticException error) when (error.Diagnostics.Count > 0)
         {
-            return LayoutReport.Failed(ctx, compiled.BuildLayoutReport(), error, "archify-architecture-layout-v1");
+            return LayoutReport.Failed(ctx, Report(compiled), error, "archify-architecture-layout-v1");
         }
         var adjusted = ArchitectureChoice.TryFrameChannel(ctx, compiled, choice?.Svg, choice?.Checked);
-        return new(true, (adjusted?.Plan ?? compiled).BuildLayoutReport(), null, ctx.Diagnostics.Recorded);
+        return new(true, Report(adjusted?.Plan ?? compiled), null, ctx.Diagnostics.Recorded);
     }
 }

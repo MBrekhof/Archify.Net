@@ -1,0 +1,2004 @@
+[
+  {
+    "name": "architecture-hints",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "hints": [
+          "app has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of app.",
+          "a → b and c → b cross next to b. If the approaches are hard to distinguish, move node a or c so the two reach b from different sides.",
+          "a → b crosses c → d. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+          "e → f needs 5 bends. If the detour is confusing, move node e or f to align their centers on one row or column."
+        ],
+        "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
+      }
+    }
+  },
+  {
+    "name": "architecture-hints-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+      }
+    }
+  },
+  {
+    "name": "untyped-hints",
+    "receipt": {
+      "ok": true,
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "hints": [
+          "app has 4 relationships facing its right side, which fits 3 ports: make that side at least 74px, or move some of those neighbours so they face another side of app.",
+          "a → b and c → b cross next to b. If the approaches are hard to distinguish, move node a or c so the two reach b from different sides.",
+          "a → b crosses c → d. If the arrows are hard to follow, try moving a branch or return to an open lane across the main path.",
+          "e → f needs 5 bends. If the detour is confusing, move node e or f to align their centers on one row or column."
+        ],
+        "repair": "Trace each path to its arrowhead at desktop size. Keep clear paths and user-fixed geometry. Only if a path is hard to follow in an editable draft, try one placement repair from references/architecture-layout-repair.md and rerun finalize."
+      }
+    }
+  },
+  {
+    "name": "untyped-hints-frozen",
+    "receipt": {
+      "ok": true,
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+      }
+    }
+  },
+  {
+    "name": "workflow-advisory",
+    "receipt": {
+      "ok": true,
+      "type": "workflow",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "workflow",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+      }
+    }
+  },
+  {
+    "name": "workflow-advisory-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "workflow",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              },
+              "routeReview": {
+                "crossings": [
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "b"
+                    },
+                    "sharedNode": "b"
+                  },
+                  {
+                    "left": {
+                      "from": "a",
+                      "to": "b"
+                    },
+                    "right": {
+                      "from": "c",
+                      "to": "d"
+                    }
+                  }
+                ],
+                "detours": [
+                  {
+                    "relationship": {
+                      "from": "e",
+                      "to": "f"
+                    },
+                    "bends": 5
+                  }
+                ],
+                "crowdedSides": [
+                  {
+                    "node": "app",
+                    "side": "right",
+                    "relationships": 4,
+                    "sidePx": 70,
+                    "neededPx": 74
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "workflow",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+        "affectedRoutes": {
+          "crossings": [
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "b"
+              },
+              "sharedNode": "b"
+            },
+            {
+              "left": {
+                "from": "a",
+                "to": "b"
+              },
+              "right": {
+                "from": "c",
+                "to": "d"
+              }
+            }
+          ],
+          "detours": [
+            {
+              "relationship": {
+                "from": "e",
+                "to": "f"
+              },
+              "bends": 5
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+      }
+    }
+  },
+  {
+    "name": "erd-ports",
+    "receipt": {
+      "ok": true,
+      "type": "erd",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "coincidentCardinalityPorts": 1
+              },
+              "routeReview": {
+                "coincidentCardinalityPorts": [
+                  {
+                    "node": "a",
+                    "side": "right",
+                    "ends": [
+                      1,
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "erd",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "coincidentCardinalityPorts": 1
+        },
+        "reason": "Separate ERD relationships draw cardinality glyphs at the same table port.",
+        "affectedRoutes": {
+          "crossings": [],
+          "detours": [],
+          "coincidentCardinalityPorts": [
+            {
+              "node": "a",
+              "side": "right",
+              "ends": [
+                1,
+                2
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Trace the named relationships. If a free side has a clear route, set the named fromSide or toSide on one relationship to use it and check both ends. If that would tangle the routes, move the adjacent tables to open a clear corridor. Keep the relationships and cardinalities, then rerun finalize."
+      }
+    }
+  },
+  {
+    "name": "erd-ports-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "erd",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "coincidentCardinalityPorts": 1
+              },
+              "routeReview": {
+                "coincidentCardinalityPorts": [
+                  {
+                    "node": "a",
+                    "side": "right",
+                    "ends": [
+                      1,
+                      2
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "erd",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "coincidentCardinalityPorts": 1
+        },
+        "reason": "Separate ERD relationships draw cardinality glyphs at the same table port.",
+        "affectedRoutes": {
+          "crossings": [],
+          "detours": [],
+          "coincidentCardinalityPorts": [
+            {
+              "node": "a",
+              "side": "right",
+              "ends": [
+                1,
+                2
+              ]
+            }
+          ],
+          "truncated": false
+        },
+        "repair": "Trace these relationships at desktop size. Keep the frozen candidate unchanged and report any unclear paths."
+      }
+    }
+  },
+  {
+    "name": "architecture-signals-only",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality."
+      }
+    }
+  },
+  {
+    "name": "architecture-signals-only-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "metrics": {
+                "resolvedCrossovers": 2,
+                "routesOverSuggestedBends": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "visualReviewRecommendation": {
+        "action": "inspect-route-readability",
+        "signals": {
+          "resolvedCrossovers": 2,
+          "routesOverSuggestedBends": 1
+        },
+        "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality."
+      }
+    }
+  },
+  {
+    "name": "leading-space",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "leadingSpace": {
+                "reviewSuggested": true,
+                "top": 300
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "layoutReviewRecommendation": {
+        "action": "inspect-leading-space",
+        "evidence": {
+          "reviewSuggested": true,
+          "top": 300
+        },
+        "reason": "Measured content, including routes and labels, leaves a large empty area above the diagram. This is a composition suggestion, not a failed gate.",
+        "repair": "Check whether that leading space is intentional. If not, reposition the connected scene nearer the canvas origin while retaining room for its actual boundaries, labels and return routes. Preserve all meaning and user-fixed geometry, then rerun finalize. No screenshot is required."
+      }
+    }
+  },
+  {
+    "name": "leading-space-frozen",
+    "receipt": {
+      "ok": true,
+      "type": "architecture",
+      "stages": {
+        "check": {
+          "receipt": {
+            "composition": {
+              "leadingSpace": {
+                "reviewSuggested": true,
+                "top": 300
+              }
+            }
+          }
+        }
+      }
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": true,
+      "command": "finalize",
+      "type": "architecture",
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "diagnostics": [],
+      "diagnosticSummary": {
+        "total": 0,
+        "shown": 0,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "layoutReviewRecommendation": {
+        "action": "inspect-leading-space",
+        "evidence": {
+          "reviewSuggested": true,
+          "top": 300
+        },
+        "reason": "Measured content, including routes and labels, leaves a large empty area above the diagram. This is a composition suggestion, not a failed gate.",
+        "repair": "Check whether the unused space is intentional. Keep the frozen candidate unchanged and report any readability issue."
+      }
+    }
+  },
+  {
+    "name": "failed-route",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "composition/proper-crossing",
+          "severity": "error",
+          "message": "composition/proper-crossing",
+          "subject": {
+            "id": "x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "composition/proper-crossing",
+          "severity": "error",
+          "message": "composition/proper-crossing",
+          "subject": {
+            "id": "x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "nextAction": {
+        "action": "edit-in-place",
+        "candidate": "draft.json",
+        "constraint": "Preserve all semantics and user-fixed geometry. Use references/architecture-layout-repair.md to choose a local repair or connected-scene reflow; edit the existing candidate.",
+        "then": "finalize-once"
+      }
+    }
+  },
+  {
+    "name": "failed-route-frozen",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "composition/proper-crossing",
+          "severity": "error",
+          "message": "composition/proper-crossing",
+          "subject": {
+            "id": "x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "composition/proper-crossing",
+          "severity": "error",
+          "message": "composition/proper-crossing",
+          "subject": {
+            "id": "x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested"
+    }
+  },
+  {
+    "name": "failed-schema",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "schema/enum",
+          "subject": {
+            "path": "/x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "schema/enum",
+          "subject": {
+            "path": "/x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested",
+      "nextAction": {
+        "action": "edit-in-place",
+        "candidate": "draft.json",
+        "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+        "then": "finalize-once"
+      }
+    }
+  },
+  {
+    "name": "failed-schema-frozen",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "schema/enum",
+          "subject": {
+            "path": "/x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "schema/enum",
+          "severity": "error",
+          "message": "schema/enum",
+          "subject": {
+            "path": "/x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested"
+    }
+  },
+  {
+    "name": "failed-unreadable",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "input/read",
+          "severity": "error",
+          "message": "input/read",
+          "subject": {
+            "input": "x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "input/read",
+          "severity": "error",
+          "message": "input/read",
+          "subject": {
+            "input": "x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested"
+    }
+  },
+  {
+    "name": "failed-unreadable-frozen",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "input/read",
+          "severity": "error",
+          "message": "input/read",
+          "subject": {
+            "input": "x"
+          },
+          "evidence": {},
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "sequence",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "input/read",
+          "severity": "error",
+          "message": "input/read",
+          "subject": {
+            "input": "x"
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 1,
+        "shown": 1,
+        "truncated": false
+      },
+      "visualReview": "not-requested"
+    }
+  },
+  {
+    "name": "owner-requester",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "a/requester",
+          "severity": "error",
+          "message": "a/requester",
+          "subject": {
+            "path": "/r"
+          },
+          "evidence": {
+            "verifiedRepairIndex": 8
+          },
+          "supportedFixes": [
+            "apply diagnostics[8] together."
+          ]
+        },
+        {
+          "code": "a/0",
+          "severity": "error",
+          "message": "a/0",
+          "subject": {
+            "path": "/0"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 0
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/1",
+          "severity": "error",
+          "message": "a/1",
+          "subject": {
+            "path": "/1"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 1
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/2",
+          "severity": "error",
+          "message": "a/2",
+          "subject": {
+            "path": "/2"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 2
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/3",
+          "severity": "error",
+          "message": "a/3",
+          "subject": {
+            "path": "/3"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 3
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/4",
+          "severity": "error",
+          "message": "a/4",
+          "subject": {
+            "path": "/4"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 4
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/5",
+          "severity": "error",
+          "message": "a/5",
+          "subject": {
+            "path": "/5"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 5
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/6",
+          "severity": "error",
+          "message": "a/6",
+          "subject": {
+            "path": "/6"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 6
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/7",
+          "severity": "error",
+          "message": "a/7",
+          "subject": {
+            "path": "/7"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 7
+            }
+          },
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": false,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "a/requester",
+          "severity": "error",
+          "message": "a/requester",
+          "subject": {
+            "path": "/r"
+          }
+        },
+        {
+          "code": "a/0",
+          "severity": "error",
+          "message": "a/0",
+          "subject": {
+            "path": "/0"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 0
+            }
+          }
+        },
+        {
+          "code": "a/1",
+          "severity": "error",
+          "message": "a/1",
+          "subject": {
+            "path": "/1"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 1
+            }
+          }
+        },
+        {
+          "code": "a/2",
+          "severity": "error",
+          "message": "a/2",
+          "subject": {
+            "path": "/2"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 2
+            }
+          }
+        },
+        {
+          "code": "a/3",
+          "severity": "error",
+          "message": "a/3",
+          "subject": {
+            "path": "/3"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 3
+            }
+          }
+        },
+        {
+          "code": "a/4",
+          "severity": "error",
+          "message": "a/4",
+          "subject": {
+            "path": "/4"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 4
+            }
+          }
+        },
+        {
+          "code": "a/5",
+          "severity": "error",
+          "message": "a/5",
+          "subject": {
+            "path": "/5"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 5
+            }
+          }
+        },
+        {
+          "code": "a/6",
+          "severity": "error",
+          "message": "a/6",
+          "subject": {
+            "path": "/6"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 6
+            }
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 9,
+        "shown": 8,
+        "truncated": true,
+        "omittedByCode": {
+          "a/7": 1
+        }
+      },
+      "visualReview": "not-requested",
+      "nextAction": {
+        "action": "edit-in-place",
+        "candidate": "draft.json",
+        "constraint": "Preserve unaffected semantics and geometry; apply each diagnostic's supportedFixes, or the fix its message names, and do not replace the whole candidate.",
+        "then": "finalize-once"
+      }
+    }
+  },
+  {
+    "name": "owner-requester-frozen",
+    "receipt": {
+      "ok": false,
+      "status": "fail",
+      "failedStage": "validate",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "diagnostics": [
+        {
+          "code": "a/requester",
+          "severity": "error",
+          "message": "a/requester",
+          "subject": {
+            "path": "/r"
+          },
+          "evidence": {
+            "verifiedRepairIndex": 8
+          },
+          "supportedFixes": [
+            "apply diagnostics[8] together."
+          ]
+        },
+        {
+          "code": "a/0",
+          "severity": "error",
+          "message": "a/0",
+          "subject": {
+            "path": "/0"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 0
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/1",
+          "severity": "error",
+          "message": "a/1",
+          "subject": {
+            "path": "/1"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 1
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/2",
+          "severity": "error",
+          "message": "a/2",
+          "subject": {
+            "path": "/2"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 2
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/3",
+          "severity": "error",
+          "message": "a/3",
+          "subject": {
+            "path": "/3"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 3
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/4",
+          "severity": "error",
+          "message": "a/4",
+          "subject": {
+            "path": "/4"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 4
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/5",
+          "severity": "error",
+          "message": "a/5",
+          "subject": {
+            "path": "/5"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 5
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/6",
+          "severity": "error",
+          "message": "a/6",
+          "subject": {
+            "path": "/6"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 6
+            }
+          },
+          "supportedFixes": []
+        },
+        {
+          "code": "a/7",
+          "severity": "error",
+          "message": "a/7",
+          "subject": {
+            "path": "/7"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 7
+            }
+          },
+          "supportedFixes": []
+        }
+      ]
+    },
+    "frozen": true,
+    "compact": {
+      "schemaVersion": 1,
+      "ok": false,
+      "command": "finalize",
+      "status": "fail",
+      "type": "architecture",
+      "specification": {
+        "path": "draft.json"
+      },
+      "gates": {
+        "validate": "not-run",
+        "deliver": "not-run",
+        "check": "not-run",
+        "browser-check": "not-run"
+      },
+      "failedStage": "validate",
+      "diagnostics": [
+        {
+          "code": "a/requester",
+          "severity": "error",
+          "message": "a/requester",
+          "subject": {
+            "path": "/r"
+          }
+        },
+        {
+          "code": "a/0",
+          "severity": "error",
+          "message": "a/0",
+          "subject": {
+            "path": "/0"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 0
+            }
+          }
+        },
+        {
+          "code": "a/1",
+          "severity": "error",
+          "message": "a/1",
+          "subject": {
+            "path": "/1"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 1
+            }
+          }
+        },
+        {
+          "code": "a/2",
+          "severity": "error",
+          "message": "a/2",
+          "subject": {
+            "path": "/2"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 2
+            }
+          }
+        },
+        {
+          "code": "a/3",
+          "severity": "error",
+          "message": "a/3",
+          "subject": {
+            "path": "/3"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 3
+            }
+          }
+        },
+        {
+          "code": "a/4",
+          "severity": "error",
+          "message": "a/4",
+          "subject": {
+            "path": "/4"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 4
+            }
+          }
+        },
+        {
+          "code": "a/5",
+          "severity": "error",
+          "message": "a/5",
+          "subject": {
+            "path": "/5"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 5
+            }
+          }
+        },
+        {
+          "code": "a/6",
+          "severity": "error",
+          "message": "a/6",
+          "subject": {
+            "path": "/6"
+          },
+          "evidence": {
+            "verifiedRepair": {
+              "at": 6
+            }
+          }
+        }
+      ],
+      "diagnosticSummary": {
+        "total": 9,
+        "shown": 8,
+        "truncated": true,
+        "omittedByCode": {
+          "a/7": 1
+        }
+      },
+      "visualReview": "not-requested"
+    }
+  }
+]

@@ -574,6 +574,9 @@ internal sealed partial class WorkflowCompilation
         return true;
     }
 
+    int[] LabelEdges() => [.. workflow.Edges.Index()
+        .Where(entry => entry.Item["label"].Truthy() && Has(entry.Item.Str("from")) && Has(entry.Item.Str("to"))).Select(entry => entry.Index)];
+
     // The receipt minus its `diagnostics` key (WorkflowCompileResult.Diagnostics carries that).
     JsonObject MeasuredPlanReceipt(double[] requiredFrame)
     {
@@ -600,9 +603,9 @@ internal sealed partial class WorkflowCompilation
             receiptEdges.Add(entry);
         }
         var labels = new JsonArray();
-        foreach (var edge in workflow.Edges)
+        foreach (var index in LabelEdges())
         {
-            if (!edge["label"].Truthy() || !Has(edge.Str("from")) || !Has(edge.Str("to"))) continue;
+            var edge = workflow.Edges[index];
             var rect = labelRectCache.Get(pathCache.Get(edge)!)!;
             labels.Add(new JsonObject
             {
@@ -680,6 +683,7 @@ internal sealed partial class WorkflowCompilation
             // measuredPlanReceipt([...workflowDiagnostics, ...groupCaptionAdvisories(scene)], …) (workflow-compiler.mjs:968).
             return new(true, svg, receipt, null, [.. workflowDiagnostics, .. GroupCaptionAdvisories(captions)])             {
                 MeasureRepairGeometry = RoutedRepairGeometry,
+                LabelEdges = LabelEdges(),
                 SplitTitles = workflow.Nodes.Count(node => widths.Card(node)?.Layout.Rows.Title.Parts is { Count: > 1 }),
             };
         }
@@ -709,7 +713,7 @@ internal sealed partial class WorkflowCompilation
                         // fills the slot from the final result's diagnostics.
                         receipt["diagnostics"] = null;
                         receipt["ok"] = false;
-                        failure = failure with { Receipt = receipt };
+                        failure = failure with { Receipt = receipt, LabelEdges = LabelEdges() };
                     }
                 }
                 catch (Exception)

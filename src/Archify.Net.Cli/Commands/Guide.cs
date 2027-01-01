@@ -12,16 +12,32 @@ static class GuideCommand
     public static int Run(string[] args, CliIo io)
     {
         string? lang = null;
+        string? draft = null;
         var json = false;
         var queryParts = new List<string>();
         for (var index = 0; index < args.Length; index++)
         {
             var arg = args[index];
             if (arg == "--json") json = true;
+            else if (arg == "--draft")
+            {
+                if (draft is not null || args.ElementAtOrDefault(index + 1) is not { Length: > 0 } type || type.StartsWith("--", StringComparison.Ordinal))
+                    throw new CliFailException("Use guide --draft <native-type> [--json].");
+                draft = type;
+                index++;
+            }
             else if (arg == "--lang") { lang = LangValue(args.ElementAtOrDefault(index + 1)); index++; }
             else if (arg.StartsWith("--lang=", StringComparison.Ordinal)) lang = LangValue(arg["--lang=".Length..]);
             else if (arg.StartsWith("--", StringComparison.Ordinal)) throw new CliFailException($"Unknown guide option \"{arg}\".");
             else queryParts.Add(arg);
+        }
+
+        if (draft is not null)
+        {
+            if (queryParts.Count > 0 || lang is not null) throw new CliFailException("Use guide --draft <native-type> [--json] without a scenario or --lang.");
+            var guide = DraftGuide.For(draft) ?? throw new CliFailException("Expected a native diagram type for guide --draft.");
+            io.Out(json ? Js.Stringify(guide) : DraftGuide.Format(guide));
+            return 0;
         }
 
         var query = Js.Trim(string.Join(" ", queryParts));

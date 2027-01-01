@@ -12,6 +12,7 @@
     <EmbeddedResource Include="..\..\upstream\brand-marks\catalog.json" LogicalName="brand-marks/catalog.json" />
     <EmbeddedResource Include="..\..\upstream\examples\*.json" LogicalName="examples/%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\upstream\recipes\scenarios.json" LogicalName="recipes/scenarios.json" />
+    <EmbeddedResource Include="..\..\upstream\references\authoring-defaults.md" LogicalName="references/authoring-defaults.md" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.js" LogicalName="explainer/reader.js" />
     <EmbeddedResource Include="..\..\upstream\explainer\reader.css" LogicalName="explainer/reader.css" />
     <!-- The four files of the software-notices block (renderers/shared/software-notices.mjs): the port's own (PORT-034;
