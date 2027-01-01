@@ -35,23 +35,23 @@ Updated 2026-12-27: **MCP-002 (`archify_get_template`, inline diagrams)** is bui
 
 Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is raised and the zip and tool packages are rebuilt.
 
-Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-049 to PORT-070, and WB-001) on branch `repin-350`. The merge into
-`master` waits for Martin.
+Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-049 to PORT-070, and WB-001) and merged into `master`.
 
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **Martin decides:** the merge of `repin-350` into `master` (it puts the new showcase pages on GitHub Pages) and a run of the complete Browser
-  category. `master` is at v3.3.5 until then. A release (version number, packages, zip) is a separate go.
+- A release (version number, packages, zip) needs a separate go of Martin. `master` is at v3.5.0, the published version at v3.3.5.
+- **UPSTREAM-028 (CARD-3842) is next:** the port saves a patched explainer draft beside the page (Martin, 2027-01-01).
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
 - `C:\projects\archify` is checked out at v3.5.0 (`e34325a0`). The untracked `excalidraw.log` there is not ours: leave it.
 - Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
-- The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
-- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022 to
-  UPSTREAM-028 (reproduced; need the go of Martin). On UPSTREAM-028 (CARD-3842) Martin also chooses whether the port saves a patched draft.
+- The complete Browser category ran on 2027-01-01, green (121). It runs when Martin asks.
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first).
+- Filed on 2027-01-01: UPSTREAM-022 to UPSTREAM-028 as archify#2284 to archify#2290, and one private security report (CARD-3813 has the number). Its content
+  stays out of this repository until upstream publishes it.
 
 ## State: re-pin to v3.5.0 (closed 2027-01-01)
 
@@ -71,8 +71,7 @@ Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-04
   page cannot be patched again until its draft is saved by hand, as upstream (UPSTREAM-028).
 - Code Analysis: above 8 MiB of source, the live page reads sources through `POST /source/<id>`. No recorded fixture;
   `Sources_of_a_large_repository_are_read_on_demand` covers it.
-- Git starts only from an absolute PATH entry, without inherited `GIT_*` variables, and is stopped after 60 s (10 s and 2 s in Code Analysis). Not filed
-  upstream: `spawnSync('git')` on Windows runs a `git.exe` from the current directory.
+- Git starts only from an absolute PATH entry, without inherited `GIT_*` variables, and is stopped after 60 s (10 s and 2 s in Code Analysis).
 - Speed: single slow class, dataflow and showcase architecture drawings take up to two or three times as long as Node (at most about 10 s); slow workflows are
   faster than Node. Not investigated.
 - The skill's `SKILL.md` is derived from upstream's. `SkillPackageTests` checks that every `archify` command it shows exists in the port.

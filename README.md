@@ -89,7 +89,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-037 | `archify start` and `code-analysis serve`: the analysis as a live page on 127.0.0.1; the offer after a passing `finalize architecture` | Done |
 | PORT-049 to PORT-070 | Re-pin to upstream 3.5.0: all ten renderers, architecture `layout.mode: "grid"`, workflow `layout.mode: "auto"`, `guide --draft`, layout report v2, charts, explainer, Code Analysis with `zh-TW` and Kotlin facts, the re-derived skill | Done |
 
-The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The complete Browser category last ran on 2026-12-19, at v3.3.5; since then only the browser tests of each change ran.
+The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed (108 CLI, 13 MCP).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start

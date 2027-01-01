@@ -30,7 +30,7 @@ Back to [`README.md`](../README.md).
 - *Evidence, spawn errors:* Node's spawn error strings are synthesised (`spawnSync git ENOENT`, `spawnSync git ENOBUFS`). An errno outside the port's table prints its number.
 - *Tree, no Chrome inside a render:* upstream retries a Showcase tree that is still too small to read, or a tree that overflows its authored canvas, with label widths measured in Chrome, and keeps the first result when Chrome is missing. The port never starts a browser for a render, so it always keeps the first result (PORT-053).
 - *Evidence, git environment:* every inherited `GIT_*` variable is dropped for every git child. Upstream does so for the explainer and for drift capture, but passes them on in a plain render, where a git hook's `GIT_DIR` can redirect the check. A `safe.directory` that exists only in `GIT_CONFIG_*` variables has no effect in the port.
-- *Evidence, which git:* the port starts git only from an absolute PATH entry. On Windows, upstream's `spawnSync('git')` also looks in the current directory first, so a repository that holds a `git.exe` can run it.
+- *Evidence, which git:* the port starts git only from an absolute PATH entry, never by its bare name.
 - *Evidence, `root-unreadable`:* the message names the whole requested root where Node names the first missing path component.
 - *Evidence, `realRoot`:* the port resolves only the final link of `RepoRoot`. When the root is reached through a junctioned or symlinked parent directory, `repoRoot` in diagnostic subjects and the paths in the `not a Git repository` and `root-not-top-level` messages differ from Node's; the verdict is the same.
 - *Evidence, non-ASCII hosts:* the port rejects five hosts WHATWG URL accepts, because `IdnMapping` enforces the hyphen, label-length and non-empty-label rules. By input: `https://-bücher.example/x/y`, `https://bücher-.example/x/y`, `https://ü` + 70 `a` + `.example/x/y` (a 71-character label), `https://bücher..example/o/r` and `https://xn--bcher-kva..example/o/r` (empty label).
@@ -330,7 +330,7 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   where upstream defaults to `zh-CN` (render.mjs:38). Every affected row is compared with its `.fixed` golden; the Node golden
   stays. Pinned by `Default_locale_is_en_the_stated_deviation`, `Fixed_goldens_differ_only_by_the_decided_fixes` and the
   `pages/no-locale` and `pages/r-no-locale` goldens. No upstream issue.
-- *Page paths (PORT-067 decision 1, UPSTREAM-027):* the relative paths in a page (`baseDir`, the dependencies' `path`) use `/`. Upstream
+- *Page paths (PORT-067 decision 1, UPSTREAM-027, [archify#2289](https://github.com/tt-a1i/archify/issues/2289)):* the relative paths in a page (`baseDir`, the dependencies' `path`) use `/`. Upstream
   writes what `path.relative` returns, so its page made on Windows holds `src\router.js`, differs from the same page made elsewhere and
   cannot be patched there. Pinned by the `.fixed` goldens of `pages/code-repo`, `pages/v350-chart-data-trimmed`,
   `patch/json-shared-source-id` and `patch/md-code-retained`, which `Fixed_goldens_differ_only_by_the_decided_fixes` compares with Node's.
@@ -530,30 +530,30 @@ The chain C1 to C21 (PORT-050 to PORT-070). One more fixed defect, UPSTREAM-027,
   `recordDiagnostic` keeps the first copy with the same code, message and subject, so the JSON receipt prints the error without
   the repair (the text output has it). The port puts the repaired copy in the recorded one's place. Checked against a scratch
   copy of upstream with the same change: 6,500 random ERDs give equal receipts. Pinned by
-  `ErdTests.Verified_grid_repair_reaches_the_receipt`. Upstream issue to follow.
+  `ErdTests.Verified_grid_repair_reaches_the_receipt`. Filed as [archify#2284](https://github.com/tt-a1i/archify/issues/2284).
 - *A dataflow with a fan of four or more incoming flows can end in a TypeError (UPSTREAM-023, found in PORT-062 on v3.5.0):* a
   showcase dataflow without authored rows is compiled without its route metrics when no other row order is left to try (a stage
   that already fills all five rows, for example). `chooseFanLayout` then compares its candidates with that drawing and reads
   `before.budget.maxBends` of undefined; the render ends with `internal/unclassified`. The port measures the finished drawing
   first. Checked against a scratch copy of upstream with the same change. Pinned by
-  `DataflowHelperTests.Four_sources_into_one_target_draw_when_no_row_order_is_left_to_try`. Upstream issue to follow.
+  `DataflowHelperTests.Four_sources_into_one_target_draw_when_no_row_order_is_left_to_try`. Filed as [archify#2285](https://github.com/tt-a1i/archify/issues/2285).
 - *A suggested row offset is sized for captions the drawing does not use (UPSTREAM-024, found in PORT-063 on v3.5.0):* when two
   workflow cards overlap, the receipt can suggest moving a path and its outcomes apart. `proposeHorizontalPlacement`
   (workflow-placement-repair.mjs:63) passes `automaticStackGap` straight to `map`, so the array index lands in its `craft`
   parameter and every connection but the first is measured with the larger craft caption, which a document with `yOffset` never
   gets. The offset comes out a few pixels too large (64 instead of 60). The port measures the caption that is drawn. Pinned by
-  `WorkflowModelTests.Stacked_outcomes_get_the_gap_of_the_style_they_are_drawn_in`. Upstream issue to follow.
+  `WorkflowModelTests.Stacked_outcomes_get_the_gap_of_the_style_they_are_drawn_in`. Filed as [archify#2286](https://github.com/tt-a1i/archify/issues/2286).
 - *An automatic workflow with a card in an undeclared lane ends in a TypeError (UPSTREAM-025, found in PORT-064 on v3.5.0):* with
   `layout.mode: auto` the cards are placed before the lane ids are checked, so a mistyped `lane` ends the render with
   `internal/unclassified` ("Cannot read properties of undefined"). Without `auto` the same mistake gives `workflow/unknown-node-lane`. The
   port gives that error, before the placement; in a document with more mistakes it comes first. Pinned by
-  `WorkflowModelTests.Automatic_layout_names_the_card_with_an_unknown_lane`. Upstream issue to follow. An automatic workflow that repeats a
+  `WorkflowModelTests.Automatic_layout_names_the_card_with_an_unknown_lane`. Filed as [archify#2287](https://github.com/tt-a1i/archify/issues/2287). An automatic workflow that repeats a
   node id and also names an unknown one gives the same `workflow/input-contract` code, with another text in `evidence.reason`.
 - *A category name that is written again shows entities as typed (UPSTREAM-026, found in PORT-066 on v3.5.0):* when the names under a
   vertical xychart do not fit, `fitXychartCategoryLabels` (charts.mjs) writes them again with its own copy of the entity decoder, which
   does not read a name with a digit (`&sup2;`, `&frac12;`) or a break in capitals (`<BR>`). Two categories `Area m&sup2;` read "Area m²";
   eight of them read "Area m&sup2;". A horizontal chart with such a name does not get the height its names need. The port decodes them as Pele does. Pinned by
-  `ChartParityTests.Rebuilt_category_names_decode_what_pele_decodes`. Upstream issue to follow.
+  `ChartParityTests.Rebuilt_category_names_decode_what_pele_decodes`. Filed as [archify#2288](https://github.com/tt-a1i/archify/issues/2288).
 
 ## Code Analysis (PORT-040)
 

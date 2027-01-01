@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The complete Browser category last ran on 2026-12-19, at v3.3.5. The sections below record each phase's state when it closed.
+The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed. The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -303,5 +303,5 @@ What came with 3.3.5 (the README list at the time):
 - Showcase: `finalize-delivery` is a translation of upstream's rewritten v3.5.0 draft; the other three drafts did not change. With
   `finalize explainer --browser-check`, `finalize-delivery` and `tls-first-visit` pass. `first-rental` and `p99-tail-latency` fail
   `explainer/browser-readability` (text below 10 px), in upstream with the same messages.
-- Test totals at the close, without the Browser category: Core 8137, Cli 1541, Mcp 48, 0 failed. The 13 browser tests of the MCP project ran too, 0 failed.
+- Test totals at the close, without the Browser category: Core 8137, Cli 1541, Mcp 48, 0 failed. Browser category, complete: Cli 108, Mcp 13, 0 failed.
 - Reviews: Gemini, a plan round and an implementation round per card.
