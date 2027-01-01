@@ -132,7 +132,7 @@ internal sealed class DataflowCompiler(RenderContext ctx, JsonObject dataflow, s
     }
 
     // dataflow-layout.mjs:77-84 assignMissingStageRows.
-    internal (List<JsonObject> Baseline, List<JsonObject>? Ordered) AssignMissingStageRows(DataflowGeometry geometry, bool? canReorderOption = null)
+    internal StageRowPlan AssignMissingStageRows(DataflowGeometry geometry, bool? canReorderOption = null)
     {
         var canReorder = canReorderOption ?? !flows.Any(DataflowCompilation.HasPinnedFlowGeometry);
         var areaTop = DataflowCompilation.Layout.DiagramAreaTop;
@@ -297,7 +297,18 @@ internal sealed partial class DataflowCompilation
 
     // A bypass proposal (dataflow-proposals.mjs:87, :254): `flow` is the flow object itself, never a copy (identity keys).
     // savedLength/savedCrossings are set on a compact option only.
-    internal sealed record Proposal(JsonObject Flow, string Side, double Rail, List<Pt> Points, double? SavedLength = null, double? SavedCrossings = null);
+    // An empty Side is upstream's absent key (the v3.5.0 proposals give `sides` or keep the route's).
+    internal sealed record Proposal(JsonObject Flow, string Side, double Rail, List<Pt> Points, double? SavedLength = null, double? SavedCrossings = null)
+    {
+        public Proposal(JsonObject flow, List<Pt> points) : this(flow, "", double.NaN, points) { }
+        public (string FromSide, string ToSide)? Sides { get; init; }
+        public int? LabelSegment { get; init; }
+        public IReadOnlyList<JsonObject>? Release { get; init; }
+        public JsMap<JsonObject, List<Pt>>? Moves { get; init; }
+        public bool Corner { get; init; }
+        public bool Counterflow { get; init; }
+        public LabelRect? Caption { get; init; }
+    }
 
     // `{ ...proposal, baseline }`.
     internal sealed record Probe(Proposal Proposal, BypassCapture Baseline)
@@ -309,9 +320,11 @@ internal sealed partial class DataflowCompilation
     }
 
     // One `routes` entry (dataflow-proposals.mjs:204-205). `Routed` is the pathFor record whose `points` it carries.
-    internal sealed record RouteMetrics(RoutedPath Routed, (string FromSide, string ToSide) Sides, LabelRect? Rect, double Length, int Bends,
+    // finishLabels replaces `Rect` in place.
+    internal sealed record RouteMetrics(RoutedPath Routed, (string FromSide, string ToSide) Sides, LabelRect? InitialRect, double Length, int Bends,
         double Stretch, double MarkerScale, double Stroke)
     {
+        public LabelRect? Rect { get; set; } = InitialRect;
         public List<Pt> Points => Routed.Points;
     }
 
@@ -325,6 +338,14 @@ internal sealed partial class DataflowCompilation
         public List<Proposal>? Options;
         public List<Proposal>? CompactOptions;
         public double Width, Height;
+        // v3.5.0.
+        public RowPlan? RowPlan;
+        public JsMap<string, Box>? Boxes;
+        public JsMap<JsonObject, List<JsonObject>>? CrossedFlows;
+        public List<(JsonObject First, JsonObject Second)> Counterflows = [];
+        public List<JsonObject> RoundedDiagonals = [];
+        public int MergedTurns, TouchingTurns;
+        public Func<JsSet<JsonObject>, JsMap<JsonObject, (string FromSide, string ToSide)>?, LabelPlacement?>? FinishLabels;
     }
 
     // The build result (dataflow-proposals.mjs:266, :284-285); the compareRows metrics are zero/null when not measured.
@@ -333,6 +354,15 @@ internal sealed partial class DataflowCompilation
         public Func<ReferenceLabelGeometry>? LabelGeometry { get; init; }
         public Func<int, EndpointRoute>? EndpointRoute { get; init; }
         public NodeEditGeometry? NodeEditGeometry { get; init; }
+        // v3.5.0. Distance is NaN when not measured: every comparison with it is false, as with undefined.
+        public int Bends { get; init; }
+        public double Distance { get; init; } = double.NaN;
+        public BypassCapture? Routing { get; init; }
+        // `budget.maxStretch`, whose null reads as 0 in every comparison.
+        public double MaxStretch => Budget?.MaxStretch ?? 0;
+        public bool HasLegend => Svg.Contains(" data-legend=\"\"", StringComparison.Ordinal);
+        // `Object.assign(result, placement)`.
+        public Result With(LabelPlacement? placement) => placement is null ? this : this with { Svg = placement.Svg, NodeEditGeometry = placement.NodeEditGeometry ?? NodeEditGeometry };
     }
 
     // compileDataflowScene's per-scene options (dataflow-compiler.mjs:54-80): `discoverFixes`, `verifyNodeRowEdit`,
@@ -397,11 +427,11 @@ internal sealed partial class DataflowCompilation
     static string N(double v) => Js.Num(v);
     static bool Truthy(string? s) => !string.IsNullOrEmpty(s);
     static string Pad2(int value) => Js.Num(value).PadLeft(2, '0');   // String(n).padStart(2, '0')
-    static List<Segment> SegmentsOf(IReadOnlyList<Pt> points) => Geometry.PolylineSegments(points);
+    internal static List<Segment> SegmentsOf(IReadOnlyList<Pt> points) => Geometry.PolylineSegments(points);
     Box? NodeOf(string? id) => id is null ? null : nodes.Get(id);
     bool Has(string? id) => id is not null && nodes.Has(id);
     // `node.stage` of a measured node (the authored value; NaN when it is not a number).
-    static double StageOf(Box node) => node.Source.Num("stage") ?? double.NaN;
+    internal static double StageOf(Box node) => node.Source.Num("stage") ?? double.NaN;
     // `JSON.stringify(points)` as a key or an equality test: finite numbers print as their Number strings, others as null.
     static string PointsKey(IReadOnlyList<Pt> points) => "[" + string.Join(",", points.Select(p => $"[{JsonNumber(p.X)},{JsonNumber(p.Y)}]")) + "]";
     static string JsonNumber(double? v) => v is { } d && double.IsFinite(d) ? Js.Num(d) : "null";
@@ -414,7 +444,7 @@ internal sealed partial class DataflowCompilation
     int FlowIndex(JsonObject flow) => flows.FindIndex(other => ReferenceEquals(other, flow));   // dataflow.flows.indexOf(flow)
     double PlacementBottom => viewBox[1] - Layout.StageBottomPad;
     List<Box> Components() => [.. nodes.Values];
-    static RoutedPath Routed(List<Pt> points) => new(Geometry.PolylinePath(points), points);
+    internal static RoutedPath Routed(List<Pt> points) => new(Geometry.PolylinePath(points), points);
     // `{ ...other, relation: { ...other.relation, labelAt } }`: a new rect whose relation is a fresh copy (the original
     // flow object keeps its identity for the rect at `index`).
     static LabelRect WithRelation(LabelRect other, JsonObject relation) => new()

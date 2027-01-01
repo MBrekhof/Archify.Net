@@ -72,6 +72,11 @@ public sealed class LabelRect
     public double? Leading { get; set; }
     // Set by architecture's edgeCaptionBox: the record then has a `parts` key, null on a single row, that reaches the evidence.
     public bool CaptionBox { get; init; }
+    // Dataflow (dataflow-compiler.mjs measureLabel, label-capacity.mjs callOutBlockedFlow): the plate fits its text at the
+    // caption font; the classification rows and the stem `[x1, y1, x2, y2]` of a plate called out beside its route.
+    public bool FitCaption { get; set; }
+    public IReadOnlyList<string>? Detail { get; set; }
+    public double[]? Leader { get; set; }
     public LabelRect Clone() => (LabelRect)MemberwiseClone();
 }
 

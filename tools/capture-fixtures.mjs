@@ -3202,6 +3202,7 @@ for (const key of ['labelAt', 'labelDx', 'labelDy', 'labelSegment']) {
   const scene = lcFixture(); scene.labels[0].relation[key] = key === 'labelAt' ? [251, 203] : 0;
   lcScenes.push([`pinned: ${key}`, scene]);
 }
+lcScenes.push(['path in two words', lcFixture('GET /v1/results')]);
 const classified = lcFixture(); classified.labels[0].relation.classification = 'private';
 Object.assign(classified.labels[0], lc.flowLabelSize(classified.labels[0].relation));
 lcScenes.push(['classified', classified]);
@@ -3216,7 +3217,19 @@ const labelJson = (rect) => {
 };
 write('fixtures/js/label-capacity.json', {
   flowLabelHeight: lc.FLOW_LABEL_HEIGHT,
-  sizes: sizeFlows.map(([flow, lines]) => ({ flow, lines: lines ?? null, size: lines ? lc.flowLabelSize(flow, lines) : lc.flowLabelSize(flow) })),
+  sizes: sizeFlows.map(([flow, lines]) => ({ flow, lines: lines ?? null, size: lines ? lc.flowLabelSize(flow, lines) : lc.flowLabelSize(flow),
+    fitted: lc.flowLabelSize(flow, lines, false, true) })),
+  captions: ['save / copy result', 'GET /v1/results page', 'a/b/c d', 'one', '/orders, /refunds', 'request (signed)', 'write-behind cache, async']
+    .map((label) => ({ label, splits: lc.flowLabelSplits(label, false), balanced: [false, true].map((fit) => lc.balancedCaption({ label }, false, fit) ?? null) })),
+  callouts: [['save', undefined], ['save / copy result', 'restricted personal data'], ['a', undefined, 320]].map(([label, classification, wall]) => {
+    const relation = { id: 'f', from: 'a', to: 'b', label, ...(classification ? { classification } : {}) };
+    const input = { label: { relation, relationIndex: 0, label, ...lc.flowLabelSize(relation), x: 180, y: 84, lx: 200, ly: 95 },
+      points: [[100, 100], [300, 100]], obstacles: [{ x: 150, y: 60, width: 100, height: wall ?? 50 }], viewBox: [400, 400], bottom: 320 };
+    const result = lc.callOutBlockedFlow([input.label], [{ relation, points: input.points }], input.obstacles, input.viewBox, input.bottom);
+    if (!result) return { input, output: null };
+    const { lines, detail, leader, x, y, width, height, lx, ly } = result;
+    return { input, output: { lines, detail, leader, x, y, width, height, lx, ly } };
+  }),
   scenes: lcScenes.map(([name, scene]) => {
     const input = structuredClone(scene);
     const result = lc.wrapBlockedFlowLabels(scene);
@@ -3232,7 +3245,7 @@ const [{ compileDataflow: compileDataflowJoint }] = await taggedImport('joint-ca
   'dataflow-labels.mjs': [['const proposal = repairLabelRoutes({', 'const proposal = globalThis.__jlr(repairLabelRoutes, {']],
 });
 // PIN_KEYS (manifest block above) is joint-label-routing.mjs:16-18's `pinned` key set plus `via` and `route`.
-const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to,
+const relationJson = (flow) => ({ id: flow.id, from: flow.from, to: flow.to, label: flow.label, classification: flow.classification,
   pins: Object.fromEntries(PIN_KEYS.filter((k) => flow[k] !== undefined).map((k) => [k, flow[k]])) });
 const jointLabel = (rect) => ({ ...labelJson(rect), relation: relationJson(rect.relation) });
 const jointRows = [];
@@ -3245,7 +3258,7 @@ for (const f of fs.readdirSync(out('fixtures/diagrams')).filter((f) => /\.datafl
     const input = JSON.parse(JSON.stringify({
       labels: args.labels.map(jointLabel),
       routes: args.routes.map((r) => ({ relationIndex: r.relationIndex, relation: relationJson(r.relation), points: r.points })),
-      nodes: args.nodes.map(({ id, x, y, width, height }) => ({ id, x, y, width, height })),
+      nodes: args.nodes.map(({ id, stage, x, y, width, height }) => ({ id, stage, x, y, width, height })),
       titles: args.titles.map(({ x, y, width, height }) => ({ x, y, width, height })),
       frames: args.frames.map(({ id, label, kind, x, y, width, height, radius }) => ({ id, label, kind, x, y, width, height, radius })),
       viewBox: args.viewBox, placementBottom: args.placementBottom, sides,
@@ -3268,6 +3281,122 @@ for (const name of ['first-draft.joint-label-routing#0', 'first-draft.rejected-g
   if (jointRows.find((r) => r.name === name)?.output.labelsSame !== false) throw new Error(`repairLabelRoutes: ${name} no longer changes a label`);
 }
 write('fixtures/js/joint-label-routing.json', jointRows);
+// --- dataflow row placement at v3.5.0 (stage-rows, through-lanes, incoming-fans, row-bypasses compactColumn, ordered-lanes): the
+// functions whose input is a document, on the two dataflow examples and on those of 4000 random small grids that add a feature
+// (at most four grids each; `features` below). A scene's `prior` for
+// orderedGrids takes the inverted adjacent pairs as its crossings. `rows` are node rows in order, `row+yOffset` where one is set. ---
+{
+  const [sr, tl, fansMod, rb, ol, dt, dl] = await Promise.all(['stage-rows', 'through-lanes', 'incoming-fans', 'row-bypasses', 'ordered-lanes', 'dataflow-tracks', 'dataflow-layout']
+    .map((name) => imp(`renderers/dataflow/${name}.mjs`)));
+  let state = 20270101;
+  const rnd = (n) => { state = (Math.imul(state, 1103515245) + 12345) >>> 0; return (state >>> 8) % n; };
+  const words = ['save', 'load', 'events', 'sync rows', 'batch export', 'read/write', ''];
+  const leafDocs = ['product-analytics', 'event-stream'].map((name) => JSON.parse(fs.readFileSync(path.join(EX, `${name}.dataflow.json`), 'utf8')));
+  for (let n = 0; n < 4000; n++) {
+    const stages = n % 7 === 0 ? 5 : n % 11 === 0 ? 3 : 2 + rnd(4);
+    const nodes = [];
+    for (let stage = 0; stage < stages; stage++) for (let i = 1 + rnd(2 + (n % 3)); i > 0; i--) nodes.push({ id: `${String.fromCharCode(97 + rnd(26))}${nodes.length}`, stage });
+    const flows = [];
+    const add = (a, b) => {
+      if (a === b || flows.some((f) => f.from === a.id && f.to === b.id)) return;
+      flows.push({ from: a.id, to: b.id, label: words[rnd(words.length)], ...(rnd(5) ? {} : { variant: 'emphasis' }) });
+    };
+    if (n % 7 === 0) {   // T/dataflow-first-draft-crossing.test.mjs:823 less a few flows: a fork returning past its own incoming join
+      nodes.splice(0, nodes.length, ...[['a', 'b'], ['c', 'd'], ['join', 'side'], ['item', 'fork', 'log', 'save'], ['x', 'y', 'z']]
+        .flatMap((ids, stage) => ids.map((id) => ({ id, stage }))));
+      const byName = (id) => nodes.find((node) => node.id === id);
+      for (const edge of ['a c', 'b d', 'c join', 'd join', 'join fork', 'fork y', 'c item', 'item x', 'join log', 'log z', 'log y', 'b y', 'fork side',
+        'a side', 'side save', 'save x', 'c log', 'd log']) if (rnd(16)) add(...edge.split(' ').map(byName));
+    } else if (n % 11 === 0) {   // a three-way vertical fork under two passing flows
+      nodes.splice(0, nodes.length, ...[0, 0, 1, 1, 1, 1, 2, 2, rnd(3)].map((stage, i) => ({ id: `${String.fromCharCode(97 + rnd(26))}${i}`, stage })));
+      const [a, b, hub, x, y, z, c, d] = nodes;
+      for (const [p, q] of [[hub, x], [hub, y], [hub, z], [a, c], [b, d], [a, hub]]) add(p, q);
+      for (let i = rnd(5); i > 0; i--) {
+        const p = nodes[rnd(nodes.length)], q = nodes[rnd(nodes.length)];
+        if (p.stage < q.stage) add(p, q);
+      }
+    } else if (n % 5 === 0) {   // chains of complete splits and joins
+      const width = nodes.map((node) => nodes.filter((other) => other.stage === node.stage).length);
+      const kept = nodes.filter((node, i) => node.stage % 2 === 0 || width[i] === 1 || nodes.findIndex((other) => other.stage === node.stage) === i);
+      nodes.splice(0, nodes.length, ...kept);
+      for (const a of nodes) for (const b of nodes) if (b.stage === a.stage + 1) add(a, b);
+    } else {
+      const many = Math.max(2, nodes.length - 2 + rnd(nodes.length));
+      for (let i = 0; i < many; i++) {
+        const a = nodes[rnd(nodes.length)], b = nodes[rnd(nodes.length)];
+        if (rnd(12) && a.stage > b.stage) add(b, a); else add(a, b);
+        if (!rnd(n % 2 ? 4 : 12)) add(b, a);
+      }
+    }
+    leafDocs.push({ stages: Array.from({ length: stages }, (_, i) => ({ label: `S${i}` })), nodes: nodes.map((node) => ({ ...node, label: `Node ${node.id}` })), flows });
+  }
+  const stageDelta = ({ nodes, flows }, i) => nodes.find((node) => node.id === flows[i].to).stage - nodes.find((node) => node.id === flows[i].from).stage;
+  const at = (rows) => rows?.map(({ row, yOffset }) => (yOffset === undefined ? row : `${row}+${yOffset}`)) ?? null;
+  const leaf = (doc) => {
+    const { nodes, stages, flows } = doc;
+    const bare = nodes.map(({ row, ...node }) => node);
+    const geometry = dl.measureDataflow({ ...doc, nodes: bare }, 'showcase');
+    const assign = (compareStages) => sr.assignStageRows(bare, flows, { canReorder: true, compareStages, measureNode: geometry.measureNode, areaTop: dl.diagramAreaTop, areaBottom: Infinity });
+    const of = (flow) => flows.indexOf(flow);
+    const sides = (channels) => (channels ? [...channels].map(([flow, s]) => [of(flow), s.fromSide, s.toSide]) : null);
+    const plan = assign(true), rows = plan.ordered ?? plan.baseline;
+    const scene = { ...doc, nodes: rows };
+    const row = new Map(rows.map((node) => [node.id, node.row])), stage = new Map(rows.map((node) => [node.id, node.stage]));
+    const crossedFlows = new Map();
+    let crossings = 0;
+    for (const [i, a] of flows.entries()) for (const b of flows.slice(0, i)) {
+      const s = stage.get(a.from);
+      if (stage.get(b.from) !== s || stage.get(a.to) !== s + 1 || stage.get(b.to) !== s + 1
+        || (row.get(a.from) - row.get(b.from)) * (row.get(a.to) - row.get(b.to)) >= 0) continue;
+      crossings++;
+      for (const [x, y] of [[a, b], [b, a]]) crossedFlows.set(x, [...(crossedFlows.get(x) ?? []), y]);
+    }
+    const boxes = new Map(rows.map((node) => [node.id, geometry.measureNode(node)]));
+    const grids = [...ol.orderedGrids(scene, geometry.measureNode, { boxes, crossings, crossedFlows, roundedDiagonals: [] })].map((grid) => ({
+      rows: at(grid.rows),
+      lanes: grid.lanes ? [...grid.lanes].map(([flow, { fromSide, toSide, y, source, target, reach, wrap, flank, approach }]) =>
+        [of(flow), fromSide, toSide, ...[y, source, target, reach, wrap, flank].map((v) => (v === undefined ? '-' : String(v))), Boolean(approach)]) : null,
+      over: of(grid.over), outlet: of(grid.outlet), crossover: of(grid.crossover), compact: Boolean(grid.compact),
+      outside: grid.outside ? [of(grid.outside.flow), grid.outside.side] : null,
+    }));
+    const column = rb.compactColumn(rows, scene, () => plan.distribute?.());
+    const turn = dt.diagonalExchange(scene);
+    const fanBoxes = new Map(rows.map((node) => [node.id, geometry.measureNode(node)]));
+    const fanSides = fansMod.centerFanStages(fanBoxes, flows);
+    return {
+      doc: { stages, nodes: bare.map(({ id, stage, label, sublabel, tag, brand, yOffset, width, height }) => ({ id, stage, label, sublabel, tag, brand, yOffset, width, height })),
+        flows: flows.map(({ from, to, label, variant }) => ({ from, to, label, variant })) },
+      baseline: at(plan.baseline), ordered: at(plan.ordered), unshifted: at(plan.unshifted), distribute: at(plan.distribute?.()), alternative: at(plan.alternative?.()),
+      local: at(assign(false).ordered),
+      through: [false, true].map((reserve) => [...tl.throughLaneOrders(rows, scene, { reserve })].map(at)),
+      bridge: at(fansMod.bridgeRows({ ...doc, nodes: bare })),
+      fans: [3, 4].map((minimum) => fansMod.incomingFans(rows, flows, minimum)?.map((fan) => [fan.stage, fan.direction, fan.branches.map(of)]) ?? null),
+      fanSides: sides(fanSides), fanCentres: fanSides ? [...fanBoxes.values()].map(({ y, cy }) => [y, cy]) : null,
+      column: column ? { rows: at(column.rows), pairs: [...column.routing.verticalPairs].map(([a, b]) => [of(a), of(b)]), order: [...flows].sort(column.routing.compareTies).map(of) } : null,
+      turn: turn ? [of(turn.out), of(turn.back), turn.hubSide, turn.peerSide, turn.reverse, turn.parallel] : null,
+      crossings, grids,
+    };
+  };
+  const counts = new Map(), leafRows = [];
+  for (const [i, doc] of leafDocs.entries()) {
+    const r = leaf(doc);
+    const features = [
+      ...['ordered', 'unshifted', 'alternative', 'local', 'bridge', 'fanSides', 'column'].filter((key) => r[key]),
+      ...(r.ordered && JSON.stringify(r.distribute) !== JSON.stringify(r.ordered) ? ['distribute'] : []),
+      ...(r.turn ? [`turn ${r.turn.slice(4)}`] : []), ...r.through.flatMap((orders, reserve) => (orders.length ? [`through${reserve}`] : [])),
+      ...r.fans.flatMap((fans, k) => (fans ?? []).map((fan) => `fan${k}/${fan[1]}`)), ...(r.grids.length > 1 ? ['grids'] : []),
+      ...r.grids.flatMap((grid) => [...['lanes', 'outlet', 'compact'].filter((key) => grid[key] && grid[key] !== -1),
+        ...(grid.outside ? [`outside ${grid.outside[1]}`] : []),
+        ...(grid.over < 0 ? [] : [`over ${grid.crossover >= 0} ${stageDelta(doc, grid.over)}`]),
+        ...(grid.lanes ?? []).map((lane) => `lane ${lane[1]} ${lane[2]} ${lane.slice(3).map((v) => (v === '-' || v === false ? 0 : 1)).join('')}`)]),
+    ];
+    if (i > 1 && !features.some((feature) => (counts.get(feature) ?? 0) < 4)) continue;
+    for (const feature of new Set(features)) counts.set(feature, (counts.get(feature) ?? 0) + 1);
+    leafRows.push(r);
+  }
+  for (const feature of ['unshifted', 'column', 'bridge', 'fanSides', 'through1']) if (!counts.has(feature)) throw new Error(`dataflow-leaves: no grid with ${feature}`);
+  write('fixtures/js/dataflow-leaves.json', leafRows);
+}
 // --- workflow model (Task 6): the module-level clusters A-D, since the v3.3.x split in workflow-layout.mjs and
 // workflow-validation.mjs, through a `?wm` instance (taggedImport) that also exports layout's two private functions; MG and PR
 // imported directly. canonicalReadableWorkflow runs before createReadableLayout on every row: it fills the automaticNodeWidths WeakMap.

@@ -9,6 +9,10 @@
       "size": {
         "width": 34,
         "height": 16
+      },
+      "fitted": {
+        "width": 34,
+        "height": 16
       }
     },
     {
@@ -19,6 +23,10 @@
       "size": {
         "width": 100.2,
         "height": 16
+      },
+      "fitted": {
+        "width": 114,
+        "height": 16
       }
     },
     {
@@ -27,6 +35,10 @@
       },
       "lines": null,
       "size": {
+        "width": 85.5,
+        "height": 16
+      },
+      "fitted": {
         "width": 85.5,
         "height": 16
       }
@@ -39,6 +51,10 @@
       "size": {
         "width": 95.3,
         "height": 16
+      },
+      "fitted": {
+        "width": 95.3,
+        "height": 16
       }
     },
     {
@@ -49,6 +65,10 @@
       "size": {
         "width": 325.6,
         "height": 16
+      },
+      "fitted": {
+        "width": 390.1,
+        "height": 16
       }
     },
     {
@@ -57,6 +77,10 @@
       },
       "lines": null,
       "size": {
+        "width": 34,
+        "height": 16
+      },
+      "fitted": {
         "width": 34,
         "height": 16
       }
@@ -70,6 +94,10 @@
       "size": {
         "width": 46.3,
         "height": 27
+      },
+      "fitted": {
+        "width": 46.3,
+        "height": 27
       }
     },
     {
@@ -79,6 +107,10 @@
       },
       "lines": null,
       "size": {
+        "width": 173.7,
+        "height": 27
+      },
+      "fitted": {
         "width": 173.7,
         "height": 27
       }
@@ -92,6 +124,10 @@
       "size": {
         "width": 51.2,
         "height": 27
+      },
+      "fitted": {
+        "width": 51.2,
+        "height": 27
       }
     },
     {
@@ -101,6 +137,10 @@
       },
       "lines": null,
       "size": {
+        "width": 34,
+        "height": 16
+      },
+      "fitted": {
         "width": 34,
         "height": 16
       }
@@ -116,6 +156,10 @@
       "size": {
         "width": 65.9,
         "height": 27
+      },
+      "fitted": {
+        "width": 72,
+        "height": 27
       }
     },
     {
@@ -128,6 +172,10 @@
         "复制结果"
       ],
       "size": {
+        "width": 51.2,
+        "height": 38
+      },
+      "fitted": {
         "width": 51.2,
         "height": 38
       }
@@ -144,6 +192,10 @@
       "size": {
         "width": 34,
         "height": 38
+      },
+      "fitted": {
+        "width": 34,
+        "height": 38
       }
     },
     {
@@ -157,7 +209,410 @@
       "size": {
         "width": 61,
         "height": 27
+      },
+      "fitted": {
+        "width": 61,
+        "height": 27
       }
+    }
+  ],
+  "captions": [
+    {
+      "label": "save / copy result",
+      "splits": [
+        [
+          "save",
+          " / copy result"
+        ],
+        [
+          "save ",
+          "/ copy result"
+        ],
+        [
+          "save /",
+          " copy result"
+        ],
+        [
+          "save / ",
+          "copy result"
+        ],
+        [
+          "save / copy",
+          " result"
+        ],
+        [
+          "save / copy ",
+          "result"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "save / ",
+            "copy result"
+          ],
+          "width": 65.9,
+          "height": 27
+        },
+        {
+          "lines": [
+            "save / ",
+            "copy result"
+          ],
+          "width": 72,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "label": "GET /v1/results page",
+      "splits": [
+        [
+          "GET",
+          " /v1/results page"
+        ],
+        [
+          "GET ",
+          "/v1/results page"
+        ],
+        [
+          "GET /v1/results",
+          " page"
+        ],
+        [
+          "GET /v1/results ",
+          "page"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "GET /v1/results",
+            " page"
+          ],
+          "width": 85.5,
+          "height": 27
+        },
+        {
+          "lines": [
+            "GET /v1/results",
+            " page"
+          ],
+          "width": 96,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "label": "a/b/c d",
+      "splits": [
+        [
+          "a",
+          "/b/c d"
+        ],
+        [
+          "a/",
+          "b/c d"
+        ],
+        [
+          "a/b",
+          "/c d"
+        ],
+        [
+          "a/b/",
+          "c d"
+        ],
+        [
+          "a/b/c",
+          " d"
+        ],
+        [
+          "a/b/c ",
+          "d"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "a/b/c",
+            " d"
+          ],
+          "width": 36.5,
+          "height": 27
+        },
+        {
+          "lines": [
+            "a/b/c",
+            " d"
+          ],
+          "width": 36.5,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "label": "one",
+      "splits": [],
+      "balanced": [
+        null,
+        null
+      ]
+    },
+    {
+      "label": "/orders, /refunds",
+      "splits": [
+        [
+          "/orders,",
+          " /refunds"
+        ],
+        [
+          "/orders, ",
+          "/refunds"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "/orders,",
+            " /refunds"
+          ],
+          "width": 56.1,
+          "height": 27
+        },
+        {
+          "lines": [
+            "/orders,",
+            " /refunds"
+          ],
+          "width": 60,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "label": "request (signed)",
+      "splits": [
+        [
+          "request",
+          " (signed)"
+        ],
+        [
+          "request ",
+          "(signed)"
+        ],
+        [
+          "request (",
+          "signed)"
+        ],
+        [
+          "request (signed",
+          ")"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "request ",
+            "(signed)"
+          ],
+          "width": 51.2,
+          "height": 27
+        },
+        {
+          "lines": [
+            "request ",
+            "(signed)"
+          ],
+          "width": 54,
+          "height": 27
+        }
+      ]
+    },
+    {
+      "label": "write-behind cache, async",
+      "splits": [
+        [
+          "write",
+          "-behind cache, async"
+        ],
+        [
+          "write-",
+          "behind cache, async"
+        ],
+        [
+          "write-behind",
+          " cache, async"
+        ],
+        [
+          "write-behind ",
+          "cache, async"
+        ],
+        [
+          "write-behind cache",
+          ", async"
+        ],
+        [
+          "write-behind cache,",
+          " async"
+        ],
+        [
+          "write-behind cache, ",
+          "async"
+        ]
+      ],
+      "balanced": [
+        {
+          "lines": [
+            "write-behind",
+            " cache, async"
+          ],
+          "width": 75.7,
+          "height": 27
+        },
+        {
+          "lines": [
+            "write-behind",
+            " cache, async"
+          ],
+          "width": 84,
+          "height": 27
+        }
+      ]
+    }
+  ],
+  "callouts": [
+    {
+      "input": {
+        "label": {
+          "relation": {
+            "id": "f",
+            "from": "a",
+            "to": "b",
+            "label": "save"
+          },
+          "relationIndex": 0,
+          "label": "save",
+          "width": 34,
+          "height": 16,
+          "x": 180,
+          "y": 84,
+          "lx": 200,
+          "ly": 95
+        },
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            300,
+            100
+          ]
+        ],
+        "obstacles": [
+          {
+            "x": 150,
+            "y": 60,
+            "width": 100,
+            "height": 50
+          }
+        ],
+        "viewBox": [
+          400,
+          400
+        ],
+        "bottom": 320
+      },
+      "output": null
+    },
+    {
+      "input": {
+        "label": {
+          "relation": {
+            "id": "f",
+            "from": "a",
+            "to": "b",
+            "label": "save / copy result",
+            "classification": "restricted personal data"
+          },
+          "relationIndex": 0,
+          "label": "save / copy result",
+          "width": 129.6,
+          "height": 27,
+          "x": 180,
+          "y": 84,
+          "lx": 200,
+          "ly": 95
+        },
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            300,
+            100
+          ]
+        ],
+        "obstacles": [
+          {
+            "x": 150,
+            "y": 60,
+            "width": 100,
+            "height": 50
+          }
+        ],
+        "viewBox": [
+          400,
+          400
+        ],
+        "bottom": 320
+      },
+      "output": null
+    },
+    {
+      "input": {
+        "label": {
+          "relation": {
+            "id": "f",
+            "from": "a",
+            "to": "b",
+            "label": "a"
+          },
+          "relationIndex": 0,
+          "label": "a",
+          "width": 34,
+          "height": 16,
+          "x": 180,
+          "y": 84,
+          "lx": 200,
+          "ly": 95
+        },
+        "points": [
+          [
+            100,
+            100
+          ],
+          [
+            300,
+            100
+          ]
+        ],
+        "obstacles": [
+          {
+            "x": 150,
+            "y": 60,
+            "width": 100,
+            "height": 320
+          }
+        ],
+        "viewBox": [
+          400,
+          400
+        ],
+        "bottom": 320
+      },
+      "output": null
     }
   ],
   "scenes": [
@@ -983,6 +1438,110 @@
             "id": "output",
             "label": "保存 / 复制结果",
             "labelSegment": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "path in two words",
+      "dictionary": false,
+      "input": {
+        "labels": [
+          {
+            "relationIndex": 0,
+            "label": "GET /v1/results",
+            "width": 85.5,
+            "height": 16,
+            "lx": 251,
+            "ly": 203,
+            "x": 208.25,
+            "y": 192,
+            "relation": {
+              "id": "output",
+              "label": "GET /v1/results"
+            }
+          }
+        ],
+        "routes": [
+          {
+            "relationIndex": 0,
+            "points": [
+              [
+                201,
+                213
+              ],
+              [
+                301,
+                213
+              ]
+            ]
+          },
+          {
+            "relationIndex": 1,
+            "points": [
+              [
+                280,
+                257
+              ],
+              [
+                280,
+                50
+              ]
+            ]
+          },
+          {
+            "relationIndex": 2,
+            "points": [
+              [
+                42,
+                161
+              ],
+              [
+                279.5,
+                161
+              ]
+            ]
+          }
+        ],
+        "components": [
+          {
+            "x": 89,
+            "y": 184,
+            "width": 112,
+            "height": 58
+          },
+          {
+            "x": 301,
+            "y": 184,
+            "width": 118,
+            "height": 58
+          }
+        ],
+        "titles": [],
+        "viewBox": [
+          468,
+          355
+        ],
+        "placementBottom": 281
+      },
+      "output": [
+        {
+          "same": false,
+          "relationIndex": 0,
+          "label": "GET /v1/results",
+          "width": 65.9,
+          "height": 27,
+          "lx": 243.05,
+          "ly": 193,
+          "x": 210.1,
+          "y": 182,
+          "lines": [
+            "GET ",
+            "/v1/results"
+          ],
+          "relation": {
+            "id": "output",
+            "label": "GET /v1/results"
           }
         }
       ]

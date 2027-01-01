@@ -80,7 +80,7 @@ internal sealed partial class DataflowCompilation
                 if (flow.Str("to") == node.Id) SideItems(toSide)?.Add(new(null, true, FlowStrokeWidth(flow)));
             }
             // Object.values(sides): left, then right.
-            var desired = Js.MaxOf(new[] { left, right }.Where(items => items.Any(item => item.Incoming)).Select(PortSpan), node.Height);
+            var desired = Js.MaxOf(new[] { left, right }.Where(items => items.Any(item => item.Incoming)).Select(items => PortSpan(items)), node.Height);
             var neighbours = originalBoxes.Where(other => other.Id != node.Id
                 && other.X < node.X + node.Width + Layout.NodeGap && other.X + other.Width + Layout.NodeGap > node.X).ToList();
             var height = Js.MinOf(neighbours.Select(other =>

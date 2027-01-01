@@ -11,7 +11,7 @@ internal sealed class LabelRouteMetrics
     public int ChangedRoutes { get; set; }
 }
 
-// joint-label-routing.mjs at v3.3.5 (its segmentCache memoizes values only and is not ported). Routes are `{ relation, relationIndex, points }` RoutedRelations; `{ ...route, points }` is `with`, and
+// joint-label-routing.mjs at v3.5.0 (its segmentCache and `curves` memoize values only; the cache is not ported). Routes are `{ relation, relationIndex, points }` RoutedRelations; `{ ...route, points }` is `with`, and
 // every route/label compare is by reference (R9): RoutedRelation is a record, so `==` and List.Contains would compare values.
 internal static class JointLabelRouting
 {
@@ -29,15 +29,30 @@ internal static class JointLabelRouting
     static double Distance(IReadOnlyList<Pt> points, Rect rect, double limit = 36)
     {
         var min = double.PositiveInfinity;
-        foreach (var segment in Segments(points)) min = Math.Min(min, Geometry.SegmentRectClearanceWithin(segment, rect, limit) ?? 0);
+        for (var index = 0; index < points.Count - 1; index++)
+        {
+            min = Math.Min(min, Geometry.SegmentRectClearanceWithin(new(points[index], points[index + 1]), rect, limit) ?? 0);
+            if (min == 0) break;
+        }
         return min;
     }
-    static bool Masks(IReadOnlyList<Pt> points, Rect rect) => Distance(points, rect, 4) + 0.0001 < 4;
-    static readonly string[] PinKeys = ["fromSide", "toSide", "channelX", "channelY", "labelAt", "labelDx", "labelDy", "labelSegment"];
-    // :9-12 hasPinnedFlowGeometry (exported at v3.3.5).
-    internal static bool HasPinnedFlowGeometry(JsonObject flow) => flow["via"].Truthy() || (flow["route"].Truthy() && flow.Str("route") != "auto")
+    static bool MasksAt(double gap) => gap + 0.0001 < 4;
+    static bool Masks(IReadOnlyList<Pt> points, Rect rect) => MasksAt(Distance(points, rect, 4));
+    static readonly string[] PinKeys = ["channelX", "channelY", "labelAt", "labelDx", "labelDy", "labelSegment"];
+    internal static bool HasPinnedFlowPosition(JsonObject flow) => flow["via"].Truthy() || (flow["route"].Truthy() && flow.Str("route") != "auto")
         || PinKeys.Any(flow.ContainsKey);
+    internal static bool HasPinnedFlowGeometry(JsonObject flow) => flow.ContainsKey("fromSide") || flow.ContainsKey("toSide") || HasPinnedFlowPosition(flow);
     static bool Pinned(JsonObject flow) => HasPinnedFlowGeometry(flow);
+
+    // Keep the receiver's local gutter available to obstacle and label
+    // repairs, stopping at the near border of the next stage.
+    internal static double ForwardStageLimit(JsonObject flow, JsMap<string, Box> boxes, IReadOnlyList<Frame> frames)
+    {
+        Box? from = flow.Str("from") is { } a ? boxes.Get(a) : null, to = flow.Str("to") is { } b ? boxes.Get(b) : null;
+        if (from is null || to is null || !(from.Stage() < to.Stage()) || HasPinnedFlowGeometry(flow)) return double.PositiveInfinity;
+        var next = to.Stage() + 1;
+        return next >= 0 && next < frames.Count && next == Math.Floor(next) ? frames[(int)next].X : double.PositiveInfinity;
+    }
     static int CrossingCount(IReadOnlyList<Pt> a, IReadOnlyList<Pt> b) => Segments(a).Sum(s => Segments(b)
         .Count(t => Geometry.ProperSegmentIntersection(s.Start, s.End, t.Start, t.End) is not null));
     // `JSON.stringify(points)`: number arrays print as their Number strings.
@@ -63,12 +78,17 @@ internal static class JointLabelRouting
         var currentLabels = labels;
         var currentRoutes = routes;
         var searches = 0;
+        var boxes = new JsMap<string, Box>();
+        foreach (var node in nodes) boxes.Set(node.Id, node);
+        var curves = new Dictionary<List<Pt>, CrossingPath>(ReferenceEqualityComparer.Instance);
+        CrossingPath Drawn(List<Pt> points) => curves.TryGetValue(points, out var path) ? path
+            : curves[points] = RouteCrossings.PrepareCrossingPath(ConnectorStyle.ConnectorPathSegments(points));
+        bool CrossesAtBend(RoutedRelation route, RoutedRelation other) => route.Points!.Count > 2 && other.Points!.Count > 2
+            && !Related(route.Relation!, other.Relation!) && CrossingCount(route.Points, other.Points) == 0
+            && RouteCrossings.VisibleCrossings(Drawn(route.Points), Drawn(other.Points), 1).Count > 0;
         var rectangles = nodes.Select(n => (Rect)n).Concat(titles).ToList();
         var borderSegments = frames.SelectMany(Geometry.FrameBorderSegments).ToList();
-        bool ClearRect(LabelRect rect, int index) => rect.X >= 0 && rect.Y >= 0
-            && rect.X + rect.Width <= viewBox[0] && rect.Y + rect.Height <= placementBottom
-            && !rectangles.Any(node => Geometry.RectsOverlap(rect, node, 2))
-            && !currentLabels.Where((_, i) => i != index).Any(other => Geometry.RectsOverlap(rect, other, 2));
+ 
         bool Intrudes(RoutedRelation route, List<Pt> points) => nodes.Any(node => Segments(points).Where((segment, index) => (
             !((node.Id == route.Relation!.Str("from") && index == 0)
               || (node.Id == route.Relation!.Str("to") && index == points.Count - 2))
@@ -76,8 +96,9 @@ internal static class JointLabelRouting
         bool RouteClear(RoutedRelation route, List<Pt> points, List<LabelRect> nextLabels, List<RoutedRelation> nextRoutes, double bottom)
         {
             var (fromSide, toSide) = sideFor(route.Relation!);
+            var right = Math.Min(viewBox[0], ForwardStageLimit(route.Relation!, boxes, frames));
             return Geometry.RouteHonorsEndpointSides(points, fromSide, toSide)
-                && points.All(p => p.X >= 0 && p.Y >= 0 && p.X <= viewBox[0] && p.Y <= bottom)
+                && points.All(p => p.X >= 0 && p.Y >= 0 && p.X <= right && p.Y <= bottom)
                 && !Intrudes(route, points)
                 && Geometry.CollectRouteRhythmIssues([new RoutedRelation(points)]).Count == 0
                 && !Geometry.CollectBorderRuns([new RoutedRelation(points)], frames).Any(hit => hit.Side != "bottom")
@@ -90,22 +111,52 @@ internal static class JointLabelRouting
                     || Geometry.CollectAmbiguousCorridors([route, currentRoutes.First(r => r.RelationIndex == other.RelationIndex)],
                         includeSharedEndpoints: (_, _) => true).Count > 0);
         }
+        // Read clips the classification row and centres the remaining mask on the same anchor.
+        // Its distance can exceed the full plate's 36px search radius.
+        Func<LabelRect, double, bool>? OwnershipRefinement(RoutedRelation own, LabelRect label)
+        {
+            if (string.IsNullOrEmpty(own.Relation!.Str("classification"))) return null;
+            var (width, height) = LabelCapacity.FlowLabelSize(own.Relation!, label.Lines, label.FitCaption, classified: false);
+            Rect ReadMask(LabelRect rect) => new((rect.Lx ?? double.NaN) - width / 2, rect.Y, width, height);
+            var original = ReadMask(label);
+            var fullDistance = Distance(own.Points!, label, double.PositiveInfinity);
+            var readDistance = Distance(own.Points!, original, double.PositiveInfinity);
+            if (!currentRoutes.Any(route => !ReferenceEquals(route, own) && route.Relation!.Str("from") == own.Relation!.Str("from")
+                && Distance(route.Points!, label, fullDistance) < fullDistance
+                && Distance(route.Points!, original, readDistance) < readDistance)) return null;
+            var routes = currentRoutes;
+
+            return (rect, ownDistance) =>
+            {
+                if (ownDistance >= fullDistance) return false;
+                var clipped = ReadMask(rect);
+                var next = Distance(own.Points!, clipped, readDistance);
+                return next < readDistance && routes.All(route => ReferenceEquals(route, own)
+                    || Distance(route.Points!, clipped, next) > next);
+            };
+        }
+
         // `for (const [labelIndex, label] of currentLabels.entries())` iterates the array bound at loop start: the input list.
         for (var labelIndex = 0; labelIndex < labels.Count; labelIndex++)
         {
             var label = labels[labelIndex];
             if (searches >= maximumSearches) break;
             var own = currentRoutes.FirstOrDefault(route => route.RelationIndex == label.RelationIndex);
-            if (own is null || Pinned(own.Relation!)
-                || (!currentRoutes.Any(route => !ReferenceEquals(route, own) && Masks(route.Points!, label))
-                    && !nodes.Any(node => Geometry.RectsOverlap(label, node, -2)))) continue;
-            var (fromSide, toSide) = sideFor(own.Relation!);
+            if (own is null || Pinned(own.Relation!)) continue;
+            var collision = currentRoutes.Any(route => !ReferenceEquals(route, own) && Masks(route.Points!, label))
+                || nodes.Any(node => Geometry.RectsOverlap(label, node, -2));
+            var refine = collision ? null : OwnershipRefinement(own, label);
+            if (!collision && refine is null) continue;
             var ownPoints = own.Points!;
             var ownOptions = new JsMap<string, List<Pt>>();
             ownOptions.Set(PointsKey(ownPoints), ownPoints);
-            foreach (var endpointStubPx in new double[] { 24, 16 })
-                Geometry.AutomaticPortRhythmBridge(ownPoints[0], ownPoints[^1], fromSide, toSide, endpointStubPx,
-                    accept: points => { ownOptions.Set(PointsKey(points), points); return false; });
+            if (collision)
+            {
+                var (fromSide, toSide) = sideFor(own.Relation!);
+                foreach (var endpointStubPx in new double[] { 24, 16 })
+                    Geometry.AutomaticPortRhythmBridge(ownPoints[0], ownPoints[^1], fromSide, toSide, endpointStubPx,
+                        accept: points => { ownOptions.Set(PointsKey(points), points); return false; });
+            }
             var xs = new JsSet<double>();
             var ys = new JsSet<double>();
             xs.Add(label.X); ys.Add(label.Y);
@@ -116,7 +167,7 @@ internal static class JointLabelRouting
                     foreach (var y in new[] { start.Y, end.Y, (start.Y + end.Y) / 2 }) { ys.Add(y - label.Height - 4); ys.Add(y + 4); }
                 }
             var fixedLabels = currentLabels.Where((_, index) => index != labelIndex).ToList();
-            var neighbours = rectangles.Concat(fixedLabels.Select(l => (Rect)l));
+            var neighbours = rectangles.Concat(fixedLabels.Select(l => (Rect)l)).ToList();
             foreach (var rect in neighbours)
             {
                 xs.Add(rect.X - label.Width - 2); xs.Add(rect.X + rect.Width + 2);
@@ -137,13 +188,18 @@ internal static class JointLabelRouting
             var bridgeClearance = new Dictionary<List<Pt>, bool>(ReferenceEqualityComparer.Instance);   // Map keyed by the points array
             foreach (var x in xs)
             {
-                if (x + label.Width < minX - 36 || x > maxX + 36) continue;
+                if (x < 0 || x + label.Width > viewBox[0] || x + label.Width < minX - 36 || x > maxX + 36) continue;
+                // All slots at this x share the same horizontal clearance.
+                var obstacles = neighbours.Where(rect => rect.X < x + label.Width + 2 && x < rect.X + rect.Width + 2).ToList();
                 foreach (var y in ys)
                 {
-                    if (y + label.Height < minY - 36 || y > maxY + 36) continue;
+                    if (y < 0 || y + label.Height > placementBottom || y + label.Height < minY - 36 || y > maxY + 36) continue;
                     var rect = label.Clone();   // `{ ...label, x, y, lx, ly }`
                     rect.X = x; rect.Y = y; rect.Lx = x + label.Width / 2; rect.Ly = y + ((label.Ly ?? double.NaN) - label.Y);
-                    if (!ClearRect(rect, labelIndex)) continue;
+                    Rect plate = rect;
+                    if (obstacles.Any(other => Geometry.RectsOverlap(plate, other, 2))) continue;
+                    List<RoutedRelation>? blocked = null;
+                    var stableDistance = double.PositiveInfinity;
                     foreach (var points in ownOptions.Values)
                     {
                         var ownDistance = Distance(points, rect);
@@ -154,18 +210,33 @@ internal static class JointLabelRouting
                             bridgeClearance[points] = bridgeClear;
                         }
                         if (!bridgeClear) continue;
-                        var blocked = currentRoutes.Where(route => !ReferenceEquals(route, own) && Masks(route.Points!, rect)).ToList();
-                        if (blocked.Count > 4 || blocked.Any(route => Pinned(route.Relation!))) continue;
-                        var stableDistance = double.PositiveInfinity;
-                        foreach (var route in currentRoutes)
-                            if (!ReferenceEquals(route, own) && !blocked.Any(b => ReferenceEquals(b, route)))
-                                stableDistance = Math.Min(stableDistance, Distance(route.Points!, rect));
-                        if (ownDistance > stableDistance + 0.0001) continue;
+                        // Each bridge tests the same plate against the same neighbours.
+                        // One scan finds both the blockers and the nearest stable route.
+                        if (blocked is null)
+                        {
+                            blocked = [];
+                            foreach (var route in currentRoutes)
+                            {
+                                if (ReferenceEquals(route, own)) continue;
+                                var gap = Distance(route.Points!, rect);
+                                if (MasksAt(gap)) blocked.Add(route);
+                                else stableDistance = Math.Min(stableDistance, gap);
+                            }
+                            if (blocked.Count > 4 || (refine is not null && blocked.Count > 0) || blocked.Any(route => Pinned(route.Relation!))) break;
+                        }
+                        if (refine is not null && !refine(rect, ownDistance)) continue;
+                        if (refine is not null ? ownDistance >= stableDistance : ownDistance > stableDistance + 0.0001) continue;
                         candidates.Add(new(rect, points, blocked, ownDistance, Js.Hypot(x - label.X, y - label.Y)));
                     }
                 }
             }
             Js.Sort(candidates, (a, b) => Js.Or(a.Blocked.Count - b.Blocked.Count, Js.Or(a.OwnDistance - b.OwnDistance, a.Move - b.Move)));
+            if (refine is not null)
+            {
+                // An ownership improvement may move only this plate. Skip all route proposals.
+                if (candidates.Count > 0) currentLabels = currentLabels.Select((other, i) => i == labelIndex ? candidates[0].Rect : other).ToList();
+                continue;
+            }
             var chosen = new List<Candidate>();
             // Avoid spending every search on virtually identical neighbouring slots.
             foreach (var c in candidates)
@@ -214,6 +285,10 @@ internal static class JointLabelRouting
                 // The original label is invalid. A collision-free repair may need a longer
                 // corridor; never rank that invalid geometry above a valid proposal.
                 if (candidate.OwnDistance > foreignDistance + 0.0001) continue;
+                // Moving a track for a caption can merge two elbows. Test only
+                // changed paths, after all the cheaper placement checks.
+                if (nextRoutes.Where((route, i) => !ReferenceEquals(route, currentRoutes[i])
+                    && nextRoutes.Any(other => !ReferenceEquals(other, route) && CrossesAtBend(route, other))).Any()) continue;
                 accepted = (nextLabels, nextRoutes); break;
             }
             if (accepted is { } a) { currentLabels = a.Labels; currentRoutes = a.Routes; }

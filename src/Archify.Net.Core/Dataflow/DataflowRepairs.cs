@@ -161,7 +161,7 @@ internal sealed class DataflowRepairs(RenderContext ctx, JsonObject dataflow, st
                 if (!movableStages.Has(StageOf(node)) || (movableNodes is not null && !movableNodes.Has(IdKey(node.Str("id"))))) continue;
                 node.Remove("row");   // `{ ...node, row: undefined }`
             }
-            (List<JsonObject> Baseline, List<JsonObject>? Ordered) assignments;
+            StageRowPlan assignments;
             try
             {
                 // The repair gate excludes geometry pins. Replay still uses the authored routes.

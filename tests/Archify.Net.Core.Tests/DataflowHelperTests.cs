@@ -21,7 +21,7 @@ public class DataflowHelperTests
     {
         Relation = relation, RelationIndex = (int)n["relationIndex"]!.D(), Label = n["label"]?.GetValue<string>(),
         X = n["x"]!.D(), Y = n["y"]!.D(), Width = n["width"]!.D(), Height = n["height"]!.D(),
-        Lx = n["lx"]?.D(), Ly = n["ly"]?.D(), Lines = n["lines"] is JsonArray lines ? [.. lines.Select(l => l!.GetValue<string>())] : null,
+        Lx = n["lx"]?.D(), Ly = n["ly"]?.D(), FitCaption = n["fitCaption"]?.GetValue<bool>() == true, Lines = n["lines"] is JsonArray lines ? [.. lines.Select(l => l!.GetValue<string>())] : null,
     };
     static string LabelKey(JsonNode n) => string.Join("|", N(n["relationIndex"]), n["label"]?.GetValue<string>() ?? "undefined",
         N(n["x"]), N(n["y"]), N(n["width"]), N(n["height"]), N(n["lx"]), N(n["ly"]),
@@ -44,6 +44,131 @@ public class DataflowHelperTests
             : LabelCapacity.FlowLabelSize(flow);
         Assert.Equal($"{N(r["size"]!["width"])}x{N(r["size"]!["height"])}", $"{Js.Num(size.Width)}x{Js.Num(size.Height)}");
         Assert.Equal(N(Capacity["flowLabelHeight"]), Js.Num(LabelCapacity.FlowLabelHeight));
+        var fitted = LabelCapacity.FlowLabelSize(flow, r["lines"] is JsonArray rows ? [.. rows.Select(l => l!.GetValue<string>())] : null, fitCaption: true);
+        Assert.Equal($"{N(r["fitted"]!["width"])}x{N(r["fitted"]!["height"])}", $"{Js.Num(fitted.Width)}x{Js.Num(fitted.Height)}");
+    }
+
+    [Fact]
+    public void Caption_splits_match_Node()
+    {
+        foreach (var row in Capacity["captions"]!.AsArray())
+        {
+            var label = row!["label"]!.GetValue<string>();
+            Assert.Equal(row["splits"]!.AsArray().Select(lines => string.Join("|", lines!.AsArray().Select(l => l!.GetValue<string>()))),
+                LabelCapacity.FlowLabelSplits(label).Select(lines => string.Join("|", lines)));
+            foreach (var fit in new[] { false, true })
+            {
+                var expected = row["balanced"]![fit ? 1 : 0];
+                var actual = LabelCapacity.BalancedCaption(new() { ["label"] = label }, fit);
+                Assert.Equal(expected is null ? "none" : $"{string.Join("|", expected["lines"]!.AsArray().Select(l => l!.GetValue<string>()))} {N(expected["width"])} {N(expected["height"])}",
+                    actual is null ? "none" : $"{string.Join("|", actual.Lines)} {Js.Num(actual.Width)} {Js.Num(actual.Height)}");
+            }
+        }
+    }
+
+    [Fact]
+    public void CallOutBlockedFlow_matches_Node()
+    {
+        foreach (var row in Capacity["callouts"]!.AsArray())
+        {
+            var (input, expected) = (row!["input"]!, row["output"]);
+            var relation = input["label"]!["relation"]!.DeepClone().AsObject();
+            var result = LabelCapacity.CallOutBlockedFlow([Label(input["label"]!, relation)], [(relation, Points(input["points"]))],
+                [.. input["obstacles"]!.AsArray().Select(o => RectOf(o!))], [.. input["viewBox"]!.AsArray().Select(v => v!.D())], input["bottom"]!.D());
+            static string Texts(JsonNode? n) => string.Join("|", n!.AsArray().Select(l => l!.GetValue<string>()));
+            Assert.Equal(expected is null ? "none" : string.Join(" ; ", Texts(expected["lines"]), Texts(expected["detail"]),
+                    string.Join(",", expected["leader"]!.AsArray().Select(N)), N(expected["x"]), N(expected["y"]), N(expected["width"]), N(expected["height"]), N(expected["lx"]), N(expected["ly"])),
+                result is null ? "none" : string.Join(" ; ", string.Join("|", result.Lines!), string.Join("|", result.Detail!),
+                    string.Join(",", result.Leader!.Select(Js.Num)), N(result.X), N(result.Y), N(result.Width), N(result.Height), N(result.Lx), N(result.Ly)));
+        }
+    }
+
+    // ---- stage-rows, through-lanes, incoming-fans, row-bypasses, ordered-lanes: functions of a document ------------------
+
+    static readonly JsonArray Leaves = Load("dataflow-leaves.json").AsArray();
+    public static IEnumerable<object[]> LeafRows() => Leaves.Select((_, i) => new object[] { i });
+
+    [Theory, MemberData(nameof(LeafRows))]
+    public void Row_placement_matches_Node(int index)
+    {
+        var expected = Leaves[index]!;
+        var doc = expected["doc"]!.DeepClone().AsObject();
+        doc["meta"] = new JsonObject { ["title"] = "t" };
+        var ctx = new RenderContext(DiagramType.Dataflow, doc, new RenderOptions());
+        List<JsonObject> Objects(string key) => [.. doc[key]!.AsArray().Select(n => n!.AsObject())];
+        var (bare, stages, flows) = (Objects("nodes"), Objects("stages"), Objects("flows"));
+        var geometry = new DataflowGeometry(ctx, doc, "showcase");
+        StageRowPlan Assign(bool compareStages) => StageRows.AssignStageRows(ctx, bare, flows, true, geometry.MeasureNode,
+            DataflowCompilation.Layout.DiagramAreaTop, double.PositiveInfinity, compareStages: compareStages);
+        int Of(JsonObject? flow) => flows.FindIndex(other => ReferenceEquals(other, flow));
+        static JsonArray? At(List<JsonObject>? rows) => rows is null ? null : new([.. rows.Select(node =>
+            node.Num("yOffset") is { } offset ? (JsonNode)$"{Js.Num(node.Row())}+{Js.Num(offset)}" : node.Row())]);
+        static JsonArray Of2(IEnumerable<JsonNode?> items) => new([.. items]);
+        static string Text(double? v) => v is { } d ? double.IsInfinity(d) ? d > 0 ? "Infinity" : "-Infinity" : Js.Num(d) : "-";
+        var actual = new JsonObject();
+
+        var plan = Assign(true);
+        actual["baseline"] = At(plan.Baseline);
+        actual["ordered"] = At(plan.Ordered);
+        actual["unshifted"] = At(plan.Unshifted);
+        var rows = plan.Ordered ?? plan.Baseline;
+        var scene = new DataflowDoc(rows, stages, flows);
+        var byId = DataflowTracks.ById(rows);
+        var crossed = new JsMap<JsonObject, List<JsonObject>>();
+        var crossings = 0;
+        for (var i = 0; i < flows.Count; i++)
+            for (var j = 0; j < i; j++)
+            {
+                var (a, b) = (flows[i], flows[j]);
+                JsonObject af = byId.Get(a.From())!, at = byId.Get(a.To())!, bf = byId.Get(b.From())!, bt = byId.Get(b.To())!;
+                if (bf.Stage() != af.Stage() || at.Stage() != af.Stage() + 1 || bt.Stage() != af.Stage() + 1 || (af.Row() - bf.Row()) * (at.Row() - bt.Row()) >= 0) continue;
+                crossings++;
+                foreach (var (x, y) in new[] { (a, b), (b, a) })
+                {
+                    if (!crossed.Has(x)) crossed.Set(x, []);
+                    crossed.Get(x)!.Add(y);
+                }
+            }
+        JsMap<string, Box> Boxes()
+        {
+            var boxes = new JsMap<string, Box>();
+            foreach (var node in rows) boxes.Set(node.Id(), geometry.MeasureNode(node));
+            return boxes;
+        }
+        var prior = new DataflowCompilation.BypassCapture { Boxes = Boxes(), Crossings = crossings, CrossedFlows = crossed };
+        var grids = Of2(OrderedLanes.OrderedGrids(ctx, scene, (node, row) => geometry.MeasureNode(node, row), prior).Select(grid => (JsonNode?)new JsonObject
+        {
+            ["rows"] = At(grid.Rows),
+            ["lanes"] = grid.Lanes is null ? null : Of2(grid.Lanes.Entries.Select(entry => (JsonNode?)new JsonArray(Of(entry.Key), entry.Value.FromSide, entry.Value.ToSide,
+                Text(entry.Value.Y), Text(entry.Value.Source), Text(entry.Value.Target), Text(entry.Value.Reach), entry.Value.Wrap ?? "-", Text(entry.Value.Flank), entry.Value.Approach))),
+            ["over"] = Of(grid.Over), ["outlet"] = Of(grid.Outlet), ["crossover"] = Of(grid.Crossover), ["compact"] = grid.Compact,
+            ["outside"] = grid.Outside is null ? null : new JsonArray(Of(grid.Outside.Flow), grid.Outside.Side),
+        }));
+        var column = RowBypasses.CompactColumn(rows, scene, () => plan.Distribute?.Invoke());
+        var turn = DataflowTracks.DiagonalExchange(scene);
+        var fanBoxes = Boxes();
+        var fanSides = IncomingFans.CenterFanStages(fanBoxes, flows);
+        actual["distribute"] = At(plan.Distribute?.Invoke());
+        actual["alternative"] = At(plan.Alternative?.Invoke());
+        actual["local"] = At(Assign(false).Ordered);
+        actual["through"] = Of2(new[] { false, true }.Select(reserve => (JsonNode?)Of2(ThroughLanes.ThroughLaneOrders(ctx, rows, scene, reserve).Select(order => (JsonNode?)At(order)))));
+        actual["bridge"] = At(IncomingFans.BridgeRows(ctx, scene with { Nodes = bare }));
+        actual["fans"] = Of2(new[] { 3, 4 }.Select(minimum => IncomingFans.Find(rows, flows, minimum) is not { } fans ? null
+            : (JsonNode?)Of2(fans.Select(fan => (JsonNode?)new JsonArray(fan.Stage, fan.Direction, Of2(fan.Branches.Select(flow => (JsonNode?)Of(flow))))))));
+        actual["fanSides"] = fanSides is null ? null : Of2(fanSides.Entries.Select(entry => (JsonNode?)new JsonArray(Of(entry.Key), entry.Value.FromSide, entry.Value.ToSide)));
+        actual["fanCentres"] = fanSides is null ? null : Of2(fanBoxes.Values.Select(box => (JsonNode?)new JsonArray(box.Y, box.Cy)));
+        var order = flows.ToList();
+        if (column is not null) Js.Sort(order, column.Routing.CompareTies!);
+        actual["column"] = column is null ? null : new JsonObject
+        {
+            ["rows"] = At(column.Rows), ["pairs"] = Of2(column.Routing.VerticalPairs!.Entries.Select(pair => (JsonNode?)new JsonArray(Of(pair.Key), Of(pair.Value)))),
+            ["order"] = Of2(order.Select(flow => (JsonNode?)Of(flow))),
+        };
+        actual["turn"] = turn is null ? null : new JsonArray(Of(turn.Out), Of(turn.Back), turn.HubSide, turn.PeerSide, turn.Reverse, turn.Parallel);
+        actual["crossings"] = crossings;
+        actual["grids"] = grids;
+        foreach (var (key, value) in expected.AsObject())
+            if (key != "doc") Assert.Equal($"{key} {Js.Stringify(value)}", $"{key} {Js.Stringify(actual[key])}");
     }
 
     public static IEnumerable<object[]> SceneRows() => Capacity["scenes"]!.AsArray().Select(s => new object[] { s!["name"]!.GetValue<string>() });
@@ -78,10 +203,10 @@ public class DataflowHelperTests
     static JsonObject Relation(JsonNode n)
     {
         var relation = new JsonObject();
-        if (n["id"] is { } id) relation["id"] = id.DeepClone();
+        foreach (var key in new[] { "id", "label", "classification" }) if (n[key] is { } value) relation[key] = value.DeepClone();
         relation["from"] = n["from"]!.DeepClone();
         relation["to"] = n["to"]!.DeepClone();
-        foreach (var (key, value) in n["pins"]!.AsObject()) relation[key] = value?.DeepClone();
+        foreach (var (pin, value) in n["pins"]!.AsObject()) relation[pin] = value?.DeepClone();
         return relation;
     }
 
@@ -107,7 +232,7 @@ public class DataflowHelperTests
 
         var (outLabels, outRoutes) = JointLabelRouting.RepairLabelRoutes(
             labels: labels, routes: routes,
-            nodes: [.. input["nodes"]!.AsArray().Select(n => new Box { Id = n!["id"]!.GetValue<string>(), Source = [],
+            nodes: [.. input["nodes"]!.AsArray().Select(n => new Box { Id = n!["id"]!.GetValue<string>(), Source = new() { ["stage"] = n["stage"]?.D() },
                 X = n["x"]!.D(), Y = n["y"]!.D(), Width = n["width"]!.D(), Height = n["height"]!.D() })],
             titles: [.. input["titles"]!.AsArray().Select(t => RectOf(t!))],
             frames: frames,
