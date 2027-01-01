@@ -34,7 +34,8 @@ The port moved from archify 3.3.5 to 3.5.0 (January 2027), and takes in 3.4.0 wi
   `archify_get_template` gives the same over MCP.
 - **Layout report v2** for architecture and workflow: `validate --layout-json --layout-format v2`; v1 stays the default.
 - **Charts and explainers.** Horizontal bar charts, mixed series, relative links (`allow_relative_links`) and a `zh-TW` interface.
-  A page no longer contains its draft: keep the draft file beside the page, because `archify patch` reads it.
+  A page no longer contains its draft: keep the draft file beside the page, because `archify patch` reads it. A patch saves
+  the patched draft beside the new page.
 - **Code Analysis.** `zh-TW` pages, Kotlin from a facts file, rule outcomes from SARIF, and a live page that loads the sources of a
   large repository on demand.
 - **More locales.** Japanese and Brazilian Portuguese Viewer texts.
@@ -89,7 +90,7 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-037 | `archify start` and `code-analysis serve`: the analysis as a live page on 127.0.0.1; the offer after a passing `finalize architecture` | Done |
 | PORT-049 to PORT-070 | Re-pin to upstream 3.5.0: all ten renderers, architecture `layout.mode: "grid"`, workflow `layout.mode: "auto"`, `guide --draft`, layout report v2, charts, explainer, Code Analysis with `zh-TW` and Kotlin facts, the re-derived skill | Done |
 
-The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed (108 CLI, 13 MCP).
+The suite runs 9727 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1542 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (UPSTREAM-028, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed (108 CLI, 13 MCP).
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -371,7 +372,7 @@ Tools exposed by `archify-mcp`:
 | `archify_validate` | `type`, `input?`, `diagram?`, `markdown?`, `layoutJson?`, `withLayout?`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Validate a JSON specification against schema, layout and composition rules, or emit the resolved layout geometry report (`--layout-json`) when `layoutJson` is `true`; `withLayout` adds that report to a passing receipt (`--with-layout`). |
 | `archify_render` | `type`, `input?`, `diagram?`, `markdown?`, `output?`, `quality?`, `repoRoot?`, `cwd?` | Render a JSON specification directly to a standalone HTML file and return the resolved output HTML path written by the CLI. |
 | `archify_finalize` | `type`, `output`, `input?`, `diagram?`, `markdown?`, `receipt?`, `outDir?`, `quality?`, `repoRoot?`, `candidateSha256?`, `writing?`, `browserCheck?`, `cwd?` | Run `validate`, `deliver`, strict `check` and headless Chromium `browser-check`, returning the compact JSON finalize receipt. For an `explainer`, the browser check runs only when `browserCheck` is `true`. |
-| `archify_patch` | `artifact`, `panelId`, `replacement`, `output`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Replace one panel of a delivered explainer page with a Markdown panel of the same stable id, and return the JSON patch receipt. The page does not carry its draft: keep the draft file beside the page or in the folder it was rendered from. |
+| `archify_patch` | `artifact`, `panelId`, `replacement`, `output`, `quality?`, `repoRoot?`, `writing?`, `cwd?` | Replace one panel of a delivered explainer page with a Markdown panel of the same stable id, and return the JSON patch receipt. The page does not carry its draft: keep the draft file beside the page or in the folder it was rendered from. The patched draft is saved beside the new page (`draft` in the receipt). |
 
 CLI exit code `0` maps to `IsError = false`; exit codes `1` and `2` map to `IsError = true` with the full JSON receipt or diagnostic text in the tool result content.
 

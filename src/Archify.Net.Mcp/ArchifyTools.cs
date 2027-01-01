@@ -333,7 +333,7 @@ public sealed partial class ArchifyTools : IDisposable
         Idempotent = true,
         Destructive = false,
         OpenWorld = false)]
-    [Description("Replace one panel of a delivered explainer page: the original page is checked, the panel with the given stable id is swapped for the replacement (a Markdown file holding one '##' panel with the same id), and the result is delivered to a new output page. The page does not carry its draft: the draft file must lie in the page's folder or in the folder it was rendered from. Returns the JSON patch receipt.")]
+    [Description("Replace one panel of a delivered explainer page: the original page is checked, the panel with the given stable id is swapped for the replacement (a Markdown file holding one '##' panel with the same id), and the result is delivered to a new output page. The page does not carry its draft: the draft file must lie in the page's folder or in the folder it was rendered from. The patched draft is saved beside the new page (draft in the receipt), so that page can be patched again. Returns the JSON patch receipt.")]
     public Task<CallToolResult> PatchAsync(
         [Description("Path to the delivered explainer HTML page to patch (resolved relative to cwd when not absolute).")]
         string artifact,

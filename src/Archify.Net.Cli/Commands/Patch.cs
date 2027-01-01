@@ -92,8 +92,13 @@ static class PatchCommand
                 ? ExplainerPipeline.DeliveredRevision(File.ReadAllText(NodePath.Resolve(io.Cwd, output), Encoding.UTF8))
                 : ExplainerPipeline.Revision(bundle);
             result["sourceSha256"] = bundle["source"].Str("sha256");
+            if (status == 0) result["draft"] = SaveDraft(result.Str("output")!, prepared, io);   // the delivered path: a linked output is resolved
             if (json) io.Out(Js.Stringify(result, 2));
-            else if (result["ok"].Truthy()) io.Out($"patched {panelId} {Js.PrimitiveString(result["output"])}");
+            else if (result["ok"].Truthy())
+            {
+                io.Out($"patched {panelId} {Js.PrimitiveString(result["output"])}");
+                if (result["draft"] is { } draft) io.Out($"draft {Js.PrimitiveString(draft)}");
+            }
             else io.Err(Cli.FormatDiagnostics(Js.PrimitiveString(result["error"]), result["diagnostics"] as JsonArray ?? []));
             io.Stderr.Write(deliveryErr.ToString());
             return status;
@@ -115,6 +120,33 @@ static class PatchCommand
             if (temporary is not null)
                 try { Directory.Delete(temporary, recursive: true); }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    // UPSTREAM-028 (archify#2290): a page carries no draft, and upstream deletes the patched one, so its page cannot be patched again. The port
+    // saves it beside the page, where the next patch finds it by its hash. An existing file is never replaced: it can be the author's draft.
+    static string? SaveDraft(string page, PatchResult prepared, CliIo io)
+    {
+        var stem = Path.Join(Path.GetDirectoryName(page), Path.GetFileNameWithoutExtension(page));
+        var extension = prepared.Bundle.Str("format") == "json" ? ".archify.json" : ".archify.md";
+        var bytes = new UTF8Encoding(false).GetBytes(prepared.SourceText);
+        try
+        {
+            for (var number = 1; ; number++)
+            {
+                var path = $"{stem}{(number == 1 ? "" : $"-{number}")}{extension}";
+                if (File.Exists(path) && File.ReadAllBytes(path).AsSpan().SequenceEqual(bytes)) return path;
+                if (Path.Exists(path)) continue;
+                using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+                stream.Write(bytes);
+                return path;
+            }
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            // The page is delivered already, so the patch itself succeeded.
+            io.Err($"The patched draft could not be saved beside the page ({error.Message}); without it the page cannot be patched again.");
+            return null;
         }
     }
 

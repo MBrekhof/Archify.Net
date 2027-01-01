@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed. The sections below record each phase's state when it closed.
+The suite runs 9727 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1542 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (UPSTREAM-028, 2027-01-01, 0 failed). The 121 tests of the Browser category ran on the same day, 0 failed. The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 

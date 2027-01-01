@@ -42,7 +42,6 @@ Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-04
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
 - A release (version number, packages, zip) needs a separate go of Martin. `master` is at v3.5.0, the published version at v3.3.5.
-- **UPSTREAM-028 (CARD-3842) is next:** the port saves a patched explainer draft beside the page (Martin, 2027-01-01).
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
 - `C:\projects\archify` is checked out at v3.5.0 (`e34325a0`). The untracked `excalidraw.log` there is not ours: leave it.
@@ -67,8 +66,8 @@ Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-04
 - Capture: `tools/capture-fixtures.mjs` (12 minutes; after a new dataflow seed, run it twice), `tools/capture-cli-fixtures.mjs` (14 minutes,
   `--only <group>` for one group), `tools/v335-seeds/capture-c14.mjs`, `tools/capture-code-analysis-fixtures.mjs`, `tools/explainer-seeds/run.mjs`.
   New chart seeds change the fuzz inputs; put new label cases in `wrapper.json`.
-- An explainer page no longer carries its draft: `patch` looks for the draft file beside the page, then in the folder it was rendered from. A patched
-  page cannot be patched again until its draft is saved by hand, as upstream (UPSTREAM-028).
+- An explainer page no longer carries its draft: `patch` looks for the draft file beside the page, then in the folder it was rendered from. `patch`
+  saves the patched draft beside the new page (UPSTREAM-028, a deviation); it never replaces a file.
 - Code Analysis: above 8 MiB of source, the live page reads sources through `POST /source/<id>`. No recorded fixture;
   `Sources_of_a_large_repository_are_read_on_demand` covers it.
 - Git starts only from an absolute PATH entry, without inherited `GIT_*` variables, and is stopped after 60 s (10 s and 2 s in Code Analysis).

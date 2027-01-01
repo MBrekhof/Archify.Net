@@ -264,7 +264,7 @@ and give a text answer when useful, without claiming HTML delivery.
 - There is no update check: no `update` block in a receipt and no update notice.
 - The port reads no `ARCHIFY_*` environment variable. Use `--quality`, `--repo-root` and `--layout-format`; `ARCHIFY_CLASS_REPLAY` has no replacement.
 - Every other command named in the references maps to `archify <command>`. `archify_get_template` is `guide --draft`; `archify_guide` is `guide` with a scenario. Keep passing the candidate file in `input`: a document passed in `diagram` or `markdown` leaves no file to repair. Commands with no tool, such as standalone `deliver`, `check`, `browser-check` and `visual-check`, run as CLI commands.
-- `patch explainer` maps to `archify patch explainer` or `archify_patch`. A page does not contain its draft: keep the draft file beside the page, because a patch reads it.
+- `patch explainer` maps to `archify patch explainer` or `archify_patch`. A page does not contain its draft: keep the draft file beside the page, because a patch reads it. A patch saves the patched draft beside the new page (`draft` in the receipt); use that file for the next change. Its local paths stay relative to the folder of the first draft, so copy it back there before a full `deliver` when the page went to another folder.
 - Explainer pages carry a different gzip byte stream (.NET's GZip level 6) for their embedded diagram payloads than upstream's Node zlib. It is invisible to a reader: the pages inflate to the same bytes.
 
 ## Output

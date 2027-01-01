@@ -105,7 +105,7 @@ public partial class ExplainerCommandTests
 
     // Node's patched rows. The page is parity since v3.3.5 (portableBundle drops `inputPath`, render.mjs:164). Still a deviation:
     // the receipt and the provenance sidecar name the temporary draft (`<TMP>\patched-draft.json`) in Node and the original draft
-    // (`<WORK>\author.json`) in the port.
+    // (`<WORK>\author.json`) in the port; and the port saves the patched draft and names it (UPSTREAM-028).
     [Theory, InlineData("explainer/patch-json"), InlineData("explainer/patch-human")]
     public void Patched_rows_match_node_but_the_temp_binding(string name)
     {
@@ -113,10 +113,12 @@ public partial class ExplainerCommandTests
         var (exit, stdout, stderr, entries, sidecars, page) = Run(fixture);
         const string tempInput = "\"input\": \"<TMP>\\\\patched-draft.json\"";
         const string workInput = "\"input\": \"<WORK>\\\\author.json\"";
-        Assert.Equal((fixture.Cli.Stdout.Replace(tempInput, workInput), fixture.Cli.Stderr, fixture.Cli.Exit), (stdout, stderr, exit));
+        var draft = name == "explainer/patch-json" ? ",\n  \"draft\": \"<WORK>\\\\out.archify.json\"" : "draft <WORK>\\out.archify.json\n";
+        Assert.Contains(draft, stdout, StringComparison.Ordinal);
+        Assert.Equal((fixture.Cli.Stdout.Replace(tempInput, workInput), fixture.Cli.Stderr, fixture.Cli.Exit), (stdout.Replace(draft, ""), stderr, exit));
         Assert.Contains(tempInput, fixture.Sidecars["out.delivery.json"], StringComparison.Ordinal);
         fixture.Sidecars["out.delivery.json"] = fixture.Sidecars["out.delivery.json"].Replace(tempInput, workInput);
-        Assert.Equal(fixture.Entries, entries);
+        Assert.Equal(fixture.Entries.Append("out.archify.json").Order(StringComparer.Ordinal), entries);
         Assert.Equal(fixture.Sidecars, sidecars);
         Assert.Equal(fixture.Page, page);
     }
@@ -197,15 +199,11 @@ public partial class ExplainerCommandTests
     [Fact]
     public void Patched_page_passes_check_and_patches_again_with_its_draft()
     {
-        // The patched draft is written nowhere (UPSTREAM-028): a second patch is refused until the draft lies beside the page.
+        // Known deviation (UPSTREAM-028): the patched draft is saved beside the page; upstream deletes it and refuses the second patch.
         var checks = new List<(int Exit, string Output)>();
         var (exit, stdout, _) = CliTestHost.Run(Patch("out.html", "again.html"), PatchFiles, setup: Steps(DeliverPage, Patch("page.html", "out.html")), inspect: work =>
         {
-            Assert.False(File.Exists(Path.Join(work, "again.html")));
-            var patched = ExplainerPipeline.Patch(new PatchRequest(Path.Join(work, "page.html"), "first", Path.Join(work, "replacement.json"), null, null, null, null));
-            File.WriteAllText(Path.Join(work, "out.json"), patched.SourceText, new UTF8Encoding(false));
-            var again = new StringWriter();
-            checks.Add((Cli.Run(Patch("out.html", "again.html"), new CliIo(again, again, work, CliServices.Default)), again.ToString()));
+            Assert.True(File.Exists(Path.Join(work, "out.archify.json")));
             foreach (var args in new[] { new[] { "check", "out.html", "--json", "--require-provenance" }, ["check", "again.html", "--json", "--require-provenance"] })
             {
                 var output = new StringWriter();
@@ -213,9 +211,44 @@ public partial class ExplainerCommandTests
             }
             Assert.DoesNotContain("\"inputPath\"", File.ReadAllText(Path.Join(work, "again.html")), StringComparison.Ordinal);
         });
-        Assert.Equal(1, exit);
-        Assert.Contains("no matching draft file was found next to it", stdout, StringComparison.Ordinal);
+        Assert.True(exit == 0, stdout);
+        Assert.Equal("<WORK>\\again.archify.json", JsonNode.Parse(stdout)!["draft"]!.GetValue<string>());
         Assert.All(checks, check => Assert.True(check.Exit == 0, check.Output));
+    }
+
+    // UPSTREAM-028: a page patched in place, in a folder that holds the author's draft and another file under the next name; then patched
+    // into another folder, from where a panel that names a new local image must still find it.
+    [Fact]
+    public void The_patched_draft_never_replaces_a_file_and_works_from_another_folder()
+    {
+        static JsonObject Write(string file, string text) => new() { ["write"] = file, ["text"] = text };
+        const string draft = "# How slow is it? {#slow}\n\nIt is slower on Tuesday.\n\n@meta locale=en\n\n## Days {#first}\n\nOld text.\n\n"
+            + "## Picture {#picture}\n\n@image path=asset.png alt=\"Dot\"\n";
+        static string[] To(string from, string to) => ["patch", "explainer", from, "first", "panel.md", to, "--json"];
+        JsonArray setup =
+        [
+            Write("page.archify.md", draft), Write("page-2.archify.md", "mine"), Write("picture.md", "## Picture {#picture}\n\n@image path=new.png alt=\"New dot\"\n"), Write("panel.md", "## Days {#first}\n\nNew text.\n\n"),
+            .. Steps(["deliver", "explainer", "page.archify.md", "page.html", "--json"], To("page.html", "page.html")).Select(step => step!.DeepClone()),
+        ];
+        var (exit, stdout, _) = CliTestHost.Run(To("page.html", "sub/out.html"), new Dictionary<string, string> { ["asset.png"] = "tests/fixtures/cli/inputs/explainer/asset.png", ["new.png"] = "tests/fixtures/cli/inputs/explainer/asset.png" },
+            setup: setup, inspect: work =>
+            {
+                Assert.Equal(draft, File.ReadAllText(Path.Join(work, "page.archify.md")));
+                Assert.Equal("mine", File.ReadAllText(Path.Join(work, "page-2.archify.md")));
+                Assert.Equal(draft.Replace("Old", "New"), File.ReadAllText(Path.Join(work, "page-3.archify.md")));
+                var output = new StringWriter();
+                Assert.True(Cli.Run(["patch", "explainer", "sub/out.html", "picture", "picture.md", "sub/again.html", "--json"], new CliIo(output, output, work, CliServices.Default)) == 0, output.ToString());
+                Assert.Contains("New dot", File.ReadAllText(Path.Join(work, "sub", "again.html")), StringComparison.Ordinal);
+
+                // A draft that cannot be saved does not undo the delivered page.
+                using var locked = new FileStream(Path.Join(work, "locked.archify.md"), FileMode.CreateNew, FileAccess.Write, FileShare.None);
+                StringWriter receipt = new(), errors = new();
+                Assert.Equal(0, Cli.Run(To("page.html", "locked.html"), new CliIo(receipt, errors, work, CliServices.Default)));
+                Assert.True(JsonNode.Parse(receipt.ToString())!.AsObject().TryGetPropertyValue("draft", out var none) && none is null);
+                Assert.Contains("could not be saved beside the page", errors.ToString(), StringComparison.Ordinal);
+            });
+        Assert.True(exit == 0, stdout);
+        Assert.Equal("<WORK>\\sub\\out.archify.md", JsonNode.Parse(stdout)!["draft"]!.GetValue<string>());
     }
 
     // doctor: upstream's explainer lines (A:6151, :6168-6170) and the port's Q3 forms of them.

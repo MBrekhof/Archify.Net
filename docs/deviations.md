@@ -330,6 +330,12 @@ other CLI deviations, in the "Explainer documents" bullet of [CLI (phase 5)](#cl
   where upstream defaults to `zh-CN` (render.mjs:38). Every affected row is compared with its `.fixed` golden; the Node golden
   stays. Pinned by `Default_locale_is_en_the_stated_deviation`, `Fixed_goldens_differ_only_by_the_decided_fixes` and the
   `pages/no-locale` and `pages/r-no-locale` goldens. No upstream issue.
+- *`patch` saves the patched draft (Martin, 2027-01-01; UPSTREAM-028, [archify#2290](https://github.com/tt-a1i/archify/issues/2290)):* a page carries no
+  draft since v3.5.0, and upstream deletes the patched one, so a patched page cannot be patched again. The port writes it beside the page as
+  `<page>.archify.md` or `.archify.json` and names it in the receipt (`draft`). It never replaces a file: when the name is taken by another text, the file is
+  `<page>-2.archify.md`, and so on. When it cannot be written, the patch still succeeds, with `draft: null` and a line on stderr. Pinned by
+  `Patched_page_passes_check_and_patches_again_with_its_draft`, `The_patched_draft_never_replaces_a_file_and_works_from_another_folder` and
+  `Patched_rows_match_node_but_the_temp_binding` in `ExplainerCommandTests`.
 - *Page paths (PORT-067 decision 1, UPSTREAM-027, [archify#2289](https://github.com/tt-a1i/archify/issues/2289)):* the relative paths in a page (`baseDir`, the dependencies' `path`) use `/`. Upstream
   writes what `path.relative` returns, so its page made on Windows holds `src\router.js`, differs from the same page made elsewhere and
   cannot be patched there. Pinned by the `.fixed` goldens of `pages/code-repo`, `pages/v350-chart-data-trimmed`,
@@ -527,8 +533,8 @@ The chain C1 to C21 (PORT-050 to PORT-070). One more fixed defect, UPSTREAM-027,
 - *A verified repair for a composition error is missing from the JSON receipt (UPSTREAM-022, found in PORT-060 on v3.5.0):* a
   showcase ERD on a hand-placed grid with a crossing is compiled again without its cells, and when that drawing fits, the
   error gets the repair "use automatic placement for all entities". The composition check has recorded the error by then, and
-  `recordDiagnostic` keeps the first copy with the same code, message and subject, so the JSON receipt prints the error without
-  the repair (the text output has it). The port puts the repaired copy in the recorded one's place. Checked against a scratch
+  `recordDiagnostic` keeps the first copy with the same code, message and subject, so the JSON receipt and the text output
+  of `validate` print the error without the repair. The port puts the repaired copy in the recorded one's place. Checked against a scratch
   copy of upstream with the same change: 6,500 random ERDs give equal receipts. Pinned by
   `ErdTests.Verified_grid_repair_reaches_the_receipt`. Filed as [archify#2284](https://github.com/tt-a1i/archify/issues/2284).
 - *A dataflow with a fan of four or more incoming flows can end in a TypeError (UPSTREAM-023, found in PORT-062 on v3.5.0):* a
