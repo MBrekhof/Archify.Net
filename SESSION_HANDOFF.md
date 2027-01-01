@@ -35,266 +35,47 @@ Updated 2026-12-27: **MCP-002 (`archify_get_template`, inline diagrams)** is bui
 
 Updated 2026-12-27 (after MCP-002): **DIST-004 (version 1.2.0)**: the version is raised and the zip and tool packages are rebuilt.
 
-Updated 2026-12-31: **the re-pin to upstream v3.5.0 is planned (PORT-049)** on branch `repin-350`, cut from `master` `c9e55ae`. No code yet.
-
-Updated 2026-12-31 (later): **PORT-050 (C1: the oracle is at v3.5.0)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (last): **PORT-051 (C2: shared drawing)** is built, reviewed and pushed on `repin-350`; WB-001 (dictionary word breaks)
-is built with it.
-
-Updated 2026-12-31 (after PORT-051): **PORT-052 (C3: shared routing, checker, evidence)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-052): **PORT-053 (C4: timeline, waterfall, tree)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-053): **PORT-054 (C5: sequence, with self-messages)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-054): **PORT-055 (C6: lifecycle)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-055): **PORT-056 (C7: architecture router and authored positions)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-056): **PORT-057 (C8: architecture adaptive grid)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2026-12-31 (after PORT-057): **PORT-058 (C9: architecture `layout.mode: auto`)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-058): **PORT-059 (C10: architecture `auto` at showcase)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-059): **PORT-060 (C11: ERD)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-060): **PORT-061 (C12: class)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-061): **PORT-062 (C13: dataflow)** is built, reviewed and pushed on `repin-350`, in two commits.
-
-Updated 2027-01-01 (after PORT-062): **PORT-063 (C14: workflow without `layout.mode`)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-063): **PORT-064 (C15: workflow `layout.mode: auto`)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-064): **PORT-065 (C16: CLI, MCP, `guide --draft`, layout report v2)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-065): **PORT-066 (C17: explainer author model and charts)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-066): **PORT-067 (C18: explainer page, checker, patch, browser gate)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-067): **PORT-068 (C19: Code Analysis engine, importers, questions)** is built, reviewed and pushed on `repin-350`.
-
-Updated 2027-01-01 (after PORT-068): **PORT-069 (C20: Code Analysis page, live server, zh-TW)** is built, reviewed and pushed on `repin-350`.
+Updated 2027-01-01: **the re-pin to upstream archify v3.5.0 is closed** (PORT-049 to PORT-070, and WB-001) on branch `repin-350`. The merge into
+`master` waits for Martin.
 
 ## Next
 
 - The hand-over zip in `dist\` is 1.2.0 (2026-12-27). Martin sends it to the coworkers.
 - `v1.2.0` is `4da4be2`; there is no GitHub release. The server on Martin's machine is updated from `nupkg\` once every MCP client is closed.
-- **PORT-070 (C21: close the re-pin: skill folder, version number, merge to `master`) is next**, on `repin-350`. Each card writes its own plan first (Gemini plan round, then an implementation round). The chain and the decisions are in
-  `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`. `master` stays at v3.3.5 until the chain closes.
+- **Martin decides:** the merge of `repin-350` into `master` (it puts the new showcase pages on GitHub Pages) and a run of the complete Browser
+  category. `master` is at v3.3.5 until then. A release (version number, packages, zip) is a separate go.
 - After the re-pin, each as its own card (Martin, 2026-12-31): `export-svg` (PORT-036) and `drift` (PORT-039). `compare` gets no card.
 - The area surveys behind the plan are git-ignored, on this machine only: `.superpowers/sdd/2026-12-31-port049/`.
 - `C:\projects\archify` is checked out at v3.5.0 (`e34325a0`). The untracked `excalidraw.log` there is not ours: leave it.
 - Read CARD-3642 before adding text about languages to this repository.
 - Open: PORT-039 (drift), PORT-047 (`task --base-root`), PORT-045 (duplicate code), PORT-046 (rare input). DIST-002: the zip ships NuGet DLLs without licence texts.
 - The Browser category last ran on 2026-12-19, green (93), before PORT-038; the 4 tests of the live page ran with PORT-037. It runs when Martin asks.
-- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022,
-  UPSTREAM-023, UPSTREAM-024, UPSTREAM-025 and UPSTREAM-026 (reproduced; need the go of Martin).
+- Not filed upstream: UPSTREAM-018 and UPSTREAM-019 (Martin, 2026-12-19), UPSTREAM-020 (to reproduce first), and UPSTREAM-022 to
+  UPSTREAM-028 (reproduced; need the go of Martin). On UPSTREAM-028 (CARD-3842) Martin also chooses whether the port saves a patched draft.
 
-## State: PORT-069 (2027-01-01)
+## State: re-pin to v3.5.0 (closed 2027-01-01)
 
-- **The branch is red by design: 3 of 9,725 tests** (without the Browser category). What is left is the skill folder and the version number (PORT-070).
-- **Large repositories on the live page:** above 8 MiB of source in the page, every source goes to `analysis/source-snippets/<sha256>.json` and
-  `POST /source/<id>` returns it, from this run or the one before. `prepare` always keeps the sources in its page.
-- There is no recorded fixture for a large page: `Sources_of_a_large_repository_are_read_on_demand` covers it, and the limit was compared with Node once.
-- `zh-TW` has its own text table, `upstream/modules/code-analysis/overlay/messages.zh-TW.json`, written by the capture tool (`--copy`).
-- `start` removes its own temporary folder when the server does not start; the start script goes before the last `</body>`.
-
-## State: PORT-068 (2027-01-01)
-
-- **The branch is red by design: 6 of 9,709 tests** (without the Browser category). What is left: the pages, the live server and the usage texts of
-  Code Analysis (PORT-069), the skill folder and the version number (PORT-070). The engine, the importers, `task` and `verify-change` are green.
-- **Kotlin is a known language** (`--language kotlin`, with `--facts`): it follows upstream's model, and `task --question` is closed for it as for Java. A
-  facts file that wants questions declares `Kotlin` with a capital.
-- Imported reports: `relatedLocations` and `categories` in `external.sources`, rule outcomes of SARIF, replies in a GitHub review. A path with a
-  control character is refused, also when `pathBase` or `pathMappings` brings it in (the last is the port's own check).
-- `upstream/modules/code-analysis` has the v3.5.0 client files of the page already; the C# that fills them is PORT-069.
-
-## State: PORT-067 (2027-01-01)
-
-- **The branch is red by design: 13 of 9,651 tests** (without the Browser category). No test that was green turned red. What is left: Code
-  Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070). The explainer is green, its browser tests too.
-- **A page no longer carries its draft.** `patch` (and `archify_patch`) looks for the draft file beside the page, then in the folder it was
-  rendered from. A page made from inline `markdown` over MCP has no such file: the tool descriptions say to save it.
-- A patched page cannot be patched again until its draft is saved by hand, as upstream (UPSTREAM-028, CARD-3842: Martin chooses whether the port
-  writes that draft).
-- Pages name files with `/` on Windows too (UPSTREAM-027, CARD-3841): an edit in `tools/explainer-seeds/fixes.mjs`, `.fixed` goldens.
-- The keyboard walk of the browser gate no longer stops early on pages with many stops (UPSTREAM-021, CARD-3649).
-
-## State: PORT-066 (2027-01-01)
-
-- **The branch is red by design: 170 of 9,623 tests** (without the Browser category). No test that was green turned red. What is left: the
-  explainer page (PORT-067), Code Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070).
-- Charts: `ExplainerChartSeries` (`orientation=`, `series=`) and `ExplainerChartLabels` (category names written again, room for a horizontal
-  chart, negative bars, series paired with their legend). New xychart seeds change the fuzz inputs; put new label cases in `wrapper.json`.
-- `@meta allow_relative_links=true` is read, checked and rendered; the page parts of it (source list, checker) come with PORT-067.
-- A prepared page freezes only the cited lines of a repository source, not the whole file.
-- Decided in the plan for PORT-067: forward slashes for the paths in a page made on Windows, with a deviation row and new fixtures.
-
-## State: PORT-065 (2027-01-01)
-
-- **The branch is red by design: 586 of 9,602 tests** (without the Browser category). No test that was green turned red. What is left: the
-  explainer (PORT-066, PORT-067), Code Analysis (PORT-068, PORT-069), the skill folder and the version number (PORT-070).
-- `DraftGuide` is the port of `guide --draft`; `archify_get_template` answers from it. `Templates.cs` is gone.
-- `--layout-format v2`: `ArchitectureCompiler.BuildLayoutReportV2` and `LayoutReport.WorkflowV2`.
-- Renderer warnings are now in the receipts and on stderr (`Cli.RendererWarnings`). Only the route advisories of architecture write `subject`
-  before `message`.
-- Browser tests of the card are green. `FinalizeTool_ExplainerWithBrowserCheck_RunsTheBrowserGate` is red, and was before this card: the explainer
-  page does not open the v3.5.0 Viewer yet (PORT-067).
-- `node tools/capture-cli-fixtures.mjs --only layout-v2` records that group alone, in seconds.
-
-## State: PORT-064 (2027-01-01)
-
-- **The branch is red by design: 720 of 9575 tests** (without the Browser category). No test that was green turned red. All ten diagram
-  types are at v3.5.0; what is left is the CLI, the MCP server, the explainer and Code Analysis.
-- A showcase workflow with `layout.mode: auto` is compiled with up to 17 plans, and a rescue rail when none passes (`WorkflowRenderer.Plans`); `WorkflowChoice` checks and scores
-  them. Any other automatic workflow goes through `WorkflowCompiler.Compile`, which tries the card grid first (`TryCardGrid`).
-- `SemanticPlacement` assigns the columns, `LaneGrids` the folded grids.
-- **The port differs from upstream on purpose**: a card in an undeclared lane gives `workflow/unknown-node-lane` instead of a TypeError
-  (UPSTREAM-025).
-- Speed: three slow diagrams, run one at a time, take 7, 29 and 49 s; Node takes 13, 39 and 79 s.
-
-## State: PORT-063 (2027-01-01)
-
-- **The branch is red by design: 732 of 9542 tests** (without the Browser category). No test that was green turned red. Workflow
-  diagrams without `layout.mode` are complete.
-- `WorkflowCompiler.Compile` is the entry: it compiles, and tries again with a `WorkflowFeedback` (channels, rescue rail, entry lanes, return
-  fans, card sizes) until an attempt passes. `WorkflowCompilation` is one attempt.
-- For PORT-064: a document with `layout.mode: auto` stops with an exception in `WorkflowModel.CreateReadableLayout`. The places that wait for
-  it have a `ponytail:` comment.
-- **The port differs from upstream on purpose**: the suggested row offset for overlapping cards (UPSTREAM-024).
-- `RouteQuality.ShortestOrthogonalGridRoute` and `SpatialGrid` were rewritten for speed and serve every diagram type. A grid serves one thread.
-- Speed: of three slow diagrams, run one at a time, two are faster than Node and one slower (5.6 s against 4.2 s).
-
-## State: PORT-062 (2027-01-01)
-
-- **The branch is red by design: 957 of 9507 tests** (without the Browser category). No test that was green turned red. The dataflow
-  renderer is complete.
-- `DataflowCompiler.Compile` is the entry; `Scene` keeps what its attempts share. The column widths are a stack per thread
-  (`DataflowLayout`), pushed for the retries with wider stages.
-- **The port differs from upstream on purpose**: four sources into one target can stop upstream with a TypeError (UPSTREAM-023); the port
-  draws them. A comparison with Node needs a copy of upstream with that fix and the one of UPSTREAM-022.
-- Layout reports of refused diagrams are not compared yet: `inspectLayout` belongs to PORT-065.
-- Speed: the slowest dataflow diagrams of the comparison (stages with many cards, rows left out) take 4 to 7 s with the start of the
-  process, about twice as long as Node. Over a whole random set it is 1.5 to 1.7 times. Not investigated.
-
-## State: PORT-061 (2027-01-01)
-
-- **The branch is red by design: 1093 of 9437 tests** (without the Browser category). No test that was green turned red. The class
-  renderer is complete.
-- `Scene.Compile` is the entry: it places types without cells and chooses between several candidates. `Scene.Build` compiles one.
-- Comparing class with Node needs a copy of upstream with three defects repaired: the two marker definitions and UPSTREAM-022
-  (docs/deviations.md).
-- Speed: the three slowest class diagrams of the comparison (12 to 14 types) take two to three times as long as Node, 3 to 7 s with the
-  start of the process. Over a whole set the two are about equal. Not investigated.
-
-## State: PORT-060 (2027-01-01)
-
-- **The branch is red by design: 1106 of 9416 tests** (without the Browser category). No test that was green turned red. The ERD
-  renderer is complete.
-- `ErdCompiler.Compile` is the entry: it places tables without cells and compiles several candidates. `new ErdCompiler` compiles one.
-- For PORT-061: `GridPlacement` (`CompactGridPlacement`, `ExploreSwaps`, `CentreParents`, the retry and fallback of `SelectGridPlan`) and
-  `GridCrossings` are ready for the class renderer. No test reaches the class-only parts yet; the implementation round compared them by eye.
-- **The port differs from upstream on purpose** for a showcase ERD with a crossing on a hand-placed grid: the receipt has the repair
-  "use automatic placement" (UPSTREAM-022). Class diagrams will have it too, so a comparison with Node needs a copy of upstream with the
-  same fix, or must leave that repair out.
-
-## State: PORT-059 (2027-01-01)
-
-- **The branch is red by design: 1125 of 9395 tests** (without the Browser category). No test that was green turned red. The
-  architecture renderer is complete; its red rows that are left are CLI and guide rows (PORT-065).
-- `ArchitectureChoice` runs the proposals of `LayeredPlacement.Plans` and then the compiler strategies, and keeps the cheapest drawing that
-  passes the checker. A prepared proposal has its own router (`plannedRoutes`); `router` is null there.
-- **Use `DistinctBy` or an indexer before `ToDictionary` on card ids**: a repeated id reaches the planners, and validation reports it later.
-  PORT-058 and PORT-059 both had this mistake. ERD and class planners will see the same input.
-- Some showcase drawings take the port up to twice as long as Node (9.3 s against 4.9 s for `v350-477ac1`, on a busy computer); the time is
-  spread over the router and the label search.
-
-## State: PORT-058 (2026-12-31)
-
-- **The branch is red by design: 1,150 of 9,368 tests** (without the Browser category). No test that was green turned red. Red
-  architecture rows that are left: showcase drawings (PORT-059), and CLI and guide rows (PORT-065).
-- The compiler keeps two scenes: `planned` (relationships in planning order, for the label repair) and `composition` (as declared, for
-  output and diagnostics). The placement passes read `planningOrder`; the grid, the hub trunks and the route refinements read `connections`.
-- Options in `AutomaticPlacement` without a caller yet (`AlternateAxis`, `MedianOrder`, `CompactLayers`, `strict`)
-  belong to the chooser of PORT-059.
-- To compare with Node without PORT-059, a loader hook switches off `chooseArchitecture`, `tryFrameChannel` and the text channels.
-- `tools/v350-seeds/README.md` says how many conditions no seed pins.
-
-## State: PORT-057 (2026-12-31)
-
-- **The branch is red by design: 1,168 of 9,318 tests** (without the Browser category). No test that was green turned red. Red architecture
-  rows that are left: drawings with `layout.mode` auto (PORT-058, PORT-059), and CLI and guide rows (PORT-065).
-- `LayeredRouting` and `RouteExchange` already hold the branches for tiers (`grid` false), without a caller: PORT-059 brings it.
-- `layered-text.mjs` (with `cardHeight` and `labelStation`) moved to PORT-059: on a grid every caption is measured, so nothing calls it.
-- `JsMath.Cbrt` is fdlibm's `cbrt`, as in V8. `Math.Cbrt` of .NET may differ in the last bit.
-- `tools/v350-seeds/README.md` says how many grid conditions no seed pins.
-
-## State: PORT-056 (2026-12-31)
-
-- **The branch is red by design: 1,203 of 9,293 tests** (without the Browser category). No test that was green turned red. Red architecture
-  rows that are left: drawings with `layout.mode` grid (PORT-057) or auto (PORT-058, PORT-059), and CLI and guide rows (PORT-065).
-- Eight `ClassErdRouterTests` rows were red before and wait for PORT-060 and PORT-061; six of them need `reservedSides` in the list of option
-  names the test knows.
-- `Labels.cs` is gone: the caption box of an architecture relationship is `RoutingGeometry.ConnectionLabelBoxAt`.
-- `tools/v350-seeds/README.md` says which architecture conditions no seed pins.
-
-## State: PORT-055 (2026-12-31)
-
-- **The branch is red by design: 1,377 of 9,249 tests** (without the Browser category). No test that was green turned red. One lifecycle row
-  waits for PORT-065 (`guide/draft-lifecycle-json`).
-- The lifecycle renderer tries other layouts when the normal one is too wide or a caption finds no room (rows, narrower cards, a compact main
-  path). Upstream's layouts behind `ARCHIFY_AUTOMATIC_REFLOW` are not ported.
-- For the next renderer card: list the names of the switched conditions without `\r`, or every switch stays off and the check finds nothing.
-
-## State: PORT-054 (2026-12-31)
-
-- **The branch is red by design: 1,433 of 9,227 tests** (without the Browser category). No test that was green turned red. Three sequence
-  rows wait for later cards: two `guide/draft-sequence*` rows (PORT-065) and the explainer page `diagram-sequence-zh` (PORT-066).
-- Self-messages, the repairs of the schedule and the second evaluation without bar clearance are all in `SequenceRenderer.cs`.
-- `tools/v350-seeds/README.md` says which sequence conditions no seed pins.
-
-## State: PORT-053 (2026-12-31)
-
-- **The branch is red by design: 1,503 of 9,207 tests** (without the Browser category). No test that was green turned red. Three
-  `guide/draft-*` rows of these types stay red until the CLI card (PORT-065).
-- The tree never measures labels in Chrome, as upstream does as a last resort (`docs/deviations.md`).
-- Way to find missing rows, useful for every renderer card: collect the documents upstream's own tests compile (a Node load hook on the
-  renderer), add random edits, render all with Node and the port, then again with each new branch disabled. Seeds come from the differences.
-
-## State: PORT-052 (2026-12-31)
-
-- **The branch is red by design: 1,609 of 9,197 tests** (without the Browser category). No test that was green turned red.
-- `SideChannels`, `StackedRoutes`, `CompositionChoice` and the new options of `PlaceAutomaticLabels` have no caller in `src` yet; the renderer cards
-  switch to them. `SharedRoutingTests` compares them with Node (`tools/routing-rows.mjs`, `fixtures/js/routing.json`).
-- Git starts only from an absolute PATH entry, with every inherited `GIT_*` variable dropped, and is stopped after 60 s (10 s and 2 s in Code
-  Analysis). PERF-002 (an optional timeout) is superseded by this.
-- `tests/fixtures/evidence/comment-repo.fi` adds the branch `comments` to the evidence repository; its HEAD is pinned in
-  `tools/capture-fixtures.mjs` (`EVIDENCE_COMMENTS`).
-- Not filed upstream: `spawnSync('git')` on Windows runs a `git.exe` from the current directory.
-
-## State: PORT-051 (2026-12-31)
-
-- **The branch is red by design: 1,756 of 9,172 tests** (without the Browser category). No test that was green turned red.
-- The new shared modules have no caller in `src` yet; the renderer cards switch to them: `ConnectorStyle`, `WrappedLines`, `NodeCard`,
-  `TextFit.NodeLabelLayout` (the overload that takes the node), `Legend.ResolveVisualLegend`, `NodeCardStyle.AdaptiveGridStyle` and
-  `WorkflowCraftStyle`. Options of v3.5.0 are parameters whose default is the v3.3.5 behaviour, except the default arrowhead.
-- `SharedDrawingTests` compares them with Node (`tools/drawing-rows.mjs`). For every node and text of the examples and fixtures instead of
-  the thinned rows: `node tools/drawing-rows.mjs --all tests/fixtures/js/drawing-all.json`, run the class, delete the file.
-- Two rows moved: `v335-han-note` is compared on Windows again and is red until the sequence card (its line breaks are right already), and
-  the router test has one more row (`v350-37ef18`, a seed added after the last capture), red like its 71 neighbours until PORT-056.
-
-## State: PORT-050 (2026-12-31)
-
-- 1,792 of 9,158 tests were red after this card. Every one belongs to a later card; the list per card
-  is `.superpowers/sdd/2026-12-31-port049/red-list.md` (git-ignored, this machine only), the counts are on the cards. A card is done when
-  its rows are green and no row outside the list is red.
-- `upstream/`, the fixtures and the goldens are at v3.5.0.
-- Three capture scripts mint the fixtures: `tools/capture-fixtures.mjs` (12 minutes), `tools/capture-cli-fixtures.mjs` (14 minutes) and
-  `tools/v335-seeds/capture-c14.mjs`. After a new dataflow seed, run the first one twice.
-- New seeds: `tools/v350-seeds/` (README there: what they reach, and what no document reaches).
+- Pinned at tag `v3.5.0` (`e34325a0`). Chain plan: `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`; each card has its plan in the same
+  folder and a row in `docs/reviews/summary.md`. What is not ported: "Re-pin to v3.5.0" in `docs/deviations.md`.
+- Entry points: `ArchitectureChoice` (proposals, then compiler strategies, cheapest passing drawing), `ErdCompiler.Compile`, `Scene.Compile`
+  (class), `DataflowCompiler.Compile`, `WorkflowCompiler.Compile` and `WorkflowRenderer.Plans`. `DraftGuide` is `guide --draft`.
+- **Use `DistinctBy` or an indexer before `ToDictionary` on card ids**: a repeated id reaches the planners; validation reports it later.
+- **A comparison with Node needs a copy of upstream with the fixes of UPSTREAM-022 to UPSTREAM-026** and the two class marker definitions
+  (`docs/deviations.md`).
+- A way to find missing rows: collect the documents upstream's own tests compile (a Node load hook on the renderer), add random edits, render all
+  with Node and the port, then again with each new branch disabled. Seeds come from the differences.
+- Capture: `tools/capture-fixtures.mjs` (12 minutes; after a new dataflow seed, run it twice), `tools/capture-cli-fixtures.mjs` (14 minutes,
+  `--only <group>` for one group), `tools/v335-seeds/capture-c14.mjs`, `tools/capture-code-analysis-fixtures.mjs`, `tools/explainer-seeds/run.mjs`.
+  New chart seeds change the fuzz inputs; put new label cases in `wrapper.json`.
+- An explainer page no longer carries its draft: `patch` looks for the draft file beside the page, then in the folder it was rendered from. A patched
+  page cannot be patched again until its draft is saved by hand, as upstream (UPSTREAM-028).
+- Code Analysis: above 8 MiB of source, the live page reads sources through `POST /source/<id>`. No recorded fixture;
+  `Sources_of_a_large_repository_are_read_on_demand` covers it.
+- Git starts only from an absolute PATH entry, without inherited `GIT_*` variables, and is stopped after 60 s (10 s and 2 s in Code Analysis). Not filed
+  upstream: `spawnSync('git')` on Windows runs a `git.exe` from the current directory.
+- Speed: single slow class, dataflow and showcase architecture drawings take up to two or three times as long as Node (at most about 10 s); slow workflows are
+  faster than Node. Not investigated.
+- The skill's `SKILL.md` is derived from upstream's. `SkillPackageTests` checks that every `archify` command it shows exists in the port.
 
 ## State: MCP-002 (2026-12-27)
 

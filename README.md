@@ -9,7 +9,7 @@
 
 <sub>Archify.Net drawing itself: [`docs/images/archify-net.architecture.json`](docs/images/archify-net.architecture.json), rendered to [interactive HTML](https://mbrekhof.github.io/Archify.Net/docs/images/archify-net.html) by `archify finalize architecture` through the `archify-mcp` server.</sub>
 
-A C# port of [archify](https://github.com/tt-a1i/archify) 3.3.5, pinned at upstream tag `v3.3.5` (commit `9045d283`).
+A C# port of [archify](https://github.com/tt-a1i/archify) 3.5.0, pinned at upstream tag `v3.5.0` (commit `e34325a0`).
 Upstream's Code Analysis is ported in part: `archify start` (a live page), `archify code-analysis check`, `prepare` (the analysis page), `task` and `verify-change`, for C# repositories directly and for other languages from a `raw-facts.json` file (see [Code Analysis](#code-analysis)).
 Stories, PR review packs and README SVG export are not ported (see [Known deviations](#known-deviations-from-upstream)).
 It renders ten diagram types from JSON into standalone HTML with inline SVG, compiles Markdown or JSON `explainer` drafts (with embedded native diagrams and six Pele chart types) into one-page interactive answers, and checks the result.
@@ -19,42 +19,35 @@ The reader-side viewer stays JavaScript and is embedded verbatim from `upstream/
 
 .NET 10, C# 14. The library has one NuGet dependency, AngleSharp 1.11.1, which the checkers use to read HTML where upstream uses parse5.
 
-## What's new in 3.3.5
+## What's new in 3.5.0
 
-The port moved from archify 3.2.0 to 3.3.5 (December 2026). New and improved, all byte-identical to upstream:
+The port moved from archify 3.3.5 to 3.5.0 (January 2027), and takes in 3.4.0 with it. What changed for a user:
 
-- **Automatic architecture layout.** `"layout": {"mode": "auto"}` places components and routes relationships for you; a
-  new architecture needs no coordinates. Hand-placed layouts still work as before.
-- **Change review.** Elements of all ten diagram types take `change` (`added`, `modified`, `removed`,
-  `unchanged`) to draw a before/after superset, with removed elements kept as ghosts, and `emphasis` to make an element
-  read first without relying on colour.
-- **Cross-diagram navigation.** In architecture, workflow, sequence, dataflow and lifecycle, a node's `href` or
-  `drilldowns` links to sibling diagrams (overview → module → detail), and
-  `meta.parentHref` gives the child a Back control.
-- **Node explanations and payloads.** Architecture, workflow, sequence, dataflow and lifecycle nodes take an optional
-  `explanation` the Viewer shows on demand; sequence messages and dataflow flows carry an optional JSON payload.
-- **Layout reports for every type.** `validate --layout-json` now covers all ten types, `validate --json --with-layout`
-  adds the report to a passing receipt, and `archify_validate` has `withLayout`.
-- **Verified repair.** A failing diagnostic can carry `evidence.verifiedRepair`: a candidate edit the renderer has already
-  re-rendered and checked, with the condition it rests on. An agent still confirms it matches the author's intent.
-- **Better routing.** A new architecture router, the ERD and class relationships moved onto it, and reworked workflow and
-  dataflow layout. ERDs on an automatic grid size tables to fit their fields.
-- **Explainer and checker at 3.3.5.** The explainer pages, `patch` and the artifact checker follow upstream 3.3.5; the
-  checkers read HTML through AngleSharp.
-- **More locales and examples.** Russian and Thai Viewer locales, and eight new example inputs (`checkout-ledger`
-  architecture, ERD and sequence; five drilldown diagrams).
-- **Skill.** `skill/archify/SKILL.md` follows the 3.3.5 skill: an explainer page is offered for complex answers and made
-  when asked, unless a `[archify explainer: ...]` rule says otherwise.
-- **Licence and page defaults.** Archify is Apache-2.0 since 3.3.x and so is the port. Pages carry the port's own notices,
-  and no feedback footer unless the input sets `meta.feedback_links: true`.
+- **New layout in nine diagram types** (waterfall is unchanged). Wider spacing, straighter routes, captions that stay clear of arrowheads, turns and lane
+  borders. `"layout": {"mode": "grid"}` places architecture components by `row` and `col`; `"mode": "auto"` now works for
+  workflows too.
+- **Sequence self-messages and calendar dates.** A message from a participant to itself draws a loop. Timeline milestones accept
+  `YYYY-MM-DD`.
+- **A simpler Viewer.** Edit a diagram in the page (Direct Edit) and save it as HTML, four hand-drawn presets, and an Excalidraw
+  export beside SVG, PNG and video. The node outline, the route probe and the semantic lens are gone.
+- **A first-draft guide.** `archify guide --draft <type>` prints the fields, text budgets and an example of a type.
+  `archify_get_template` gives the same over MCP.
+- **Layout report v2** for architecture and workflow: `validate --layout-json --layout-format v2`; v1 stays the default.
+- **Charts and explainers.** Horizontal bar charts, mixed series, relative links (`allow_relative_links`) and a `zh-TW` interface.
+  A page no longer contains its draft: keep the draft file beside the page, because `archify patch` reads it.
+- **Code Analysis.** `zh-TW` pages, Kotlin from a facts file, rule outcomes from SARIF, and a live page that loads the sources of a
+  large repository on demand.
+- **More locales.** Japanese and Brazilian Portuguese Viewer texts.
+- **Skill.** `skill/archify/SKILL.md` follows the rewritten, shorter skill of 3.5.0.
 
-Code Analysis was ported as its own chain (PORT-017): `code-analysis check` and `prepare`, later `task`, `verify-change` and `start` (see [Code Analysis](#code-analysis)).
-Its other subcommands are not ported yet. Not ported either: stories and video (`story`), PR review packs (`pr`) and the README
-SVG export (`export-svg`). Details per card are in [`docs/status.md`](docs/status.md).
+Existing diagram files keep working; their drawings look different. Not ported from 3.5.0: `draft`, `build`, `inspect --question` and
+`--session`, `changes`, `export-excalidraw` and upstream's own `mcp` command, see
+[`docs/deviations.md`](docs/deviations.md#re-pin-to-v350-port-049). Still not ported: stories and video (`story`), PR review packs (`pr`) and the
+README SVG export (`export-svg`). What came with 3.3.5 and the details per card are in [`docs/status.md`](docs/status.md).
 
 ## Contents
 
-- [What's new in 3.3.5](#whats-new-in-335)
+- [What's new in 3.5.0](#whats-new-in-350)
 - [Status](#status)
 - [Quick start](#quick-start)
 - [Library surface](#library-surface)
@@ -94,8 +87,9 @@ The port is built library first (`Archify.Net.Core`), then a CLI, then an MCP se
 | PORT-044 | Code Analysis C5: the skill and the documents, chain merged | Done |
 | PORT-038 | `archify code-analysis task` (a finding's task text, its evidence check, `--question` about a function) and `verify-change`; C# calls in the facts | Done |
 | PORT-037 | `archify start` and `code-analysis serve`: the analysis as a live page on 127.0.0.1; the offer after a passing `finalize architecture` | Done |
+| PORT-049 to PORT-070 | Re-pin to upstream 3.5.0: all ten renderers, architecture `layout.mode: "grid"`, workflow `layout.mode: "auto"`, `guide --draft`, layout report v2, charts, explainer, Code Analysis with `zh-TW` and Kotlin facts, the re-derived skill | Done |
 
-The full suite (`dotnet test`) runs 8760 tests: 7274 in `Archify.Net.Core.Tests`, 1469 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-037, 2026-12-19, 0 failed; of the 97 tests of the Browser category, the 4 of the live page ran with PORT-037 and the other 93 on 2026-12-19, before PORT-038).
+The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The complete Browser category last ran on 2026-12-19, at v3.3.5; since then only the browser tests of each change ran.
 Per-phase parity results and test counts are in [`docs/status.md`](docs/status.md).
 
 ## Quick start
@@ -171,14 +165,14 @@ All ten types are ported.
 
 ### Charts
 
-archify 3.3.5 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
-it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.3.5 does,
+archify 3.5.0 draws charts for its explainer type with a vendored copy of Pele 1.3.0. `src/Archify.Net.Core/Pele` ports
+it. The six chart fence types (pie, xychart, quadrantChart, sankey, radar, venn) render to SVG as archify 3.5.0 does,
 byte for byte, apart from the deviations in [`docs/deviations.md`](docs/deviations.md#pele-charts-port-008). They are
 reached through the explainer type (below): a `mermaid` fence or a chart data file in an explainer draft.
 
 ### Explainer
 
-archify 3.3.5's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
+archify 3.5.0's `explainer` type turns a Markdown (or JSON) draft into a one-page answer: the conclusion first, then
 structured panels with native diagrams and charts. `ArchifyNet.RenderExplainer` renders it from the library; the CLI takes it
 in `validate`, `deliver`, `render`, `check`, `patch` and `finalize` (`archify finalize explainer answer.archify.md answer.html
 --browser-check` adds the browser gate), and `archify-mcp` in `archify_validate`, `archify_render`, `archify_finalize` and
@@ -186,12 +180,11 @@ in `validate`, `deliver`, `render`, `check`, `patch` and `finalize` (`archify fi
 same bytes, and its notices block and feedback footer (see [`docs/deviations.md`](docs/deviations.md#explainer-port-009)).
 
 Showcase: [`showcase/explainer/`](showcase/explainer/index.html) holds four explainers rendered by the port with
-`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the v3.3.5 drafts of upstream's cases. Three
+`archify deliver explainer <case>.archify.md <case>.html --quality standard`, from the v3.5.0 drafts of upstream's cases. Three
 of upstream's drafts are Chinese; the showcase has English translations of them, and `tls-first-visit` as upstream wrote it. Live at
-https://mbrekhof.github.io/Archify.Net/showcase/explainer/ next to upstream's own copies at
-https://tt-a1i.github.io/archify/cases/explainer/. The committed pages are the port's render at its public defaults
+https://mbrekhof.github.io/Archify.Net/showcase/explainer/. The committed pages are the port's render at its public defaults
 (`Showcase_pages_are_the_ports_render_of_their_drafts`); the same drafts rendered with upstream's defaults equal Node's
-v3.3.5 output (the `showcase` seed group). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group).
+v3.5.0 output (the `showcase` seed group). Upstream's own Chinese drafts stay in the parity suite (the `cases` seed group).
 
 ## Source evidence
 
@@ -407,8 +400,8 @@ a few facts fail elsewhere by design (see the time-zone deviations in [`docs/dev
 
 ## Versions and releases
 
-Archify.Net has its own [semantic version](https://semver.org), and upstream's version is its build metadata: `1.2.0+archify.3.3.5`
-is Archify.Net 1.2.0, a port of archify 3.3.5. Both are set in `Directory.Build.props`; the build appends the commit. Metadata does not
+Archify.Net has its own [semantic version](https://semver.org), and upstream's version is its build metadata: `1.2.0+archify.3.5.0`
+is Archify.Net 1.2.0, a port of archify 3.5.0. Both are set in `Directory.Build.props`; the build appends the commit. Metadata does not
 count when versions are compared, so every release needs a new `X.Y.Z`:
 
 | Raise | When |
@@ -447,8 +440,8 @@ Every expected value in the suite was produced by upstream, never written by han
   The `Js` layer in `src/Archify.Net.Core/Js` reproduces them, and `JsTests`, `JsTextTests` and `JsTimeTests` pin it.
 - **Schema battery**: the JSON Schemas in `upstream/schemas` are embedded and enforced by a port of the ajv subset
   upstream uses; `ValidationTests` checks the error set against ajv's.
-- **Code Analysis replays** (`tests/fixtures/code-analysis`): 149 cases of upstream's `code-analysis check`, `prepare`, `task` and
-  `verify-change` (439 command runs and 108 requests to the live page: rules, review and baseline states, diagrams, imported tool reports, pages, tasks, questions, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
+- **Code Analysis replays** (`tests/fixtures/code-analysis`): 156 cases of upstream's `code-analysis check`, `prepare`, `task` and
+  `verify-change` (592 command runs and 119 requests to the live page: rules, review and baseline states, diagrams, imported tool reports, pages, tasks, questions, errors, the `--out` lock, help). `CodeAnalysisReplayTests` runs each
   through the port with the case's captured facts and compares exit code, stdout, stderr and every written file.
   `CodeAnalysisServeTests` does the same with the requests to upstream's `start` server (group `serve`). Stage
   tests compare the module graph, findings, review and overview documents on their own.
@@ -495,7 +488,7 @@ locales, HTML template and brand-mark catalog from `upstream/` as resources, so 
 ## Updating fixtures from upstream
 
 `tools/capture-fixtures.mjs` is a dev-time tool that mints the goldens, receipts, layout reports and Js fixtures
-from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.3.5` (`9045d283`). It reads
+from upstream. Fixtures are minted on Windows with Node 24.12.0 and an upstream repo checkout at `C:\projects\archify` on tag `v3.5.0` (`e34325a0`). It reads
 the skill package root inside it, `C:\projects\archify\archify`. It is deterministic: a re-run on the pinned commit
 rewrites every file byte-identically. CI never runs it; the test suite only reads what it committed.
 
@@ -525,6 +518,8 @@ new case in an existing group (`run`, `rules`, `review`, `diagram`, `errors`, `o
   in the same folder); reviews per card in `docs/reviews/`.
 - Code Analysis: the chain plan `docs/superpowers/plans/2026-12-17-port017-code-analysis.md` (C1 to C4 each have their own
   plan in the same folder).
+- Re-pin to 3.5.0: the chain plan `docs/superpowers/plans/2026-12-31-port049-upstream-350.md` (C1 to C21, each with its own plan in the
+  same folder).
 - `SESSION_HANDOFF.md`: current state, carried items and the next step.
 
 ## Known deviations from upstream

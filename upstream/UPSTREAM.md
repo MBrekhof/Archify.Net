@@ -3,7 +3,7 @@ Source: https://github.com/tt-a1i/archify — tag v3.5.0, commit e34325a0509413d
 checkout C:\projects\archify, copied 2026-12-31 (previously tag v3.3.5, commit 9045d283, copied 2026-12-14; tag v3.2.0, commit
 208acba8, copied 2026-10-22; commit c21c31ff, release 3.1.0, copied 2026-10-13).
 
-**modules/code-analysis is still at v3.3.5** until PORT-068, which re-copies it with its own tool.
+modules/code-analysis/ is at v3.5.0 as well, copied by its own tool (`node tools/capture-code-analysis-fixtures.mjs --copy`).
 
 Contents are verbatim data, from the skill package root `archify/` unless a path says otherwise:
 - schemas/, examples/ (`*.json`), locales/, brand-marks/, references/, assets/template.html;
@@ -36,7 +36,7 @@ Not copied (out of the port's scope, each with its card):
   (PORT-042: client/ without drift.*, vendor/three.min.js and its license): copied by
   `node tools/capture-code-analysis-fixtures.mjs --copy`. Two of them are edited for C# and declared languages (PORT-048):
   raw-facts.schema.json (tools/code-analysis-schema-patch.json) and overlay/client/overlay.js (CLIENT_EDITS in the tool).
-  overlay/messages.zh-CN.json and overlay/prelude.js are written by the same tool from overlay/i18n.mjs, lib/task-id.mjs and
+  overlay/messages.zh-CN.json, overlay/messages.zh-TW.json and overlay/prelude.js are written by the same tool from overlay/i18n.mjs, lib/task-id.mjs and
   lib/verification.mjs;
 - story/**, schemas/story-choreography.schema.json, references/story-authoring.md (PORT-018);
 - pr/**, schemas/pr-pack.schema.json, references/pr-review.md, examples/checkout-ledger.pr-pack.json (PORT-019).

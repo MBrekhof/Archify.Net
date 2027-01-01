@@ -4,7 +4,7 @@ Back to [`README.md`](../README.md).
 
 ## Core library, renderers and repository evidence
 
-- The explainer type (one-page answers with build-time Pele charts) is ported: the charts in PORT-008 (see [Pele charts](#pele-charts-port-008)), the type itself in PORT-009 (see [Explainer](#explainer-port-009)). `ArchifyNet.Render` and `ArchifyNet.Validate` still refuse `explainer` with `NotSupportedException`: it is reached through `ArchifyNet.RenderExplainer`, `ExplainerPipeline` and the CLI. `skill/archify/SKILL.md` is re-derived from the 3.3.5 skill (PORT-033).
+- The explainer type (one-page answers with build-time Pele charts) is ported: the charts in PORT-008 (see [Pele charts](#pele-charts-port-008)), the type itself in PORT-009 (see [Explainer](#explainer-port-009)). `ArchifyNet.Render` and `ArchifyNet.Validate` still refuse `explainer` with `NotSupportedException`: it is reached through `ArchifyNet.RenderExplainer`, `ExplainerPipeline` and the CLI. `skill/archify/SKILL.md` is re-derived from the 3.5.0 skill (PORT-070).
 - `Check` throws `NotSupportedException` when `RequireProvenance` is set: provenance is checked by `archify check --require-provenance`.
 - `Validate` returns the render diagnostics followed by the checker's. On a check failure upstream `validate` returns only the checker's.
 - Schema errors come in a different order when integer-like keys follow named keys in the authored JSON. The set of errors is the same.
@@ -55,7 +55,8 @@ Commands and configuration:
 
 - The CLI reads no `ARCHIFY_*` environment variable (upstream honours `ARCHIFY_QUALITY_PROFILE`, `ARCHIFY_REPO_ROOT`,
   `ARCHIFY_CHROME` and others). Use `--quality` and `--repo-root`.
-- `compare`, `brands`, `migrate` and `preview` are not ported. They answer `Unknown command` with exit 2.
+- `compare`, `brands`, `migrate` and `preview` are not ported. They answer `Unknown command` with exit 2, and so do the new commands of v3.5.0
+  ([Re-pin to v3.5.0](#re-pin-to-v350-port-049)).
 - Help is upstream's usage text minus those four commands, plus an `archify install-browser` line (a command upstream does not have).
 - Explainer documents (PORT-009): `validate`, `deliver`, `render`, `check`, `patch`, `finalize` (with `--browser-check`) and the
   explainer browser gate of `browser-check` and `visual-check` take them as upstream does. Differences:
@@ -448,8 +449,7 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   performance only); upstream's bounded-2 job pool runs sequentially; `deliver`'s 16 MiB source budget in the
   declared-input step and its re-checks before lock and commit (`delivery-command.mjs:399`, `:827`); an explicit JSON `null`
   `feedback_links` reads as absent; a dangling `contentRef` drops the key.
-- `Finalize.Compact` lacks upstream's repair-owner preference, `retainOwner` pass and `verifiedRepairIndex` remap
-  (`finalize.mjs:691-760`); visible only when a failing finalize has more than 8 diagnostics with `evidence.verifiedRepair`.
+
 
 ### Stated deviations
 
@@ -458,7 +458,7 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   on Windows it is byte-identical since WB-001 (CARD-3587, built with PORT-051).
 
 - *Feedback footer off by default (Martin, 2026-12-14, decision 8):* upstream keeps the page footer with its feedback
-  menu (an issue link and the maintainer's e-mail address) unless the input says `meta.feedback_links: false`
+  menu (an issue link and the maintainer's e-mail address; since v3.5.0 also a link to `archify.si`) unless the input says `meta.feedback_links: false`
   (`renderers/shared/cli.mjs:246`). The port reads an absent `meta.feedback_links` as `false`, so a page carries the footer
   only when its input sets `true`; with `true` the block equals upstream's byte for byte. The default is one field,
   `TemplateWriter.FeedbackLinksWhenAbsent`; the test assemblies switch it on (`UpstreamDefaults`) so that every golden stays
@@ -486,7 +486,7 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
 - *`--no-update-notice` has no effect:* `deliver` and `finalize` accept the option; the port never polls `archify.si`
   (decision 4), so there is no notice to leave out.
 - *`codeAnalysisOffer` after an architecture finalize (PORT-037):* only for a repository with a `.cs` file outside `bin` and
-  `obj`; upstream looks for its own seven languages, which the port cannot read without a facts file. `start.argv` begins with
+  `obj`; upstream looks for its own eight languages, which the port cannot read without a facts file. `start.argv` begins with
   `archify` instead of node and the script's path, and `dependencies` is always `installed`. No upstream issue.
 
 ### Fixed upstream defects
@@ -498,6 +498,32 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   SVG otherwise equals Node's. Pinned by `ClassMarkerDefinitionTests` against Node's
   `tests/fixtures/diagrams/class-bus-change-marker.class.svg` and the `v335-c8-members.class` seed row (its known-deviation
   set, `KnownDeviationSvgs`). Upstream issue to follow.
+
+- *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
+  `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
+  relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind
+  the model does not use, the swatch's marker is undefined and the legend shows a bare line. The second case predates v3.3.5's
+  change marks. The port also defines each legend entry's plain marker; the SVG otherwise equals Node's. Pinned by
+  `ClassMarkerDefinitionTests` against Node's `tests/fixtures/diagrams/class-legend-all-markers.class.svg` and the
+  `v335-c8-labels.class` seed row. Upstream issue to follow.
+
+## Re-pin to v3.5.0 (PORT-049)
+
+The chain C1 to C21 (PORT-050 to PORT-070). One more fixed defect, UPSTREAM-027, is under [Explainer](#explainer-port-009).
+
+### Not ported in v3.5.0
+
+- *New commands (PORT-071):* `draft`, `build`, `changes`, `export-excalidraw` and `mcp` answer `Unknown command` with exit 2; `inspect` knows
+  only `architecture`, not `--question` or `--session`. `archify guide --draft` prints upstream's text, which mentions `build`. The Viewer's own
+  Excalidraw export works. The port's MCP server is [its own](#mcp-server-mcp-002).
+- *`ARCHIFY_AUTOMATIC_REFLOW`, `ARCHIFY_CLASS_REPLAY` and `ARCHIFY_LAYOUT_FORMAT`:* the port reads no `ARCHIFY_*` variable. Layouts that exist only
+  behind the first one are left out (sequence `reflow`, lifecycle `serpentine` and leader captions, the tree outline comparison, the transposed
+  ERD grid). Use `--layout-format v2` for the last one.
+- *Chrome inside a render:* see "Tree, no Chrome inside a render" above.
+- *The Kotlin extractor:* Kotlin comes from a facts file, like upstream's other languages.
+
+### Fixed upstream defects in v3.5.0
+
 - *A verified repair for a composition error is missing from the JSON receipt (UPSTREAM-022, found in PORT-060 on v3.5.0):* a
   showcase ERD on a hand-placed grid with a crossing is compiled again without its cells, and when that drawing fits, the
   error gets the repair "use automatic placement for all entities". The composition check has recorded the error by then, and
@@ -528,13 +554,6 @@ Out of scope, each on its own card: of Code Analysis the subcommands other than 
   does not read a name with a digit (`&sup2;`, `&frac12;`) or a break in capitals (`<BR>`). Two categories `Area m&sup2;` read "Area m²";
   eight of them read "Area m&sup2;". A horizontal chart with such a name does not get the height its names need. The port decodes them as Pele does. Pinned by
   `ChartParityTests.Rebuilt_category_names_decode_what_pele_decodes`. Upstream issue to follow.
-- *Class legend swatch without its marker (PORT-026):* a legend swatch draws its kind's plain marker (`cl-open`,
-  `cl-diamond-filled`, ...), but `renderMarkerDefs` defines a marker only for the relationships it draws. When every
-  relationship of a kind is change-marked (only `cl-open-added` and the like are defined), or `legend.mode: all` lists a kind
-  the model does not use, the swatch's marker is undefined and the legend shows a bare line. The second case predates v3.3.5's
-  change marks. The port also defines each legend entry's plain marker; the SVG otherwise equals Node's. Pinned by
-  `ClassMarkerDefinitionTests` against Node's `tests/fixtures/diagrams/class-legend-all-markers.class.svg` and the
-  `v335-c8-labels.class` seed row. Upstream issue to follow.
 
 ## Code Analysis (PORT-040)
 

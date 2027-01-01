@@ -1,7 +1,7 @@
 # Chart seeds (PORT-008)
 
 Inputs for the chart parity suite. `node tools/capture-fixtures.mjs` (charts section, at the end) runs each seed through
-upstream archify 3.3.5 `explainer/charts.mjs` (`C:\projects\archify`, which uses its vendored Pele 1.3.0) and writes the
+upstream archify 3.5.0 `explainer/charts.mjs` (`C:\projects\archify`, which uses its vendored Pele 1.3.0) and writes the
 goldens. `tests/Archify.Net.Core.Tests/ChartParityTests.cs` compares `ExplainerCharts` with them byte for byte. Node decides
 every expected value; nothing here is hand-written output.
 

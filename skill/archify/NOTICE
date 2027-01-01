@@ -5,8 +5,8 @@ Archify.Net is a C# port of Archify (https://github.com/tt-a1i/archify). Its
 renderers, validators, checkers and command line are a modified translation of
 Archify's JavaScript sources into C#. The viewer, the page template, the
 schemas, the locale catalogs and the examples are Archify's own files, embedded
-unmodified. This version follows Archify v3.3.5
-(commit 9045d28304f325409b5170198633bb653fc203b9).
+unmodified. This version follows Archify v3.5.0
+(commit e34325a0509413d9e69b4c7a51ad7d79e6f28ab8).
 
 Archify.Net is distributed under the Apache License, Version 2.0 (LICENSE),
 except where a file or third-party notice specifies otherwise. Versions of

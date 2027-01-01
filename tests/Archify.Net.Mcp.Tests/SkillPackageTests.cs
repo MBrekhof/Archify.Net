@@ -29,7 +29,8 @@ public sealed partial class SkillPackageTests
         "pr-review.md",
         "export-svg.mjs",
         "modules/code-analysis",
-        "codeAnalysisOffer",
+        "repository-manual.md",
+        "noticeRequired",
         "archify_deliver",
         "archify_check",
         "archify_browser_check",
@@ -41,6 +42,10 @@ public sealed partial class SkillPackageTests
 
     private static readonly string[] UnavailableCommands =
     [
+        "`draft`",
+        "`build`",
+        "`changes`",
+        "`export-excalidraw`",
         "`preview`",
         "`compare`",
         "`brands`",
@@ -111,8 +116,34 @@ public sealed partial class SkillPackageTests
 
         Assert.Contains("[Explainer authoring](references/explainer-authoring.md)", text, StringComparison.Ordinal);
         var differences = text[text.IndexOf("## Archify.Net differences\n", StringComparison.Ordinal)..text.IndexOf("\n## Output\n", StringComparison.Ordinal)];
-        Assert.Contains("`patch explainer` maps to `archify patch` or `archify_patch`", differences, StringComparison.Ordinal);
+        Assert.Contains("`patch explainer` maps to `archify patch explainer` or `archify_patch`", differences, StringComparison.Ordinal);
         Assert.Contains("different gzip byte stream", differences, StringComparison.Ordinal);
+    }
+
+    [GeneratedRegex(@"(?<![\[\w.-])archify (?!explainer:)((?:(?:code-analysis|inspect) (?:--)?)?[a-z][a-z-]+)")]
+    private static partial Regex CommandRegex();
+
+    // PORT-070: an agent runs what the skill shows, so a command in it exists here, or the differences name it as missing.
+    [Fact]
+    public void Commands_InTheSkill_ExistHereOrAreNamedUnderTheDifferences()
+    {
+        StringWriter usage = new(), errors = new();
+        Assert.Equal(0, Cli.Cli.Run(["help"], new Cli.CliIo(usage, errors, SkillRoot, Cli.CliServices.Default)));
+        var available = CommandRegex().Matches(usage.ToString()).Select(m => m.Groups[1].Value).SelectMany(name => new[] { name, name.Split(' ')[0] })
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("finalize", available);
+        Assert.Contains("code-analysis prepare", available);
+
+        var skill = File.ReadAllText(Path.Combine(SkillRoot, "SKILL.md"));
+        var start = skill.IndexOf("## Archify.Net differences\n", StringComparison.Ordinal);
+        var differences = skill[start..skill.IndexOf("\n## Output\n", start, StringComparison.Ordinal)];
+        string[] Missing(string text) => [.. Regex.Matches(text, "```[\\s\\S]*?```|`[^`\n]+`").SelectMany(code => CommandRegex().Matches(code.Value)).Select(m => m.Groups[1].Value)
+            .Where(name => !available.Contains(name)).Distinct()];
+
+        Assert.Empty(Missing(skill));
+        var references = Directory.GetFiles(Path.Combine(SkillRoot, "references"), "*.md").SelectMany(file => Missing(File.ReadAllText(file))).Distinct().ToArray();
+        Assert.Contains("draft", references);
+        Assert.All(references, name => Assert.Contains($"`{name}`", differences, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -122,7 +153,7 @@ public sealed partial class SkillPackageTests
         var skillRefDir = Path.Combine(SkillRoot, "references");
         Assert.True(Directory.Exists(skillRefDir));
 
-        var excluded = new HashSet<string>(StringComparer.Ordinal) { "update-awareness.md", "brand-marks.md" };
+        var excluded = new HashSet<string>(StringComparer.Ordinal) { "update-awareness.md", "brand-marks.md", "repository-manual.md" };
         foreach (var omitted in excluded)
         {
             Assert.False(File.Exists(Path.Combine(skillRefDir, omitted)), $"{omitted} must not be copied to skill/archify/references/.");

@@ -2,7 +2,7 @@
 
 Summary table in [`README.md`](../README.md#status).
 
-The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`, 1448 in `Archify.Net.Cli.Tests` and 17 in `Archify.Net.Mcp.Tests` (PORT-038, 2026-12-19, 0 failed; the 93 tests of the Browser category last ran on 2026-12-19, before PORT-038). The sections below record each phase's state when it closed.
+The suite runs 9726 tests without the Browser category: 8137 in `Archify.Net.Core.Tests`, 1541 in `Archify.Net.Cli.Tests` and 48 in `Archify.Net.Mcp.Tests` (PORT-070, 2027-01-01, 0 failed). The complete Browser category last ran on 2026-12-19, at v3.3.5. The sections below record each phase's state when it closed.
 
 ## Phase 1 — Foundation, validation gates, architecture renderer, artifact checker
 
@@ -67,7 +67,7 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - `src/Archify.Net.Mcp` is the `archify-mcp` stdio MCP server (`ModelContextProtocol` 2.2.0), exposing `archify_guide`,
   `archify_validate`, `archify_render` and `archify_finalize` in-process over `Archify.Net.Cli`.
 - `skill/archify/` is the self-contained agent skill package (`SKILL.md`, the 7 supported `references/*.md` files with
-  `node bin/archify.mjs` replaced by `archify`, the 13 `schemas/*` files and the 40 `examples/**/*.json` files at v3.3.5).
+  `node bin/archify.mjs` replaced by `archify`, the 13 `schemas/*` files and the `examples/**/*.json` files: 40 at v3.3.5, 43 at v3.5.0).
 - `tests/Archify.Net.Mcp.Tests` tests the 4-tool catalog, `archify_guide`, `archify_validate` (including `--layout-json`),
   `archify_render` (byte-identical HTML output), `archify_finalize` with real headless Chromium and with Chromium unavailable,
   the `StdioClientTransport` subprocess smoke test and `skill/archify/` parity.
@@ -154,6 +154,33 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
 - One `v335-svg` row (`v335-han-note`) needs the OS dictionaries and is compared on Windows only (`ParityTests.HostDeviationSvgs`, WB-001).
 - Test totals at the close (`dotnet test`, Browser category included): Core 7272, Cli 1156, Mcp 17, 0 failed. Without the
   Browser category: Core 7272, Cli 1066, Mcp 14.
+
+What came with 3.3.5 (the README list at the time):
+
+- **Automatic architecture layout.** `"layout": {"mode": "auto"}` places components and routes relationships for you; a
+  new architecture needs no coordinates. Hand-placed layouts still work as before.
+- **Change review.** Elements of all ten diagram types take `change` (`added`, `modified`, `removed`,
+  `unchanged`) to draw a before/after superset, with removed elements kept as ghosts, and `emphasis` to make an element
+  read first without relying on colour.
+- **Cross-diagram navigation.** In architecture, workflow, sequence, dataflow and lifecycle, a node's `href` or
+  `drilldowns` links to sibling diagrams (overview → module → detail), and
+  `meta.parentHref` gives the child a Back control.
+- **Node explanations and payloads.** Architecture, workflow, sequence, dataflow and lifecycle nodes take an optional
+  `explanation` the Viewer shows on demand; sequence messages and dataflow flows carry an optional JSON payload.
+- **Layout reports for every type.** `validate --layout-json` now covers all ten types, `validate --json --with-layout`
+  adds the report to a passing receipt, and `archify_validate` has `withLayout`.
+- **Verified repair.** A failing diagnostic can carry `evidence.verifiedRepair`: a candidate edit the renderer has already
+  re-rendered and checked, with the condition it rests on. An agent still confirms it matches the author's intent.
+- **Better routing.** A new architecture router, the ERD and class relationships moved onto it, and reworked workflow and
+  dataflow layout. ERDs on an automatic grid size tables to fit their fields.
+- **Explainer and checker at 3.3.5.** The explainer pages, `patch` and the artifact checker follow upstream 3.3.5; the
+  checkers read HTML through AngleSharp.
+- **More locales and examples.** Russian and Thai Viewer locales, and eight new example inputs (`checkout-ledger`
+  architecture, ERD and sequence; five drilldown diagrams).
+- **Skill.** `skill/archify/SKILL.md` follows the 3.3.5 skill: an explainer page is offered for complex answers and made
+  when asked, unless a `[archify explainer: ...]` rule says otherwise.
+- **Licence and page defaults.** Archify is Apache-2.0 since 3.3.x and so is the port. Pages carry the port's own notices,
+  and no feedback footer unless the input sets `meta.feedback_links: true`.
 
 ## PORT-040 — Code Analysis C1: the engine and `code-analysis check`
 
@@ -263,3 +290,18 @@ The full suite (`dotnet test`) runs 8739 tests: 7274 in `Archify.Net.Core.Tests`
   pass showcase validation.
 - Tests: Mcp 69 (13 of them in Chromium), 0 failed. Core and Cli did not change and were not run.
 - Reviews: Gemini, a plan round and an implementation round (`docs/reviews/2026-12-27-MCP-002/`).
+
+## PORT-049 to PORT-070 — re-pin to upstream 3.5.0
+
+- `upstream/` and every fixture and golden are re-minted from tag `v3.5.0` (commit `e34325a0`). The chain plan is
+  `docs/superpowers/plans/2026-12-31-port049-upstream-350.md`; the plan of each card is in the same folder, its reviews are in `docs/reviews/`.
+- 1,792 tests were red after the first card. Every later card turned its own rows green, and no green test turned red on the way.
+- New parity groups: `v350-svg` and its receipts (seeds per renderer, `tools/v350-seeds/`, whose README says which conditions no seed pins),
+  `guide --draft`, layout report v2, chart series and labels, `zh-TW` pages and live page.
+- Not ported: see [`deviations.md`](deviations.md#re-pin-to-v350-port-049). Defects of upstream that the port does not copy: UPSTREAM-022 to -027, in
+  the same file.
+- Showcase: `finalize-delivery` is a translation of upstream's rewritten v3.5.0 draft; the other three drafts did not change. With
+  `finalize explainer --browser-check`, `finalize-delivery` and `tls-first-visit` pass. `first-rental` and `p99-tail-latency` fail
+  `explainer/browser-readability` (text below 10 px), in upstream with the same messages.
+- Test totals at the close, without the Browser category: Core 8137, Cli 1541, Mcp 48, 0 failed. The 13 browser tests of the MCP project ran too, 0 failed.
+- Reviews: Gemini, a plan round and an implementation round per card.

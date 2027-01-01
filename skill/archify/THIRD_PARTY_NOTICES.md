@@ -48,8 +48,8 @@ The file's header keeps the Sun Microsystems notice and the V8 BSD-style notice.
 
 ## Archify's third-party notices
 
-The text below is Archify v3.3.5's `THIRD_PARTY_NOTICES.md`, unchanged. Its sections on the Story HTML parser and on
-Code Analysis describe components that Archify.Net does not include.
+The text below is Archify v3.5.0's `THIRD_PARTY_NOTICES.md`, unchanged. Its section on the shared HTML parser describes a
+component that Archify.Net does not include.
 
 --------------------------------------------------------------------------------
 
@@ -117,6 +117,18 @@ and is distributed under the SIL Open Font License 1.1. The complete license
 text is preserved in `assets/JetBrainsMono-OFL.txt` in the packaged Skill and
 in the font CSS carried by standalone HTML and SVG exports.
 
+## Excalifont
+
+Delivered Archify viewer artifacts also embed the Excalifont Regular WOFF2 font
+for the hand-drawn visual presets (`sketch`, `pastel`, `playbook`, and
+`notebook`). For characters covered by Excalifont, rendering does not depend on
+a network request or locally installed font; uncovered characters (including
+CJK) fall back to the local handwriting/system font stack. Excalifont is
+maintained at [github.com/excalidraw/excalifont](https://github.com/excalidraw/excalifont)
+by Excalidraw and distributed under the SIL Open Font License 1.1, whose
+complete text is preserved in `assets/JetBrainsMono-OFL.txt` and in the
+embedded font CSS carried by standalone HTML and SVG exports.
+
 ## Pele
 
 The explainer renders Mermaid chart fences with an unmodified subset of
@@ -132,12 +144,12 @@ owners. This notice records provenance and known terms; it does not grant rights
 that Archify does not hold, and it does not state that every packaged mark has
 been cleared for every commercial, promotional, or redistributive use.
 
-## Story HTML parser
+## Shared HTML parser
 
-The Node story scanner and builder include parse5 7.3.0 (MIT) and entities
-6.0.1 (BSD-2-Clause), bundled into `story/vendor/html-parser.mjs`. The parser is
+Archify uses parse5 7.3.0 (MIT) and entities
+6.0.1 (BSD-2-Clause), bundled into `shared/vendor/html-parser.mjs`. The parser is
 not embedded in generated HTML. Pinned sources, rebuild instructions and the
-complete licenses are in `story/vendor/`.
+complete licenses are in `shared/vendor/`.
 
 ## Code Analysis external diagnostics
 
